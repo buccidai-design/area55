@@ -192,3 +192,34 @@ footer.foot::before{content:"";display:block;height:14px;background:linear-gradi
 .ig-feed behold-widget{display:block;width:100%;margin:1rem 0 .6rem;min-height:120px}
 .ig-feed .ig-follow{margin-top:.6rem}
 .ig-feed .ig-follow .btn{margin:.35rem 0}
+
+/* 幹事様1名無料 campaign */
+.kanji{padding-top:48px}
+.kanji-box{position:relative;text-align:center;padding:2.6rem 1.6rem 2.2rem;border:4px solid var(--gold);border-radius:10px;
+ background:radial-gradient(ellipse at 50% 0,rgba(245,197,24,.22),transparent 60%),linear-gradient(160deg,#0b0b08,#050806 70%);
+ box-shadow:0 0 0 2px #000,0 0 40px rgba(245,197,24,.35),0 16px 40px rgba(0,0,0,.5)}
+.kanji-ribbon{display:inline-block;background:var(--gold);color:#0a0a06;font-weight:900;letter-spacing:.08em;padding:.25rem 1.2rem;border-radius:3px;margin-bottom:1rem;font-size:1.05rem;transform:rotate(-2deg)}
+.kanji-title{display:block;border:0;padding:0;margin:0 0 .8rem;font-family:"Dela Gothic One","Noto Sans JP",sans-serif;font-weight:400;font-size:clamp(40px,8vw,88px);line-height:1.2;color:#fff;text-shadow:0 4px 0 #000,0 0 24px rgba(245,197,24,.45)}
+.kanji-title::before{display:none}
+.kanji-title em{font-style:normal;color:var(--gold)}
+.kanji-sub{font-size:clamp(17px,2.2vw,24px);font-weight:700;color:#fff;margin-bottom:1.4rem}
+.kanji-sub b{color:var(--gold);font-size:1.15em}
+.kanji-sub .sp{display:none}
+.kanji-cond{display:inline-block;text-align:left;background:rgba(245,197,24,.08);border:2px dashed rgba(245,197,24,.7);border-radius:8px;padding:1rem 1.6rem 1rem 1.4rem;margin-bottom:1.4rem;max-width:100%}
+.kanji-cond-h{color:var(--gold);font-weight:900;font-size:1.1rem;margin-bottom:.3rem;text-align:center}
+.kanji-cond ol{list-style:none;counter-reset:kc}
+.kanji-cond li{counter-increment:kc;position:relative;padding-left:2.1em;margin:.25rem 0;font-weight:700;color:#fff;font-size:1.05rem}
+.kanji-cond li::before{content:counter(kc);position:absolute;left:0;top:.25em;width:1.5em;height:1.5em;border-radius:50%;background:var(--gold);color:#0a0a06;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:.85em}
+.kanji-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem .8rem}
+.kanji-cta .btn{margin:0}
+.kanji-badge{display:inline-block;margin:.4rem 0 .8rem;padding:.35rem .8rem;background:var(--gold);color:#0a0a06;font-weight:900;font-size:.92rem;line-height:1.6;border-radius:4px;box-shadow:0 0 16px rgba(245,197,24,.35)}
+@media(max-width:600px){
+ .kanji{padding-top:36px}
+ .kanji-box{padding:2rem .9rem 1.6rem;border-width:3px}
+ .kanji-title span{display:block;font-size:.72em}
+ .kanji-sub .sp{display:inline}
+ .kanji-cond{display:block;padding:.9rem .8rem}
+ .kanji-cond li{font-size:.98rem;word-break:auto-phrase;line-break:strict}
+ .kanji-cta .btn{width:100%}
+ .kanji-badge{font-size:.88rem}
+}
