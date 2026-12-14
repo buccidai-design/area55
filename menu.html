@@ -78,6 +78,24 @@
     section { padding: 0 1rem; }
     nav a { padding: 0.6rem 0.8rem; font-size: 0.85rem; }
   }
+
+  /* Googleメニュー準拠：商品ごとの写真 */
+  .g-list { padding: 0.4rem 1.5rem; }
+  .g-item { padding: 0.2rem 0; }
+  .g-item .menu-item { border-bottom: none; padding-bottom: 0.2rem; }
+  .g-item + .g-item { border-top: 1px dashed #ddd; }
+  .g-item .item-desc { font-size: 0.88rem; color: #666; margin: 0 0 0.6rem; }
+  .g-item:not(.has-photo) .g-body { padding-bottom: 0.3rem; }
+  .g-item.has-photo { display: flex; gap: 1.2rem; align-items: flex-start; padding: 0.9rem 0; }
+  .g-item.has-photo img { flex: 0 0 220px; width: 220px; height: 165px; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+  .g-item.has-photo .g-body { flex: 1; min-width: 0; }
+  @media (max-width: 600px) {
+    .g-list { padding: 0.4rem 1rem; }
+    .g-item.has-photo { flex-direction: column; gap: 0.6rem; }
+    .g-item.has-photo img { flex: none; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+    .g-item .menu-item { flex-direction: row; justify-content: space-between; }
+    .g-item .menu-item .price { margin-left: 1rem; }
+  }
 </style>
 </head>
 <body>
@@ -88,54 +106,647 @@
 
 <nav>
   <a href="index.html">トップ</a>
-  <a href="#drink">ドリンク</a>
-  <a href="#nomihodai">飲み放題</a>
   <a href="#course">コース</a>
-  <a href="#limited">期間限定</a>
+  <a href="#nomihodai">飲み放題</a>
   <a href="#food">フード</a>
+  <a href="#drink">ドリンク</a>
+  <a href="#limited">期間限定</a>
   <a href="#lunch">ランチ</a>
 </nav>
 
 <section>
-  <p class="source">※メニュー情報は食べログ・ホットペッパー・Googleビジネス関連の公開情報をもとに掲載しています。最新の内容・価格は店頭にてご確認ください。</p>
+  <p class="source">※メニュー情報はGoogleビジネスプロフィールの掲載内容をもとにしています。最新の内容・価格は店頭にてご確認ください。</p>
+  <p class="source">※表示価格は税抜です（飲み放題を除く。飲み放題は税込価格です）。</p>
 
-  <h2 id="drink">ドリンクメニュー</h2>
-  <div class="side-layout">
-    <img src="drink-menu.jpg" alt="ドリンクメニュー">
-    <div class="text-content">
-      <p class="note">※最新のドリンクメニューです。価格は税別です。詳しくは店頭にてご確認ください。</p>
-      <div class="category">
-        <h3 style="color:var(--green); margin-bottom:0.8rem;">ビール</h3>
-        <div class="menu-item"><span class="name">生ビール（アサヒスーパードライ）</span><span class="price">700円</span></div>
-        <div class="menu-item"><span class="name">キリンハートランド</span><span class="price">700円</span></div>
-        <div class="menu-item"><span class="name">ノンアルコールビール</span><span class="price">600円</span></div>
-        <div class="menu-item"><span class="name">アサヒドライゼロ</span><span class="price">600円</span></div>
-
-        <h3 style="color:var(--green); margin:1.2rem 0 0.8rem;">店主のオススメ</h3>
-        <div class="menu-item"><span class="name">★カープサワー（エリア55オリジナル）</span><span class="price">600円（メガ900円）</span></div>
-
-        <h3 style="color:var(--green); margin:1.2rem 0 0.8rem;">ウイスキー</h3>
-        <div class="menu-item"><span class="name">ブラックニッカ</span><span class="price">500円</span></div>
-        <div class="menu-item"><span class="name">ニッカフロンティア</span><span class="price">700円</span></div>
-        <div class="menu-item"><span class="name">デュワーズ</span><span class="price">700円</span></div>
-        <div class="menu-item"><span class="name">ジャックダニエル</span><span class="price">800円</span></div>
-        <div class="menu-item"><span class="name">オールドグランダッド</span><span class="price">800円</span></div>
-
-        <h3 style="color:var(--green); margin:1.2rem 0 0.8rem;">焼酎・果実酒など</h3>
-        <div class="menu-item"><span class="name">焼酎各種（麦・米・芋など）</span><span class="price">500円〜</span></div>
-        <div class="menu-item"><span class="name">梅酒 / ライチ酒</span><span class="price">600円</span></div>
-        <div class="menu-item"><span class="name">トマトサワー / ミックスサワー</span><span class="price">900円</span></div>
-
-        <h3 style="color:var(--green); margin:1.2rem 0 0.8rem;">その他</h3>
-        <div class="menu-item"><span class="name">ワイン（グラス）</span><span class="price">600円</span></div>
-        <div class="menu-item"><span class="name">ソフトドリンク</span><span class="price">300円</span></div>
-        <div class="menu-item"><span class="name">カクテル各種</span><span class="price">700円〜</span></div>
-        <div class="menu-item"><span class="name">日本酒</span><span class="price">要確認</span></div>
-        <p class="note">※価格は税別です。メガサイズあり。最新の内容は店頭にてご確認ください。</p>
+  <h2 id="course">コース</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">当日受付可能! 選べるフード2品×人数と2時間飲み放題</span><span class="price">4,400円</span></div>
+      <p class="item-desc">700円以下のフードから人数×2品選べます, 1~4名様, 飲み放題あり</p>
+      </div>
+    </div>
+    <div class="g-item has-photo">
+      <img src="img/menu/course_11pin_3h_nomihodai.jpg" alt="11品のコース料理と3時間飲み放題プラン" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">11品のコース料理と3時間飲み放題プラン</span><span class="price">5,500円</span></div>
+      <p class="item-desc">4名様以上 前日まで要予約!! コース料理内容: ・おまかせサラダ ・旬の魚を使ったカルパッチョ ・あぶりチャーシューねぎまみれ ・とうもろこしの天ぷら ・牛ハラミの和風ソース仕立て ・焼きそば orしょうが焼きチャーハンプラスおつまみを5種の合わせて11品！ 4~25名様まで対応できます。</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">10名様以上! 完全貸し切り! 11品のコース料理と3時間飲み放題プラン</span><span class="price">5,500円</span></div>
+      <p class="item-desc">10名様以上で完全貸切が可能！ 要予約です！</p>
       </div>
     </div>
   </div>
 
+  <h2 id="nomihodai">エリア55の飲み放題</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※飲み放題は全て税込みの金額です。</p>
+  <div class="category g-list">
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">2時間飲み放題</span><span class="price">3,300円</span></div>
+      <p class="item-desc">お一人様 から利用可能 ビールはお一人様1杯まで(アサヒスーパードライになります)</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">閉店まで飲み放題</span><span class="price">4,400円</span></div>
+      <p class="item-desc">お一人様 から利用可能 ビールも飲み放題!! (アサヒスーパードライになります)</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">エリア55×Carp のコラボレーション</span><span class="price">3,300円</span></div>
+      <p class="item-desc">Carp戦終了までの飲み放題！ ビールもOK!! カープ戦の試合終了がラストオーダーです。 ※試合が延長の際は飲み放題も延長されます</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">【延長戦】</span><span class="price">1,100円</span></div>
+      <p class="item-desc">お一人様 ※飲み放題は全て税込みの金額です</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="food">エリア55オススメ料理</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item has-photo">
+      <img src="img/menu/osusume_potato_salad.jpg" alt="ツマミになるポテトサラダ" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">ツマミになるポテトサラダ</span><span class="price">290円</span></div>
+      <p class="item-desc">名前の通りツマミになるポテトサラダ！ じゃがいも、卵、スパムというシンプルな内容ながら人気メニューです。 きゅうり嫌いでも頼めるポテサラです</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">砂肝の直火焼き</span><span class="price">450円</span></div>
+      <p class="item-desc">しっかりとした歯応えと酒に合う味 ビールやハイボールと相性抜群</p>
+      </div>
+    </div>
+    <div class="g-item has-photo">
+      <img src="img/menu/osusume_asari_karaage.jpg" alt="あさりの唐揚げ中国産" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">あさりの唐揚げ中国産</span><span class="price">600円</span></div>
+      <p class="item-desc">あさりのむき身に下味をつけてさっと揚げた唐揚げ！ ビールによく合う逸品</p>
+      </div>
+    </div>
+    <div class="g-item has-photo">
+      <img src="img/menu/osusume_aburi_chashu_negi.jpg" alt="炙りチャーシューネギまみれ" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">炙りチャーシューネギまみれ</span><span class="price">500円</span></div>
+      <p class="item-desc">鶏チャーシューを外側カリッと焼き上げ、ネギをどかっとのせてペッパーで味付けしてます。</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">鶏皮おろしポン酢</span><span class="price">500円</span></div>
+      <p class="item-desc">当店は鶏皮をカリッと揚げています！ 大根おろしでさっぱり仕上げてます。</p>
+      </div>
+    </div>
+    <div class="g-item has-photo">
+      <img src="img/menu/osusume_toumorokoshi_tempura.jpg" alt="とうもろこしの天ぷら" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">とうもろこしの天ぷら</span><span class="price">450円</span></div>
+      <p class="item-desc">とうもろこしと魚のすり身で天ぷらになってます。塩で食べるのがオススメ</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">うずらの卵の燻製</span><span class="price">350円</span></div>
+      <p class="item-desc">漬け込んだうずらを燻製にしてます。 日本酒に合う！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">わさび香る大人の枝豆</span><span class="price">450円</span></div>
+      <p class="item-desc">わさび風味の枝豆！ やみつきになります</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">マーラーメンマ</span><span class="price">390円</span></div>
+      <p class="item-desc">メンマをニンニクとラー油で和えた癖になる辛さのおつまみ。</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="sec4">三品選べるセット</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">三品選んで1000円！</span><span class="price">1,000円</span></div>
+      <p class="item-desc">ポテトサラダ、クリームチーズの醬油漬け、わさび香る大人の枝豆、うずらのくんせい、トウモロコシの天ぷら、ショウガイッパイ冷奴、マーラーメンマから3品選べるセット！</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="sec5">酒の肴</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">安定のミックスナッツ</span><span class="price">350円</span></div>
+      <p class="item-desc">何かつまみたい時にどうぞ</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">塩枝豆</span><span class="price">290円</span></div>
+      <p class="item-desc">定番の枝豆です</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">鰯となめ茸の冷奴</span><span class="price">390円</span></div>
+      <p class="item-desc">鰯のオイル煮となめ茸を混ぜ合わせ豆腐に乗せてます。 超ヘルシーなのに美味い！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">ショウガイッパイ冷奴</span><span class="price">390円</span></div>
+      <p class="item-desc">ただのショウガじゃない！ 一回食べれば分かる美味さ！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">クリームチーズの醤油漬け</span><span class="price">450円</span></div>
+      <p class="item-desc">リピートの高いおつまみ！ わずかな量でも酒が進みます。</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">おろしなめ茸</span><span class="price">350円</span></div>
+      <p class="item-desc">超あっさりしたものを食べたい時にどうぞ！</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="sec6">エリア55名物のたこ焼き</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item has-photo">
+      <img src="img/menu/takoyaki_5.jpg" alt="たこ焼き5個" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">たこ焼き5個</span><span class="price">450円</span></div>
+      <p class="item-desc">gogobar時代から絶大な人気を誇ったたこ焼き！エリア55でも変わらずにご提供します。 味がソース、ネギ塩マヨ、レモン&amp;ペッパー、醤油マヨの4種類から選べます</p>
+      </div>
+    </div>
+    <div class="g-item has-photo">
+      <img src="img/menu/takoyaki_10.jpg" alt="たこ焼き10個" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">たこ焼き10個</span><span class="price">750円</span></div>
+      <p class="item-desc">味が最大2種類選べます！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">たこ焼き20個</span><span class="price">1,400円</span></div>
+      <p class="item-desc">味が最大4種類選べます！</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="sec7">一品もん</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item has-photo">
+      <img src="img/menu/ippin_unzen_ham.jpg" alt="雲仙ハムのソテー" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">雲仙ハムのソテー</span><span class="price">500円</span></div>
+      <p class="item-desc">何も味付けが要らない九州最強のハム</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">オイルサーディン</span><span class="price">500円</span></div>
+      <p class="item-desc">なぜか懐かしい味</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">究極のもやし炒め</span><span class="price">450円</span></div>
+      <p class="item-desc">味付けを優しめにこだわったもやし炒め</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">旨辛チョリソー</span><span class="price">450円</span></div>
+      <p class="item-desc">辛いけど美味い、でも辛い！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">極太ハーブソーセージ</span><span class="price">450円</span></div>
+      <p class="item-desc">見た目のインパクト大！ ハーブがよく効いた食べ応えのあるソーセージです</p>
+      </div>
+    </div>
+    <div class="g-item has-photo">
+      <img src="img/menu/ippin_gyu_harami.jpg" alt="牛ハラミの和風ソース" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">牛ハラミの和風ソース</span><span class="price">1,700円</span></div>
+      <p class="item-desc">肉厚なハラミを贅沢に200グラム使ってます！ 肉肉しさは完璧！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">豚とキャベツの辛みそ炒め</span><span class="price">600円</span></div>
+      <p class="item-desc">おうちごはんのおかずにもなっていますが、つまみとしてもイケます！ 辛みその辛さとキャベツの甘さがちょうど良い</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">豚とキャベツの辛みそ炒めミニ</span><span class="price">400円</span></div>
+      <p class="item-desc">おうちごはんのおかずにもなっていますが、つまみとしてもイケます！ おつまみサイズになってます</p>
+      </div>
+    </div>
+    <div class="g-item has-photo">
+      <img src="img/menu/ippin_butakimchi.jpg" alt="豚キムチ" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">豚キムチ</span><span class="price">600円</span></div>
+      <p class="item-desc">おうちごはんのおかずにもなってます。 和風に仕上げてますので食べやすい！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">豚キムチミニ</span><span class="price">400円</span></div>
+      <p class="item-desc">おうちごはんのおかずにもなってます。 和風に仕上げてますので食べやすい！ おつまみサイズになってます</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">豚の生姜焼き</span><span class="price">600円</span></div>
+      <p class="item-desc">おうちごはんのおかずになってます！ なぜかこれをツマミに飲む人多数！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">豚の生姜焼きミニ</span><span class="price">400円</span></div>
+      <p class="item-desc">おうちごはんのおかずになってます！ なぜかこれをツマミに飲む人多数！ おつまみサイズになってます</p>
+      </div>
+    </div>
+    <div class="g-item has-photo">
+      <img src="img/menu/ippin_sasami_ichiyaboshi.jpg" alt="ささみの一夜干し" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">ささみの一夜干し</span><span class="price">500円</span></div>
+      <p class="item-desc">鳥のささみを1日漬け込み２日干すという手間暇かかってる逸品！ 全くパサパサせず日本酒に抜群の相性！ ただし数量限定でない場合があります。。</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">映画館サイズのポップコーン</span><span class="price">600円</span></div>
+      <p class="item-desc">1人では食べれない量！ 複数で来られた際にどうぞ！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">冷しゃぶサラダ</span><span class="price">600円</span></div>
+      <p class="item-desc">国産の豚バラスライスを使ってます。 ヘルシーに肉を食べたい方にオススメ</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="sec8">揚げもん</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item has-photo">
+      <img src="img/menu/agemon_tori_karaage.jpg" alt="名物 鶏のからあげ" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">名物 鶏のからあげ</span><span class="price">650円</span></div>
+      <p class="item-desc">gogobar時代から人気だった唐揚げです！ 当店の唐揚げはいわゆる塩唐揚げに近い味で全く重くないのが特徴 小ぶりの唐揚げが6個入っています</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">名物 鶏の唐揚げミニ</span><span class="price">390円</span></div>
+      <p class="item-desc">gogobar時代から人気だった唐揚げです！ 当店の唐揚げはいわゆる塩唐揚げに近い味で全く重くないのが特徴 小ぶりの唐揚げが3個入っています</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">マキシマム手羽唐</span><span class="price">150円</span></div>
+      <p class="item-desc">宮崎のスパイス、マキシマムで味付けした手羽先を揚げています。</p>
+      </div>
+    </div>
+    <div class="g-item has-photo">
+      <img src="img/menu/agemon_hamukatsu.jpg" alt="昔ながらのハムカツ" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">昔ながらのハムカツ</span><span class="price">500円</span></div>
+      <p class="item-desc">分厚めのハムカツ！昔懐かしい味がします！４切れ入り</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">昔ながらのハムカツミニ</span><span class="price">300円</span></div>
+      <p class="item-desc">分厚めのハムカツ！昔懐かしい味がします！２切れ入り</p>
+      </div>
+    </div>
+    <div class="g-item has-photo">
+      <img src="img/menu/agemon_daikon_karaage.jpg" alt="大根の唐揚げ 期間限定" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">大根の唐揚げ 期間限定</span><span class="price">500円</span></div>
+      <p class="item-desc">大人気メニューになりました！ 大根の甘さと衣の塩味が絶妙に合います。 秋〜春限定のメニューとなります！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">フライドポテトM</span><span class="price">390円</span></div>
+      <p class="item-desc">ラードで揚げているため味はほぼマック！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">フライドポテトL</span><span class="price">700円</span></div>
+      <p class="item-desc">ラードで揚げているため味はほぼマック！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">チキンナゲット</span><span class="price">390円</span></div>
+      <p class="item-desc">ラードで揚げているため味はほぼマック！ 6個入り</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">熱盛チキンナゲット</span><span class="price">700円</span></div>
+      <p class="item-desc">ラードで揚げているため味はほぼマック！ 12個入り</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">ポテナゲバスケット</span><span class="price">700円</span></div>
+      <p class="item-desc">フライドポテトとナゲットのセット</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">55式フィッシュ&amp;チップス</span><span class="price">700円</span></div>
+      <p class="item-desc">フライドポテトと白身フライのセットのことを当店ではこう呼んでます。</p>
+      </div>
+    </div>
+    <div class="g-item has-photo">
+      <img src="img/menu/agemon_age_gansu.jpg" alt="広島名産 揚げがんす" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">広島名産 揚げがんす</span><span class="price">350円</span></div>
+      <p class="item-desc">がんすとは広島名物の魚のすり身のフライのこと！ 広島から仕入れています</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">アジフライ</span><span class="price">500円</span></div>
+      <p class="item-desc">2枚入り。たまに食べたくなる一品</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">55式の油淋鶏</span><span class="price">700円</span></div>
+      <p class="item-desc">唐揚げを爽やかにしてみました！ 特製の甘酢ダレを使ってます。唐揚げ6ケ使用</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="sec9">麺と米</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item has-photo">
+      <img src="img/menu/menkome_lunch_curry.jpg" alt="ランチのカレー" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">ランチのカレー</span><span class="price">700円</span></div>
+      <p class="item-desc">ABCZも食べた豚肉ゴロゴロのカレー！ 人気でランチで無くなること多数。夜まで余れば販売</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">唐揚げチャーハン</span><span class="price">900円</span></div>
+      <p class="item-desc">漫画グラゼニに出てきた唐揚げチャーハンを再現してます。 唐揚げ5個と食べ応えのあるチャーハンが一皿にまとめられた夢のようなごはんです！</p>
+      </div>
+    </div>
+    <div class="g-item has-photo">
+      <img src="img/menu/menkome_shogayaki_chahan.jpg" alt="しょうが焼きチャーハン" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">しょうが焼きチャーハン</span><span class="price">900円</span></div>
+      <p class="item-desc">チャーハンの上に生姜焼きが乗ってるだけなのに、、、メッチャ美味いんです！ リピーター多数！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">豚キムチチャーハン</span><span class="price">900円</span></div>
+      <p class="item-desc">最強の組み合わせのコラボ！</p>
+      </div>
+    </div>
+    <div class="g-item has-photo">
+      <img src="img/menu/menkome_futomen_yakisoba.jpg" alt="太麺ソース焼きそば" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">太麺ソース焼きそば</span><span class="price">900円</span></div>
+      <p class="item-desc">麺にこだわった焼きそばです！ 太麺好きにはたまらない！ なお、爆盛りも1100円で提供してます</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">太麵ソース焼きそば爆盛り</span><span class="price">1,100円</span></div>
+      <p class="item-desc">麺にこだわった焼きそばです！ 太麺好きにはたまらない！ なお、爆盛りは通常の1.5倍程度あります！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">広島風油そば</span><span class="price">900円</span></div>
+      <p class="item-desc">広島風？と思われると思いますが、広島つけ麺に使うつけダレを使用してます！</p>
+      </div>
+    </div>
+    <div class="g-item has-photo">
+      <img src="img/menu/menkome_wafu_pepetama_pasta.jpg" alt="和風ペペタマパスタ" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">和風ペペタマパスタ</span><span class="price">900円</span></div>
+      <p class="item-desc">まかないから派生した料理！和風なのにペペロンチーノを感じれます。</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">広島風つけ麺</span><span class="price">900円</span></div>
+      <p class="item-desc">大盛り1,000円</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="sec10">おうちごはん ※ごはん、スープ、サラダが付きます</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">唐揚げ定食</span><span class="price">800円</span></div>
+      <p class="item-desc">ランチで提供している定食を夜ではドリンクセットも選べるようにしています。 定食単品800円 ドリンクセット1100円 ドリンクは飲み放題で選べるもの全てから選んでいただけます！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">しょうが焼き定食</span><span class="price">800円</span></div>
+      <p class="item-desc">ランチで提供している定食を夜ではドリンクセットも選べるようにしています。 定食単品800円 ドリンクセット1100円 ドリンクは飲み放題で選べるもの全てから選んでいただけます！</p>
+      </div>
+    </div>
+    <div class="g-item has-photo">
+      <img src="img/menu/ouchigohan_butakimchi_teishoku.jpg" alt="豚キムチ定食" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">豚キムチ定食</span><span class="price">800円</span></div>
+      <p class="item-desc">ランチで提供している定食を夜ではドリンクセットも選べるようにしています。 定食単品800円 ドリンクセット1100円 ドリンクは飲み放題で選べるもの全てから選んでいただけます！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">豚とキャベツの辛みそ炒め定食</span><span class="price">800円</span></div>
+      <p class="item-desc">ランチで提供している定食を夜ではドリンクセットも選べるようにしています。 定食単品800円 ドリンクセット1100円 ドリンクは飲み放題で選べるもの全てから選んでいただけます！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">アジと白身フライの定食</span><span class="price">800円</span></div>
+      <p class="item-desc">ランチで提供している定食を夜ではドリンクセットも選べるようにしています。 定食単品800円 ドリンクセット1100円 ドリンクは飲み放題で選べるもの全てから選んでいただけます！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">しょうが焼きチャーハン</span><span class="price">1,300円</span></div>
+      <p class="item-desc">・単品…900円 ・セット…1,300円</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">唐揚げチャーハン</span><span class="price">1,300円</span></div>
+      <p class="item-desc">・単品…900円 ・セット…1,300円</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">豚キムチチャーハン</span><span class="price">1,300円</span></div>
+      <p class="item-desc">・単品…900円 ・セット…1,300円</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="drink">ビール</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">アサヒスーパドライ</span><span class="price">700円</span></div>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">キリンハートランド(瓶ビール)</span><span class="price">700円</span></div>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">アサヒドライゼロ(ノンアルコールビール)</span><span class="price">500円</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="sec12">ウイスキー</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">ブラックニッカ</span><span class="price">450円</span></div>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">ブラックニッカ メガ</span><span class="price">800円</span></div>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">カナディアンクラブ</span><span class="price">650円</span></div>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">デュワーズ</span><span class="price">650円</span></div>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">ニッカフロンティア</span><span class="price">650円</span></div>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">メガ</span><span class="price">1,000円</span></div>
+      <p class="item-desc">(カナディアンクラブ、デュワーズ、ニッカフロンティア)</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">ジャックダニエル</span><span class="price">800円</span></div>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">オールドグランダッド</span><span class="price">800円</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="sec13">果実酒</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">自家製レモンサワー</span><span class="price">600円</span></div>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">カープサワー</span><span class="price">600円</span></div>
+      <p class="item-desc">トマトとレモンの真っ赤なサワー 当店オリジナル！ 熊本での発祥はエリア55です！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">トマトサワー</span><span class="price">600円</span></div>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">メガ</span><span class="price">900円</span></div>
+      <p class="item-desc">(自家製レモンサワー、カープサワー、トマトサワー)</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">ミツカンフルーツ酢✖️樽サワー</span><span class="price">600円</span></div>
+      <p class="item-desc">(リンゴ、ザクロ、シャインマスカットなど)</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">梅酒</span><span class="price">600円</span></div>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">ライチ酒</span><span class="price">600円</span></div>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">りんご酒</span><span class="price">600円</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="sec14">焼酎</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">黒霧島</span><span class="price">500円</span></div>
+      <p class="item-desc">炭酸割り、お茶割りはプラス100円</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">島美人</span><span class="price">500円</span></div>
+      <p class="item-desc">炭酸割り、お茶割りはプラス100円</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">木挽ブルー</span><span class="price">500円</span></div>
+      <p class="item-desc">炭酸割り、お茶割りはプラス100円</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">銀しろ</span><span class="price">500円</span></div>
+      <p class="item-desc">炭酸割り、お茶割りはプラス100円</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">二階堂</span><span class="price">500円</span></div>
+      <p class="item-desc">炭酸割り、お茶割りはプラス100円</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">鏡月</span><span class="price">500円</span></div>
+      <p class="item-desc">炭酸割り、お茶割りはプラス100円</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">鏡月アセロラ</span><span class="price">500円</span></div>
+      <p class="item-desc">炭酸割りはプラス100円</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="sec15">カクテル</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">ゴリゴリ君</span><span class="price">700円</span></div>
+      <p class="item-desc">ガ⚪︎ガ⚪︎君ソーダ味を再現！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">ベイスボール</span><span class="price">700円</span></div>
+      <p class="item-desc">ライチベースの青い爽やかなカクテル！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">エルドレッド</span><span class="price">700円</span></div>
+      <p class="item-desc">チャリーブランデーの甘いマスク‼︎</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">その他カクテル</span><span class="price">700円</span></div>
+      <p class="item-desc">当店にあるお酒で作れるカクテルはなんでも作ります！ ただし、シェイカーが必要なものはプラス100円です</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">カリモーチョ</span><span class="price">700円</span></div>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">キール</span><span class="price">700円</span></div>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">キティ</span><span class="price">700円</span></div>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">オペレーター</span><span class="price">700円</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="sec16">日本酒</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">三井の寿</span><span class="price">800円</span></div>
+      <p class="item-desc">スラムダンクの三井寿にちなんだラベルで有名な日本酒。 +14で辛口なのに飲みやすい酒です。 1合売り</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="sec17">ソフトドリンク</h2>
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">ソフトドリンク</span><span class="price">300円</span></div>
+      </div>
+    </div>
+  </div>
   <h2 id="limited">期間限定</h2>
   <div class="side-layout">
     <img src="happy-hour.jpg" alt="HOWDY HAPPY HOUR">
@@ -153,134 +764,44 @@
     </div>
   </div>
 
-  <h2 id="food">フード・おつまみ</h2>
-  <div class="side-layout">
-    <img src="food-menu.jpg" alt="フードメニュー">
-    <div class="text-content">
-      <p class="note">※価格は税抜表示です。最新の内容は店頭にてご確認ください。</p>
-      <div class="category">
-        <!-- フードのメニュー項目はここに移動 -->
+  <h2 id="lunch">ランチ</h2>
+  <p class="note">※ご飯とスープはおかわり放題です。値段が書いていないものは800円。定食とカレーも食べたい方はプラス100円。</p>
+
+  <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
+  <div class="category g-list">
+    <div class="g-item has-photo">
+      <img src="img/menu/menkome_lunch_curry.jpg" alt="ランチのカレー" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">ランチのカレー</span><span class="price">700円</span></div>
+      <p class="item-desc">ABCZも食べた豚肉ゴロゴロのカレー！ 人気でランチで無くなること多数。夜まで余れば販売</p>
       </div>
     </div>
-  </div>
-    <h3 style="color:var(--green); margin:1.2rem 0 0.8rem;">エリア55のオススメ</h3>
-    <div class="menu-item"><span class="name">ツマミになるポテトサラダ</span><span class="price">290円</span></div>
-    <div class="menu-item"><span class="name">砂肝の直火焼き</span><span class="price">450円</span></div>
-    <div class="menu-item"><span class="name">あさりの唐揚げ</span><span class="price">600円</span></div>
-    <div class="menu-item"><span class="name">あぶりチャーシューネギまみれ</span><span class="price">500円</span></div>
-    <div class="menu-item"><span class="name">鶏皮おろしポン酢</span><span class="price">500円</span></div>
-    <div class="menu-item"><span class="name">とうもろこしの天ぷら</span><span class="price">450円</span></div>
-    <div class="menu-item"><span class="name">うずらの卵のくんせい</span><span class="price">350円</span></div>
-    <div class="menu-item"><span class="name">わさび香る大人の枝豆</span><span class="price">450円</span></div>
-    <div class="menu-item"><span class="name">ささみの一夜干し</span><span class="price">500円</span></div>
-
-    <h3 style="color:var(--green); margin:1.2rem 0 0.8rem;">種の肴</h3>
-    <div class="menu-item"><span class="name">安定のミックスナッツ</span><span class="price">350円</span></div>
-    <div class="menu-item"><span class="name">塩えだまめ</span><span class="price">290円</span></div>
-    <div class="menu-item"><span class="name">鯖となめ茸の冷奴</span><span class="price">390円</span></div>
-    <div class="menu-item"><span class="name">ショウガイッパイ冷奴</span><span class="price">390円</span></div>
-    <div class="menu-item"><span class="name">クリームチーズの醤油漬け</span><span class="price">450円</span></div>
-    <div class="menu-item"><span class="name">おろしなめ茸</span><span class="price">350円</span></div>
-    <div class="menu-item"><span class="name">マーラーメンマ</span><span class="price">390円</span></div>
-
-    <h3 style="color:var(--green); margin:1.2rem 0 0.8rem;">一品もん</h3>
-    <div class="menu-item"><span class="name">雲仙ハムのソテー</span><span class="price">500円</span></div>
-    <div class="menu-item"><span class="name">オイルサーディン</span><span class="price">500円</span></div>
-    <div class="menu-item"><span class="name">究極のもやしいため</span><span class="price">450円</span></div>
-    <div class="menu-item"><span class="name">旨辛チョリソー2本</span><span class="price">450円</span></div>
-    <div class="menu-item"><span class="name">極太ハーブソーセージ</span><span class="price">450円</span></div>
-    <div class="menu-item"><span class="name">牛ハラミの和風ソース200g</span><span class="price">1,700円</span></div>
-    <div class="menu-item"><span class="name">豚とキャベツの辛みそいため</span><span class="price">450円</span></div>
-    <div class="menu-item"><span class="name">豚キムチ</span><span class="price">450円</span></div>
-    <div class="menu-item"><span class="name">豚のしょうが焼き</span><span class="price">450円</span></div>
-    <div class="menu-item"><span class="name">映画館サイズのポップコーン</span><span class="price">600円</span></div>
-    <div class="menu-item"><span class="name">冷しゃぶサラダ</span><span class="price">600円</span></div>
-
-    <h3 style="color:var(--green); margin:1.2rem 0 0.8rem;">たこ焼き</h3>
-    <div class="menu-item"><span class="name">たこ焼き 5個</span><span class="price">450円</span></div>
-    <div class="menu-item"><span class="name">たこ焼き 10個</span><span class="price">750円</span></div>
-    <div class="menu-item"><span class="name">たこ焼き 20個</span><span class="price">1,400円</span></div>
-
-    <h3 style="color:var(--green); margin:1.2rem 0 0.8rem;">揚げもん</h3>
-    <div class="menu-item"><span class="name">名物 鶏の唐揚げ3個</span><span class="price">390円</span></div>
-    <div class="menu-item"><span class="name">マキシマム手羽唐1本</span><span class="price">150円</span></div>
-    <div class="menu-item"><span class="name">昔ながらのハムカツ</span><span class="price">300円</span></div>
-    <div class="menu-item"><span class="name">フライドポテトM</span><span class="price">390円</span></div>
-    <div class="menu-item"><span class="name">フライドポテトL</span><span class="price">700円</span></div>
-    <div class="menu-item"><span class="name">チキンナゲット6個</span><span class="price">390円</span></div>
-    <div class="menu-item"><span class="name">熱盛ナゲット12個</span><span class="price">700円</span></div>
-    <div class="menu-item"><span class="name">ポテナゲバスケット</span><span class="price">700円</span></div>
-    <div class="menu-item"><span class="name">フィッシュアンドチップス</span><span class="price">700円</span></div>
-    <div class="menu-item"><span class="name">広島名産 揚げがんす</span><span class="price">350円</span></div>
-    <div class="menu-item"><span class="name">55式の油淋鶏</span><span class="price">600円</span></div>
-
-    <h3 style="color:var(--green); margin:1.2rem 0 0.8rem;">麺と米</h3>
-    <div class="menu-item"><span class="name">ランチのカレー（数量限定）</span><span class="price">700円</span></div>
-    <div class="menu-item"><span class="name">唐揚げチャーハン</span><span class="price">900円</span></div>
-    <div class="menu-item"><span class="name">しょうが焼きチャーハン</span><span class="price">900円</span></div>
-    <div class="menu-item"><span class="name">豚キムチチャーハン</span><span class="price">900円</span></div>
-    <div class="menu-item"><span class="name">ソース焼きそば</span><span class="price">900円</span></div>
-    <div class="menu-item"><span class="name">ソース焼きそば爆盛り</span><span class="price">1,100円</span></div>
-    <div class="menu-item"><span class="name">広島風油そば</span><span class="price">900円</span></div>
-    <div class="menu-item"><span class="name">和風ぺぺたまパスタ</span><span class="price">900円</span></div>
-
-    <h3 style="color:var(--green); margin:1.2rem 0 0.8rem;">おうちごはん</h3>
-    <div class="menu-item"><span class="name">定食単品（唐揚げ・しょうが焼き・豚キムチなど）</span><span class="price">800円</span></div>
-    <div class="menu-item"><span class="name">定食セット</span><span class="price">1,100円</span></div>
-    <div class="menu-item"><span class="name">チャーハンセット</span><span class="price">1,300円</span></div>
-    <p class="note">※おうちごはんにはスープ・サラダ・小鉢がつきます。価格は税抜です。</p>
-  </div>
-
-  <h2 id="nomihodai">飲み放題</h2>
-  <div class="category">
-    <div class="menu-item"><span class="name">2時間飲み放題</span><span class="price">要確認</span></div>
-    <div class="menu-item"><span class="name">3時間飲み放題</span><span class="price">要確認</span></div>
-    <div class="menu-item"><span class="name">試合終了まで飲み放題（推し球団の試合終了まで）</span><span class="price">3,300円（税込）</span></div>
-    <div class="menu-item"><span class="name">閉店まで飲み放題（最大約8時間）</span><span class="price">4,400円（税込）</span></div>
-    <p class="note">※生ビールを含む豊富なドリンクが対象です。詳細・最新価格は店頭または予約時にご確認ください。</p>
-  </div>
-
-  <h2 id="course">コース</h2>
-  <div class="side-layout">
-    <img src="course-menu.jpg" alt="コースメニュー">
-    <div class="text-content">
-      <p class="note">※金額は税抜き価格です。最新の内容は店頭にてご確認ください。</p>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">唐揚げ定食</span><span class="price">800円</span></div>
+      <p class="item-desc">ランチで提供している定食を夜ではドリンクセットも選べるようにしています。 定食単品800円 ドリンクセット1100円 ドリンクは飲み放題で選べるもの全てから選んでいただけます！</p>
+      </div>
     </div>
-  </div>
-
-  <div class="category">
-    <div class="menu-item"><span class="name">A 選べるフード2品×人数と2時間飲み放題（当日受付可能）</span><span class="price">4,000円</span></div>
-    <div class="menu-item"><span class="name">B 11品の料理と3時間飲み放題コース（4名様以上・前日まで要予約）</span><span class="price">5,000円</span></div>
-    <p class="note" style="margin-top:0.8rem;"><strong>Bコース内容</strong><br>
-    ①気まぐれなサラダ　②うずらの燻製　③トウモロコシの天ぷら　④ツマミになるポテトサラダ<br>
-    ⑤クリームチーズの醤油漬け　⑥旬の魚を使ったカルパッチョ　⑦炙りチャーシューネギまみれ<br>
-    ⑧名物鶏の唐揚げ　⑨雲仙ハムのソテー　⑩牛ハラミの和風ソース仕立て　⑪選べる麺orチャーハン</p>
-    <p class="note">※選べるフードは税別700円以下のものからとなります。<br>
-    ※貸切対応可能！（10名様より）11名以上のご予約で幹事様分無料！！</p>
-  </div>
-
-  <h2 id="lunch">ランチ</h2>
-  <div class="side-layout">
-    <img src="lunch-menu.jpg" alt="ランチメニュー">
-    <div class="text-content">
-      <p class="note">※ご飯とスープはおかわり放題です。値段が書いていないものは800円。定食とカレーも食べたい方はプラス100円。</p>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">しょうが焼き定食</span><span class="price">800円</span></div>
+      <p class="item-desc">ランチで提供している定食を夜ではドリンクセットも選べるようにしています。 定食単品800円 ドリンクセット1100円 ドリンクは飲み放題で選べるもの全てから選んでいただけます！</p>
+      </div>
     </div>
-  </div>
-
-  <div class="category">
-    <div class="menu-item"><span class="name">オリジナルポークカレー</span><span class="price">700円</span></div>
-    <div class="menu-item"><span class="name">鶏の唐揚げ定食</span><span class="price">800円</span></div>
-    <div class="menu-item"><span class="name">アジと白身フライ定食</span><span class="price">800円</span></div>
-    <div class="menu-item"><span class="name">豚キムチ定食</span><span class="price">800円</span></div>
-    <div class="menu-item"><span class="name">豚とキャベツの辛みそ炒め</span><span class="price">800円</span></div>
-    <div class="menu-item"><span class="name">しょうが焼き定食</span><span class="price">800円</span></div>
-    <div class="menu-item"><span class="name">広島風油そば定食</span><span class="price">900円</span></div>
-    <div class="menu-item"><span class="name">太麺ソース焼きそば定食</span><span class="price">900円</span></div>
-    <div class="menu-item"><span class="name">ミックスフライ定食</span><span class="price">900円</span></div>
-    <div class="menu-item"><span class="name">油淋鶏定食</span><span class="price">900円</span></div>
-    <div class="menu-item"><span class="name">広島風つけ麺（追い飯用卵付き）</span><span class="price">900円</span></div>
+    <div class="g-item has-photo">
+      <img src="img/menu/ouchigohan_butakimchi_teishoku.jpg" alt="豚キムチ定食" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">豚キムチ定食</span><span class="price">800円</span></div>
+      <p class="item-desc">ランチで提供している定食を夜ではドリンクセットも選べるようにしています。 定食単品800円 ドリンクセット1100円 ドリンクは飲み放題で選べるもの全てから選んでいただけます！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">豚とキャベツの辛みそ炒め定食</span><span class="price">800円</span></div>
+      <p class="item-desc">ランチで提供している定食を夜ではドリンクセットも選べるようにしています。 定食単品800円 ドリンクセット1100円 ドリンクは飲み放題で選べるもの全てから選んでいただけます！</p>
+      </div>
+    </div>
+    <div class="g-item">
+      <div class="g-body"><div class="menu-item"><span class="name">アジと白身フライの定食</span><span class="price">800円</span></div>
+      <p class="item-desc">ランチで提供している定食を夜ではドリンクセットも選べるようにしています。 定食単品800円 ドリンクセット1100円 ドリンクは飲み放題で選べるもの全てから選んでいただけます！</p>
+      </div>
+    </div>
     <p class="note">※ランチ営業日：平日の火・水・木・金曜　11:30〜14:00<br>※麺大盛りはプラス100円。食後のコーヒーあり。</p>
-  </div>
   </div>
 
   <div style="text-align:center; margin:2.5rem 0;">
