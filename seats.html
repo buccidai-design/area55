@@ -17,77 +17,45 @@
 <meta name="twitter:title" content="座席｜大衆酒場 エリア55（熊本・慶徳校前）">
 <meta name="twitter:description" content="熊本市中央区・慶徳校前駅徒歩3分の大衆酒場エリア55の座席案内。総席数約30席、カウンター6席、テーブル席、ソファー席があり、どの席からもスポーツ観戦しやすい配置です。一人でも大歓迎、貸切可のスポーツ居酒屋・スポーツバー。喫煙可。">
 <meta name="twitter:image" content="https://buccidai-design.github.io/area55/inside.jpg">
-<style>
-  :root { 
-    --green: #0a3d2c; 
-    --gold: #f5c518; 
-    --dark: #111111; 
-    --light: #f7f7f5; 
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.7; color: #333; background: var(--light); }
-
-  header.simple {
-    background: var(--green);
-    color: white;
-    text-align: center;
-    padding: 1.5rem 1rem;
-  }
-  header.simple h1 { font-size: 1.8rem; }
-  header.simple a { color: white; text-decoration: none; font-size: 0.95rem; }
-
-  nav { background: var(--green); display: flex; justify-content: center; flex-wrap: wrap; }
-  nav a { color: white; text-decoration: none; padding: 1rem 1.5rem; display: block; }
-  nav a:hover { background: var(--gold); color: var(--green); }
-
-  section { max-width: 1400px; margin: 2rem auto; padding: 0 3rem; }
-  h2 { color: var(--green); border-bottom: 3px solid var(--gold); padding-bottom: 0.4rem; margin: 2rem 0 1.2rem; }
-  .info {
-    background: white;
-    padding: 1.5rem;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    margin-bottom: 1.5rem;
-  }
-  .info p { margin: 0.5rem 0; }
-  .info strong { color: var(--green); }
-  .note { font-size: 0.9rem; color: #666; margin-top: 1rem; }
-  footer { background: var(--green); color: #eee; text-align: center; padding: 1.5rem; margin-top: 3rem; font-size: 0.9rem; }
-  .btn { display: inline-block; background: var(--green); color: white; padding: 0.7rem 1.5rem; text-decoration: none; border-radius: 30px; margin: 0.3rem; }
-  .btn:hover { background: var(--gold); color: var(--green); }
-
-  @media (max-width: 600px) {
-    nav a { padding: 0.8rem 1rem; font-size: 0.95rem; }
-  }
-  .side-layout { display: flex; gap: 2rem; align-items: flex-start; margin-bottom: 1.5rem; }
-  .side-layout img { flex: 0 0 45%; max-width: 45%; height: auto; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-  .side-layout .text-content { flex: 1; }
-  @media (max-width: 1024px) {
-    section { padding: 0 2rem; }
-  }
-  @media (max-width: 768px) {
-    section { padding: 0 1.5rem; }
-    .side-layout { flex-direction: column; }
-    .side-layout img { max-width: 100%; flex: none; }
-  }
-  @media (max-width: 480px) {
-    section { padding: 0 1rem; }
-    nav a { padding: 0.6rem 0.8rem; font-size: 0.85rem; }
-  }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="simple">
-  <a href="index.html">← トップページへ戻る</a>
+<div class="tb"><div id="google_translate_element" class="gt"></div></div>
+<script type="text/javascript">
+function googleTranslateElementInit() {
+  try {
+    new google.translate.TranslateElement({
+      pageLanguage: 'ja',
+      includedLanguages: 'en,zh-CN,zh-TW,ko,th,vi,es,fr,de,pt',
+      layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+      autoDisplay: false
+    }, 'google_translate_element');
+  } catch(e) {}
+}
+</script>
+<script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+<section class="hero hero--inner">
+ <div class="flood"></div><div class="beam l"></div><div class="beam r"></div>
+ <div class="tower l"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="tower r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <header class="bar">
+  <a class="brand" href="index.html"><img src="logo.png" alt="エリア55 ロゴ"><span>大衆酒場 エリア55</span></a>
+  <nav class="main" id="nav" aria-label="メインメニュー">
+   <a href="index.html#about">お店について</a><a href="index.html#news">最新情報</a><a href="index.html#hours">営業時間</a><a href="index.html#smoking">喫煙</a><a href="seats.html" class="cur">座席</a><a href="menu.html#limited">期間限定</a><a href="menu.html">メニュー</a><a href="index.html#access">アクセス</a><a href="index.html#sns">SNS</a><a class="res" href="index.html#reserve">ご予約</a>
+  </nav>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="nav" onclick="var n=document.getElementById('nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">MENU ≡</button>
+ </header>
+ <div class="content">
+  <p class="crumb"><a href="index.html">トップ</a> ＞ 座席</p>
+  <div class="eyebrow">AREA 55 ・ KUMAMOTO</div>
   <h1>座席</h1>
-</header>
-
-<nav>
-  <a href="index.html">トップ</a>
-  <a href="menu.html">メニュー</a>
-  <a href="seats.html">座席</a>
-</nav>
-
+  <p class="lead">飯と酒とスポーツ観戦の聖地　一人でも大歓迎！</p>
+ </div>
+ <div class="ticker" aria-hidden="true"><div>★ 慶徳校前駅 徒歩3分 ★ ハイボール450円〜 ★ 全席喫煙可 ★ 複数モニターでプロ野球観戦 ★ マスターは懐メロからメロコアまで ★ 野球を知らなくても、ひとりでも大歓迎 ★ 飯と酒とスポーツ観戦の聖地　★ 慶徳校前駅 徒歩3分 ★ ハイボール450円〜 ★ 全席喫煙可 ★ 複数モニターでプロ野球観戦 ★ マスターは懐メロからメロコアまで ★ 野球を知らなくても、ひとりでも大歓迎 ★ 飯と酒とスポーツ観戦の聖地　</div></div>
+</section>
+<main>
 <section>
   <h2>座席について</h2>
   <div class="info">
@@ -104,29 +72,33 @@
 
   <h2>テーブル席・ボックス席</h2>
   <div class="side-layout">
-    <img src="tables.jpg" alt="テーブル席">
+    <img src="tables.jpg" alt="テーブル席" loading="lazy">
     <div class="text-content">
       <h3>テーブル席</h3>
       <p>最大10名程度まで対応可能なテーブル席です。グループでのご利用に最適です。</p>
     </div>
   </div>
   <div class="side-layout">
-    <img src="sofa.jpg" alt="ソファー席">
+    <img src="sofa.jpg" alt="ソファー席" loading="lazy">
     <div class="text-content">
       <h3>ソファー席・ボックス席</h3>
       <p>ゆったりとくつろげるソファー席です。</p>
     </div>
   </div>
 
-  <p style="text-align:center; margin-top:2rem;">
+  <p class="center">
     <a class="btn" href="index.html">トップページへ戻る</a>
-    <a class="btn" href="menu.html">メニューを見る</a>
+    <a class="btn ghost" href="menu.html">メニューを見る</a>
   </p>
 </section>
+</main>
 
-<footer>
-  <p>大衆酒場 エリア55　｜　飯と酒とスポーツ観戦の聖地</p>
-  <p style="margin-top:0.5rem;">© Area55</p>
+<footer class="foot">
+  <img src="logo.png" alt="エリア55 ロゴ" loading="lazy">
+  <p class="tagline">大衆酒場 エリア55　｜　飯と酒とスポーツ観戦の聖地</p>
+  <p class="addr">熊本県熊本市中央区船場町下1-12-1 ディンクス船場1F　／　熊本市電 慶徳校前駅 徒歩3分<br>TEL <a href="tel:0962004698">096-200-4698</a></p>
+  <p class="fl"><a href="index.html">トップ</a><a href="menu.html">メニュー</a><a href="seats.html">座席</a><a href="https://www.instagram.com/area55_kumamoto/" target="_blank" rel="noopener">Instagram</a></p>
+  <p class="copy">© Area55</p>
 </footer>
 </body>
 </html>

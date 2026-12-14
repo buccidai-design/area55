@@ -74,121 +74,13 @@
   "hasMap": "https://www.google.com/maps/place/?q=place_id:ChIJYf9LrNf1QDURfk2zWheZL0Q"
 }
 </script>
-<style>
-  :root { 
-    --green: #0a3d2c; 
-    --gold: #f5c518; 
-    --dark: #111111; 
-    --light: #f7f7f5; 
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.8; color: #333; background: var(--light); }
-
-  .hero {
-    position: relative;
-    width: 100%;
-    height: 65vh;
-    min-height: 400px;
-    background: url('header.jpg') center center / cover no-repeat;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    color: #0a3d2c;
-  }
-  .hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, rgba(255,255,255,0.25), rgba(255,255,255,0.15));
-  }
-  .hero-content { position: relative; z-index: 1; padding: 1rem; }
-  .hero h1 {
-    font-size: 4.2rem;
-    letter-spacing: 0.05em;
-    text-shadow: none;
-    margin-bottom: 0.2rem;
-    font-weight: 700;
-    color: #0a3d2c;
-    line-height: 1.15;
-  }
-  .hero p { 
-    font-size: 1.4rem; 
-    text-shadow: none; 
-    color: #0a3d2c;
-    margin-top: 0.8rem;
-  }
-  .hero p::after {
-    content: "";
-    display: block;
-    width: 80px;
-    height: 2px;
-    background: #0a3d2c;
-    margin: 0.6rem auto 0;
-  }
-
-  .logo-area {
-    text-align: center;
-    padding: 1.5rem 0 0.5rem;
-    background: white;
-  }
-  .logo-area img { max-width: 280px; height: auto; }
-
-  nav { background: var(--green); display: flex; justify-content: center; flex-wrap: wrap; }
-  nav a { color: white; text-decoration: none; padding: 1rem 1.4rem; display: block; }
-  nav a:hover { background: var(--gold); color: var(--green); }
-
-  section { max-width: 1400px; margin: 2.5rem auto; padding: 0 3rem; }
-  h2 { color: var(--green); border-bottom: 3px solid var(--gold); padding-bottom: 0.4rem; margin-bottom: 1.2rem; }
-  .highlight {
-    background: white;
-    padding: 1.8rem 1.5rem;
-    border-radius: 10px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-    margin-bottom: 1.5rem;
-    border-left: 5px solid var(--gold);
-  }
-  .highlight h3 { color: var(--green); margin-bottom: 0.6rem; font-size: 1.3rem; }
-  .hours, .access { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-  .price { font-weight: bold; color: var(--green); }
-  footer { background: var(--green); color: #eee; text-align: center; padding: 1.8rem 1rem; margin-top: 3rem; font-size: 0.9rem; }
-  .counter { margin-top: 1rem; font-size: 1.1rem; color: var(--gold); }
-  .insta { text-align: center; margin: 2rem 0; }
-  .btn { display: inline-block; background: var(--green); color: white; padding: 0.8rem 1.8rem; text-decoration: none; border-radius: 30px; margin: 0.5rem; }
-  .btn:hover { background: var(--gold); color: var(--green); }
-
-  @media (max-width: 1024px) {
-    section { padding: 0 2rem; }
-    .hero h1 { font-size: 3.4rem; }
-  }
-  @media (max-width: 768px) {
-    section { padding: 0 1.5rem; max-width: 100%; }
-    .hero h1 { font-size: 2.6rem; }
-    .hero p { font-size: 1.15rem; }
-    nav a { padding: 0.7rem 0.9rem; font-size: 0.9rem; }
-  }
-  @media (max-width: 480px) {
-    .hero { height: 50vh; min-height: 280px; }
-    .hero h1 { font-size: 2.1rem; }
-    .hero p { font-size: 1rem; }
-    section { padding: 0 1rem; }
-    nav a { padding: 0.6rem 0.8rem; font-size: 0.85rem; }
-  }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="hero">
-  <div class="hero-content">
-    <h1>大衆酒場<br>エリア55</h1>
-    <p>飯と酒とスポーツ観戦の聖地</p>
-  </div>
-</div>
-
-<div class="logo-area">
-  <img src="logo.jpg" alt="エリア55 ロゴ">
-</div>
-
-<div id="google_translate_element" style="text-align:center; padding:0.8rem 0; background:#fff;"></div>
+<div class="tb"><div id="google_translate_element" class="gt"></div></div>
 <script type="text/javascript">
 function googleTranslateElementInit() {
   try {
@@ -202,23 +94,32 @@ function googleTranslateElementInit() {
 }
 </script>
 <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+<section class="hero" id="top">
+ <div class="flood"></div><div class="beam l"></div><div class="beam r"></div>
+ <div class="tower l"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="tower r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <header class="bar">
+  <a class="brand" href="index.html"><img src="logo.png" alt="エリア55 ロゴ"><span>大衆酒場 エリア55</span></a>
+  <nav class="main" id="nav" aria-label="メインメニュー">
+   <a href="#about">お店について</a><a href="#news">最新情報</a><a href="#hours">営業時間</a><a href="#smoking">喫煙</a><a href="seats.html">座席</a><a href="menu.html#limited">期間限定</a><a href="menu.html">メニュー</a><a href="#access">アクセス</a><a href="#sns">SNS</a><a class="res" href="#reserve">ご予約</a>
+  </nav>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="nav" onclick="var n=document.getElementById('nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">MENU ≡</button>
+ </header>
+ <svg class="diamond" viewBox="0 0 400 400" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M200 40 L360 200 L200 360 L40 200 Z"/><path d="M200 360 L200 392 M200 40 L200 12" opacity=".6"/><circle cx="200" cy="200" r="22"/><path d="M185 360h30v22h-30z"/><path d="M200 360 L40 200 M200 360 L360 200" stroke-dasharray="1 9" opacity=".7"/><path d="M26 200 A220 220 0 0 1 374 200" opacity=".35" stroke-dasharray="5 8"/><rect x="190" y="30" width="20" height="20" fill="#fff" opacity=".7" transform="rotate(45 200 40)"/><rect x="350" y="190" width="20" height="20" fill="#fff" opacity=".7"/><rect x="30" y="190" width="20" height="20" fill="#fff" opacity=".7"/></svg>
+ <div class="content">
+  <div class="eyebrow">SPORTS IZAKAYA ・ KUMAMOTO</div>
+  <h1><span class="b">エリア<em>55</em></span><span class="kana">大衆酒場 ／ 熊本・慶徳校前</span></h1>
+  <p class="tag">飯と酒と<mark>スポーツ観戦</mark>の聖地。<small>店内はプロ野球一色。野球を知らなくても、ひとりでも大歓迎。</small></p>
+  <div class="cta"><a class="btn big cut" href="tel:0962004698">📞 電話で予約 <small>096-200-4698</small></a><a class="btn big ghost" href="menu.html">メニューを見る →</a></div>
+  <div class="facts"><div>慶徳校前駅<b>徒歩3分</b></div><div>ハイボール<b>450円〜</b></div><div>全席<b>喫煙OK</b></div><div>野球を知らなくても<b>ひとりでも大歓迎</b></div></div>
+ </div>
+ <div class="ticker" aria-hidden="true"><div>★ 慶徳校前駅 徒歩3分 ★ ハイボール450円〜 ★ 全席喫煙可 ★ 複数モニターでプロ野球観戦 ★ マスターは懐メロからメロコアまで ★ 野球を知らなくても、ひとりでも大歓迎 ★ 飯と酒とスポーツ観戦の聖地　★ 慶徳校前駅 徒歩3分 ★ ハイボール450円〜 ★ 全席喫煙可 ★ 複数モニターでプロ野球観戦 ★ マスターは懐メロからメロコアまで ★ 野球を知らなくても、ひとりでも大歓迎 ★ 飯と酒とスポーツ観戦の聖地　</div></div>
+</section>
 
-<nav>
-  <a href="#about">お店について</a>
-  <a href="#news">最新情報</a>
-  <a href="#hours">営業時間</a>
-  <a href="#smoking">喫煙</a>
-  <a href="seats.html">座席</a>
-  <a href="menu.html#limited">期間限定</a>
-  <a href="menu.html">メニュー</a>
-  <a href="#access">アクセス</a>
-  <a href="#reserve">予約</a>
-  <a href="#sns">SNS</a>
-</nav>
-
+<main>
 <section id="about">
   <h2>エリア55について</h2>
 
+  <div class="cards">
   <div class="highlight">
     <h3>店主はカープファン。でも全球団好きです！</h3>
     <p>店主は広島東洋カープを応援していますが、プロ野球全般に詳しく、どの球団も好きです。巨人でも阪神でもソフトバンクでも、あなたの推し球団の話で盛り上がれます。試合中は複数モニターで同時に異なる試合を流すことも可能です。</p>
@@ -233,15 +134,16 @@ function googleTranslateElementInit() {
     <h3>なぜ緑が基調になってるの？</h3>
     <p>日本のプロ野球には緑色のチームがないので、どの球団のファンでも気兼ねなく来られるよう中立の意味を込めています。<br>
     また、店主が監督を務める「船場アバウティーズ」のユニフォームが、漫画『ストッパー毒島』に登場する京浜アスレチックスと同じデザインのため、その緑を基調にしています。<br>
-    <a href="https://www.instagram.com/senba_abouties/" target="_blank" style="color:var(--green); font-weight:bold;">船場アバウティーズのInstagramを見る</a></p>
+    <a href="https://www.instagram.com/senba_abouties/" target="_blank" rel="noopener"><strong style="color:var(--gold)">船場アバウティーズのInstagramを見る</strong></a></p>
   </div>
 
   <div class="highlight">
     <h3>カウンターに座れば、知り合いができます！</h3>
     <p>カウンターに座っていただければ、店員が積極的に話しかけます。常連さん同士の会話も自然と始まりやすく、ここで<strong>知り合いができたり、一生の友達ができる可能性大</strong>です。一人でも大歓迎。ぜひカウンターへ！</p>
   </div>
+  </div>
 
-  <ul style="margin-top:1.2rem;">
+  <ul class="dots">
     <li>ハイボール <span class="price">450円〜</span></li>
     <li>たこ焼きあり（まとめ焼きのため少しお時間いただく場合あり）</li>
     <li>喫煙可</li>
@@ -249,9 +151,9 @@ function googleTranslateElementInit() {
   </ul>
 </section>
 
-<section style="text-align:center; margin:1rem auto 2.5rem;">
-  <img src="inside.jpg" alt="特別な試合の日の店内" style="max-width:100%; height:auto; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,0.15);">
-  <p style="margin-top:0.8rem; font-size:0.9rem; color:#666;">※特別な試合の日はこんな感じです</p>
+<section class="photo">
+  <img src="inside.jpg" alt="特別な試合の日の店内" width="1500" height="1125" loading="lazy" style="max-width:min(100%,900px)">
+  <p>※特別な試合の日はこんな感じです</p>
 </section>
 
 <section id="news">
@@ -280,7 +182,7 @@ function googleTranslateElementInit() {
     <p><strong>土・祝日</strong>　18:00〜01:00</p>
     <p><strong>祝前日・祝後日</strong>　11:30〜14:00 / 18:00〜01:00</p>
     <p><strong>定休日</strong>　月曜日・日曜日（日曜は予約で開ける場合あり）</p>
-    <p style="margin-top:0.8rem; font-size:0.95rem;">※ランチは毎日2升のご飯を炊いており、なくなり次第終了となります。</p>
+    <p class="note" style="margin-top:0.8rem;">※ランチは毎日2升のご飯を炊いており、なくなり次第終了となります。</p>
   </div>
 </section>
 
@@ -288,7 +190,7 @@ function googleTranslateElementInit() {
   <h2>喫煙可能店</h2>
   <div class="hours" style="text-align:center;">
     <p style="margin-bottom:1rem;">エリア55は<strong>喫煙可能</strong>なお店です。</p>
-    <img src="smoking-ok.jpg" alt="喫煙可能店ポスター" style="max-width:100%; height:auto; border-radius:10px; border:2px solid var(--gold);">
+    <img src="smoking-ok.jpg" alt="喫煙可能店ポスター" loading="lazy" style="max-width:min(100%,520px); height:auto; border-radius:8px; border:2px solid var(--gold);">
     <p style="margin-top:1rem; font-size:0.95rem;">分煙のご希望がある場合はお気軽にスタッフまでお声がけください。</p>
   </div>
 </section>
@@ -319,55 +221,57 @@ function googleTranslateElementInit() {
     <p><strong>電話</strong>　<a href="tel:0962004698">096-200-4698</a></p>
     <p><strong>アクセス</strong><br>熊本市電 慶徳校前駅 徒歩3分 / 洗馬橋駅 徒歩3分</p>
     <p style="margin-top:1rem;">
-      <a class="btn" href="https://maps.app.goo.gl/4aXNGP3nFVW9ahoP9" target="_blank">Googleマップで開く</a>
+      <a class="btn" href="https://maps.app.goo.gl/4aXNGP3nFVW9ahoP9" target="_blank" rel="noopener">Googleマップで開く</a>
     </p>
   </div>
 </section>
 
 <section id="sns" class="insta">
   <h2>最新情報はInstagramで</h2>
-  <a class="btn" href="https://www.instagram.com/area55_kumamoto/" target="_blank">@area55_kumamoto</a>
-  <p style="margin-top:1rem; font-size:0.9rem;">臨時営業・ランチ終了情報などはインスタをチェック！</p>
+  <a class="btn big" href="https://www.instagram.com/area55_kumamoto/" target="_blank" rel="noopener">@area55_kumamoto</a>
+  <p style="margin-top:1rem; font-size:0.95rem;">臨時営業・ランチ終了情報などはインスタをチェック！</p>
 </section>
 
 <section id="reserve">
   <h2>ご予約はこちら</h2>
-  <div class="highlight" style="text-align:center; border-left: none; padding: 2rem 1.5rem;">
-    <p style="font-size:1.15rem; margin-bottom:1.5rem;">ネット予約が便利です！空席確認・即予約が可能です。</p>
-    
-    <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:1rem; margin-bottom:1.5rem;">
-      <a class="btn" href="https://www.hotpepper.jp/strJ004542005/yoyaku/" target="_blank" style="font-size:1.1rem; padding:1rem 2rem;">ホットペッパーで予約する</a>
-      <a class="btn" href="https://tabelog.com/kumamoto/A4301/A430101/43013199/" target="_blank" style="font-size:1.1rem; padding:1rem 2rem;">食べログで予約する</a>
+  <div class="highlight reserve-box" style="border-left:5px solid var(--gold);">
+    <p style="font-size:1.15rem;">ネット予約が便利です！空席確認・即予約が可能です。</p>
+    <div class="row">
+      <a class="btn big ghost" href="https://www.hotpepper.jp/strJ004542005/yoyaku/" target="_blank" rel="noopener">ホットペッパーで予約する</a>
+      <a class="btn big ghost" href="https://tabelog.com/kumamoto/A4301/A430101/43013199/" target="_blank" rel="noopener">食べログで予約する</a>
     </div>
-    
     <p style="margin:1.2rem 0 0.5rem; font-size:1.05rem;">お店に直接電話で予約</p>
-    <a class="btn" href="tel:0962004698" style="font-size:1.3rem; padding:1rem 2.5rem; background:#c8102e;">📞 096-200-4698</a>
-    <p style="margin-top:0.8rem; font-size:0.9rem; color:#666;">※スマホならそのまま発信できます</p>
+    <a class="btn big cut" href="tel:0962004698" style="font-size:1.3rem;">📞 096-200-4698</a>
+    <p class="note" style="margin-top:0.8rem;">※スマホならそのまま発信できます</p>
   </div>
 </section>
 
 <section id="reviews">
   <h2>Googleの口コミ</h2>
-  <div class="highlight" style="text-align:center; border-left:none; padding:1.5rem;">
+  <div class="highlight" style="text-align:center; border-left:5px solid var(--gold);">
     <p style="margin-bottom:1rem;">お客様からの評価・口コミをご覧いただけます。</p>
     <iframe 
       src="https://maps.google.com/maps?q=大衆酒場エリア55+熊本&output=embed" 
       width="100%" 
       height="400" 
-      style="border:0; border-radius:10px;" 
       allowfullscreen="" 
+      title="Googleマップ"
       loading="lazy">
     </iframe>
     <p style="margin-top:1rem;">
-      <a class="btn" href="https://maps.app.goo.gl/4aXNGP3nFVW9ahoP9" target="_blank">Googleマップで口コミを見る</a>
+      <a class="btn" href="https://maps.app.goo.gl/4aXNGP3nFVW9ahoP9" target="_blank" rel="noopener">Googleマップで口コミを見る</a>
     </p>
   </div>
 </section>
+</main>
 
-<footer>
-  <p>大衆酒場 エリア55　｜　飯と酒とスポーツ観戦の聖地</p>
+<footer class="foot">
+  <img src="logo.png" alt="エリア55 ロゴ" loading="lazy">
+  <p class="tagline">大衆酒場 エリア55　｜　飯と酒とスポーツ観戦の聖地</p>
+  <p class="addr">熊本県熊本市中央区船場町下1-12-1 ディンクス船場1F　／　熊本市電 慶徳校前駅 徒歩3分<br>TEL <a href="tel:0962004698">096-200-4698</a></p>
+  <p class="fl"><a href="index.html">トップ</a><a href="menu.html">メニュー</a><a href="seats.html">座席</a><a href="https://www.instagram.com/area55_kumamoto/" target="_blank" rel="noopener">Instagram</a></p>
   <p class="counter">このページの閲覧人数：<span id="counter">読み込み中...</span> 人</p>
-  <p style="margin-top:0.5rem;">© Area55</p>
+  <p class="copy">© Area55</p>
 </footer>
 
 <script>

@@ -17,103 +17,48 @@
 <meta name="twitter:title" content="メニュー｜大衆酒場 エリア55（熊本・慶徳校前）">
 <meta name="twitter:description" content="熊本市中央区・慶徳校前駅徒歩3分の大衆酒場エリア55のメニュー。ドリンク、飲み放題、コース料理、フード、平日ランチ、期間限定メニューをご紹介。スポーツ観戦ができるスポーツ居酒屋・スポーツバーです。喫煙可。">
 <meta name="twitter:image" content="https://buccidai-design.github.io/area55/inside.jpg">
-<style>
-  :root { 
-    --green: #0a3d2c; 
-    --gold: #f5c518; 
-    --dark: #111111; 
-    --light: #f7f7f5; 
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.7; color: #333; background: var(--light); }
-
-  header.simple {
-    background: var(--green);
-    color: white;
-    text-align: center;
-    padding: 1.5rem 1rem;
-  }
-  header.simple h1 { font-size: 1.8rem; }
-  header.simple a { color: white; text-decoration: none; font-size: 0.95rem; }
-
-  nav { background: var(--green); display: flex; justify-content: center; flex-wrap: wrap; }
-  nav a { color: white; text-decoration: none; padding: 1rem 1.5rem; display: block; }
-  nav a:hover { background: var(--gold); color: var(--green); }
-
-  section { max-width: 1400px; margin: 2rem auto; padding: 0 3rem; }
-  h2 { color: var(--green); border-bottom: 3px solid var(--gold); padding-bottom: 0.4rem; margin: 2rem 0 1.2rem; }
-  .menu-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 0.7rem 0;
-    border-bottom: 1px dashed #ddd;
-  }
-  .menu-item .name { font-weight: 500; }
-  .menu-item .price { font-weight: bold; color: var(--green); white-space: nowrap; margin-left: 1rem; }
-  .note { font-size: 0.9rem; color: #666; margin-top: 0.3rem; }
-  .category { background: white; padding: 1.2rem 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 1.5rem; }
-  footer { background: var(--green); color: #eee; text-align: center; padding: 1.5rem; margin-top: 3rem; font-size: 0.9rem; }
-  .btn { display: inline-block; background: var(--green); color: white; padding: 0.7rem 1.5rem; text-decoration: none; border-radius: 30px; margin: 0.3rem; }
-  .btn:hover { background: var(--gold); color: var(--green); }
-  .source { font-size: 0.85rem; color: #888; text-align: center; margin-top: 2rem; }
-
-  @media (max-width: 600px) {
-    .menu-item { flex-direction: column; gap: 0.2rem; }
-    .menu-item .price { margin-left: 0; }
-  }
-  .side-layout { display: flex; gap: 2rem; align-items: flex-start; margin-bottom: 1.5rem; }
-  .side-layout img { flex: 0 0 45%; max-width: 45%; height: auto; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-  .side-layout .text-content { flex: 1; }
-  @media (max-width: 1024px) {
-    section { padding: 0 2rem; }
-    .side-layout img { flex: 0 0 40%; max-width: 40%; }
-  }
-  @media (max-width: 768px) {
-    section { padding: 0 1.5rem; }
-    .side-layout { flex-direction: column; }
-    .side-layout img { max-width: 100%; flex: none; }
-  }
-  @media (max-width: 480px) {
-    section { padding: 0 1rem; }
-    nav a { padding: 0.6rem 0.8rem; font-size: 0.85rem; }
-  }
-
-  /* Googleメニュー準拠：商品ごとの写真 */
-  .g-list { padding: 0.4rem 1.5rem; }
-  .g-item { padding: 0.2rem 0; }
-  .g-item .menu-item { border-bottom: none; padding-bottom: 0.2rem; }
-  .g-item + .g-item { border-top: 1px dashed #ddd; }
-  .g-item .item-desc { font-size: 0.88rem; color: #666; margin: 0 0 0.6rem; }
-  .g-item:not(.has-photo) .g-body { padding-bottom: 0.3rem; }
-  .g-item.has-photo { display: flex; gap: 1.2rem; align-items: flex-start; padding: 0.9rem 0; }
-  .g-item.has-photo img { flex: 0 0 220px; width: 220px; height: 165px; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
-  .g-item.has-photo .g-body { flex: 1; min-width: 0; }
-  @media (max-width: 600px) {
-    .g-list { padding: 0.4rem 1rem; }
-    .g-item.has-photo { flex-direction: column; gap: 0.6rem; }
-    .g-item.has-photo img { flex: none; width: 100%; height: auto; aspect-ratio: 4 / 3; }
-    .g-item .menu-item { flex-direction: row; justify-content: space-between; }
-    .g-item .menu-item .price { margin-left: 1rem; }
-  }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="simple">
-  <a href="index.html">← トップページへ戻る</a>
+<div class="tb"><div id="google_translate_element" class="gt"></div></div>
+<script type="text/javascript">
+function googleTranslateElementInit() {
+  try {
+    new google.translate.TranslateElement({
+      pageLanguage: 'ja',
+      includedLanguages: 'en,zh-CN,zh-TW,ko,th,vi,es,fr,de,pt',
+      layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+      autoDisplay: false
+    }, 'google_translate_element');
+  } catch(e) {}
+}
+</script>
+<script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+<section class="hero hero--inner">
+ <div class="flood"></div><div class="beam l"></div><div class="beam r"></div>
+ <div class="tower l"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="tower r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <header class="bar">
+  <a class="brand" href="index.html"><img src="logo.png" alt="エリア55 ロゴ"><span>大衆酒場 エリア55</span></a>
+  <nav class="main" id="nav" aria-label="メインメニュー">
+   <a href="index.html#about">お店について</a><a href="index.html#news">最新情報</a><a href="index.html#hours">営業時間</a><a href="index.html#smoking">喫煙</a><a href="seats.html">座席</a><a href="menu.html#limited">期間限定</a><a href="menu.html" class="cur">メニュー</a><a href="index.html#access">アクセス</a><a href="index.html#sns">SNS</a><a class="res" href="index.html#reserve">ご予約</a>
+  </nav>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="nav" onclick="var n=document.getElementById('nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">MENU ≡</button>
+ </header>
+ <div class="content">
+  <p class="crumb"><a href="index.html">トップ</a> ＞ メニュー</p>
+  <div class="eyebrow">AREA 55 ・ KUMAMOTO</div>
   <h1>メニュー</h1>
-</header>
-
-<nav>
-  <a href="index.html">トップ</a>
-  <a href="#course">コース</a>
-  <a href="#nomihodai">飲み放題</a>
-  <a href="#food">フード</a>
-  <a href="#drink">ドリンク</a>
-  <a href="#limited">期間限定</a>
-  <a href="#lunch">ランチ</a>
+  <p class="lead">ドリンク・飲み放題・コース・フード・ランチ</p>
+ </div>
+ <div class="ticker" aria-hidden="true"><div>★ 慶徳校前駅 徒歩3分 ★ ハイボール450円〜 ★ 全席喫煙可 ★ 複数モニターでプロ野球観戦 ★ マスターは懐メロからメロコアまで ★ 野球を知らなくても、ひとりでも大歓迎 ★ 飯と酒とスポーツ観戦の聖地　★ 慶徳校前駅 徒歩3分 ★ ハイボール450円〜 ★ 全席喫煙可 ★ 複数モニターでプロ野球観戦 ★ マスターは懐メロからメロコアまで ★ 野球を知らなくても、ひとりでも大歓迎 ★ 飯と酒とスポーツ観戦の聖地　</div></div>
+</section>
+<nav class="subnav" aria-label="メニューカテゴリ">
+  <a href="#course">コース</a><a href="#nomihodai">飲み放題</a><a href="#food">フード</a><a href="#drink">ドリンク</a><a href="#limited">期間限定</a><a href="#lunch">ランチ</a>
 </nav>
-
+<main>
 <section>
   <p class="source">※メニュー情報はGoogleビジネスプロフィールの掲載内容をもとにしています。最新の内容・価格は店頭にてご確認ください。</p>
   <p class="source">※表示価格は税抜です（コース・飲み放題を除く。コースと飲み放題は税込価格です）。</p>
@@ -129,12 +74,12 @@
     <div class="g-item has-photo">
       <img src="img/menu/course_11pin_3h_nomihodai.jpg" alt="11品のコース料理と3時間飲み放題プラン" loading="lazy" decoding="async">
       <div class="g-body"><div class="menu-item"><span class="name">11品のコース料理と3時間飲み放題プラン</span><span class="price">5,500円</span></div>
-      <p class="item-desc">4名様以上 前日まで要予約!! コース料理内容: ・おまかせサラダ ・旬の魚を使ったカルパッチョ ・あぶりチャーシューねぎまみれ ・とうもろこしの天ぷら ・牛ハラミの和風ソース仕立て ・焼きそば orしょうが焼きチャーハンプラスおつまみを5種の合わせて11品！ 4~25名様まで対応できます。</p>
+      <p class="item-desc">4名様以上 前日まで要予約!! コース料理内容（全11品）: 気まぐれなサラダ／うずらの燻製／トウモロコシの天ぷら／ツマミになるポテトサラダ／クリームチーズの醤油漬け／旬の魚を使ったカルパッチョ／炙りチャーシューネギまみれ／名物鶏の唐揚げ／雲仙ハムのソテー／牛ハラミの和風ソース仕立て／選べる麺orチャーハン 4~25名様まで対応できます。</p>
       </div>
     </div>
     <div class="g-item">
       <div class="g-body"><div class="menu-item"><span class="name">10名様以上! 完全貸し切り! 11品のコース料理と3時間飲み放題プラン</span><span class="price">5,500円</span></div>
-      <p class="item-desc">10名様以上で完全貸切が可能！ 要予約です！</p>
+      <p class="item-desc">10名様以上で完全貸切が可能！ 要予約です！ コース料理内容（全11品）: 気まぐれなサラダ／うずらの燻製／トウモロコシの天ぷら／ツマミになるポテトサラダ／クリームチーズの醤油漬け／旬の魚を使ったカルパッチョ／炙りチャーシューネギまみれ／名物鶏の唐揚げ／雲仙ハムのソテー／牛ハラミの和風ソース仕立て／選べる麺orチャーハン</p>
       </div>
     </div>
   </div>
@@ -179,9 +124,9 @@
       </div>
     </div>
     <div class="g-item has-photo">
-      <img src="img/menu/osusume_asari_karaage.jpg" alt="あさりの唐揚げ中国産" loading="lazy" decoding="async">
-      <div class="g-body"><div class="menu-item"><span class="name">あさりの唐揚げ中国産</span><span class="price">600円</span></div>
-      <p class="item-desc">あさりのむき身に下味をつけてさっと揚げた唐揚げ！ ビールによく合う逸品</p>
+      <img src="img/menu/osusume_asari_karaage.jpg" alt="あさりの唐揚げ" loading="lazy" decoding="async">
+      <div class="g-body"><div class="menu-item"><span class="name">あさりの唐揚げ</span><span class="price">600円</span></div>
+      <p class="item-desc">あさりのむき身に下味をつけてさっと揚げた唐揚げ！ ビールによく合う逸品 ※あさりは中国産です。</p>
       </div>
     </div>
     <div class="g-item has-photo">
@@ -354,7 +299,7 @@
     <div class="g-item has-photo">
       <img src="img/menu/ippin_sasami_ichiyaboshi.jpg" alt="ささみの一夜干し" loading="lazy" decoding="async">
       <div class="g-body"><div class="menu-item"><span class="name">ささみの一夜干し</span><span class="price">500円</span></div>
-      <p class="item-desc">鳥のささみを1日漬け込み２日干すという手間暇かかってる逸品！ 全くパサパサせず日本酒に抜群の相性！ ただし数量限定でない場合があります。。</p>
+      <p class="item-desc">鳥のささみを1日漬け込み２日干すという手間暇かかってる逸品！ 全くパサパサせず日本酒に抜群の相性！ ただし数量限定のため、ない場合があります。</p>
       </div>
     </div>
     <div class="g-item">
@@ -485,7 +430,7 @@
       </div>
     </div>
     <div class="g-item">
-      <div class="g-body"><div class="menu-item"><span class="name">太麵ソース焼きそば爆盛り</span><span class="price">1,100円</span></div>
+      <div class="g-body"><div class="menu-item"><span class="name">太麺ソース焼きそば爆盛り</span><span class="price">1,100円</span></div>
       <p class="item-desc">麺にこだわった焼きそばです！ 太麺好きにはたまらない！ なお、爆盛りは通常の1.5倍程度あります！</p>
       </div>
     </div>
@@ -557,7 +502,7 @@
   <p class="note" style="margin-bottom:0.8rem;">※表示価格は税抜です。</p>
   <div class="category g-list">
     <div class="g-item">
-      <div class="g-body"><div class="menu-item"><span class="name">アサヒスーパドライ</span><span class="price">700円</span></div>
+      <div class="g-body"><div class="menu-item"><span class="name">アサヒスーパードライ</span><span class="price">700円</span></div>
       </div>
     </div>
     <div class="g-item">
@@ -594,7 +539,7 @@
       </div>
     </div>
     <div class="g-item">
-      <div class="g-body"><div class="menu-item"><span class="name">メガ</span><span class="price">1,000円</span></div>
+      <div class="g-body"><div class="menu-item"><span class="name">ウイスキー メガ</span><span class="price">1,000円</span></div>
       <p class="item-desc">(カナディアンクラブ、デュワーズ、ニッカフロンティア)</p>
       </div>
     </div>
@@ -625,7 +570,7 @@
       </div>
     </div>
     <div class="g-item">
-      <div class="g-body"><div class="menu-item"><span class="name">メガ</span><span class="price">900円</span></div>
+      <div class="g-body"><div class="menu-item"><span class="name">サワー メガ</span><span class="price">900円</span></div>
       <p class="item-desc">(自家製レモンサワー、カープサワー、トマトサワー)</p>
       </div>
     </div>
@@ -703,7 +648,7 @@
     </div>
     <div class="g-item">
       <div class="g-body"><div class="menu-item"><span class="name">エルドレッド</span><span class="price">700円</span></div>
-      <p class="item-desc">チャリーブランデーの甘いマスク‼︎</p>
+      <p class="item-desc">チェリーブランデーの甘いマスク‼︎</p>
       </div>
     </div>
     <div class="g-item">
@@ -753,7 +698,7 @@
     <div class="text-content">
       <p class="note">※オフシーズン限定です。詳細は店頭にてご確認ください。</p>
       <div class="category">
-        <h3 style="color:var(--green); margin-bottom:0.8rem;">HOWDY HAPPY HOUR（18:00〜20:00 オフシーズン限定）</h3>
+        <h3 style="margin-bottom:0.8rem;">HOWDY HAPPY HOUR（18:00〜20:00 オフシーズン限定）</h3>
         <div class="menu-item"><span class="name">生ビール / ハイボール</span><span class="price">500円</span></div>
         <p class="note">※ウイスキーはカナディアンクラブ or デュワーズです。</p>
         <div class="menu-item" style="margin-top:0.8rem;"><span class="name">センベロメニュー（お好きな飲み物1杯 + 3品選べるセットから2品）</span><span class="price">1,000円</span></div>
@@ -804,16 +749,20 @@
     <p class="note">※ランチ営業日：平日の火・水・木・金曜　11:30〜14:00<br>※麺大盛りはプラス100円。食後のコーヒーあり。</p>
   </div>
 
-  <div style="text-align:center; margin:2.5rem 0;">
+  <div class="center">
     <p>詳しいメニュー・本日のおすすめは店頭またはInstagramにてご確認ください。</p>
     <a class="btn" href="https://www.instagram.com/area55_kumamoto/" target="_blank">Instagramを見る</a>
-    <a class="btn" href="index.html">トップページへ戻る</a>
+    <a class="btn ghost" href="index.html">トップページへ戻る</a>
   </div>
 </section>
+</main>
 
-<footer>
-  <p>大衆酒場 エリア55　｜　飯と酒とスポーツ観戦の聖地</p>
-  <p>© Area55</p>
+<footer class="foot">
+  <img src="logo.png" alt="エリア55 ロゴ" loading="lazy">
+  <p class="tagline">大衆酒場 エリア55　｜　飯と酒とスポーツ観戦の聖地</p>
+  <p class="addr">熊本県熊本市中央区船場町下1-12-1 ディンクス船場1F　／　熊本市電 慶徳校前駅 徒歩3分<br>TEL <a href="tel:0962004698">096-200-4698</a></p>
+  <p class="fl"><a href="index.html">トップ</a><a href="menu.html">メニュー</a><a href="seats.html">座席</a><a href="https://www.instagram.com/area55_kumamoto/" target="_blank" rel="noopener">Instagram</a></p>
+  <p class="copy">© Area55</p>
 </footer>
 </body>
 </html>
