@@ -21,8 +21,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>
+/* カープファン仕様：描画前に保存された設定を反映（表示のちらつき防止） */
+(function(){try{if(localStorage.getItem('area55-theme')==='carp'){document.documentElement.classList.add('carp');}}catch(e){}})();
+</script>
 </head>
 <body>
+<div class="carp-bar" id="top-carp">
+ <button type="button" class="carp-toggle" aria-pressed="false">
+  <span class="ct-ball" aria-hidden="true">⚾</span><span class="ct-off">カープファン仕様にする</span><span class="ct-on">通常のデザインに戻す</span><span class="ct-arrow" aria-hidden="true">▶</span>
+ </button>
+</div>
 <div class="tb"><div id="google_translate_element" class="gt"></div></div>
 <script type="text/javascript">
 function googleTranslateElementInit() {
@@ -41,7 +50,7 @@ function googleTranslateElementInit() {
  <div class="flood"></div><div class="beam l"></div><div class="beam r"></div>
  <div class="tower l"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="tower r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <header class="bar">
-  <a class="brand" href="index.html"><img src="logo.png" alt="エリア55 ロゴ"><span>大衆酒場 エリア55</span></a>
+  <a class="brand" href="index.html"><img class="logo-img" src="logo.png" alt="エリア55 ロゴ"><img class="logo-carp" src="img/carp/logo-carp.jpg" alt="エリア55 ロゴ（カープファン仕様）"><span>大衆酒場 エリア55</span></a>
   <nav class="main" id="nav" aria-label="メインメニュー">
    <a href="index.html#about">お店について</a><a href="index.html#news">最新情報</a><a href="event.html">イベント</a><a href="index.html#hours">営業時間</a><a href="index.html#smoking">喫煙</a><a href="seats.html">座席</a><a href="menu.html#limited">期間限定</a><a href="menu.html" class="cur">メニュー</a><a href="index.html#access">アクセス</a><a href="index.html#sns">SNS</a><a class="res" href="index.html#reserve">ご予約</a>
   </nav>
@@ -58,6 +67,15 @@ function googleTranslateElementInit() {
 <nav class="subnav" aria-label="メニューカテゴリ">
   <a href="#course">コース</a><a href="#nomihodai">飲み放題</a><a href="#food">フード</a><a href="#drink">ドリンク</a><a href="#limited">期間限定</a><a href="#lunch">ランチ</a>
 </nav>
+<div class="carp-gallery" aria-label="カープファン仕様の店内写真">
+ <figure><img src="img/carp/shop-carp-uniform-front.jpg" alt="カープのユニフォームを着て乾杯するエリア55のお客様" loading="lazy"></figure>
+ <figure><img src="img/carp/shop-framed-jerseys.jpg" alt="店内の壁に飾られたカープの黒田投手のユニフォームと黒田投手・新井選手のユニフォーム" loading="lazy"></figure>
+ <figure><img src="img/carp/shop-red-jersey.jpg" alt="店内に飾られた赤いカープのユニフォーム" loading="lazy"></figure>
+ <figure><img src="img/carp/shop-jersey15-redcap.jpg" alt="店内に掛けられた背番号15のカープのユニフォームと赤い帽子" loading="lazy"></figure>
+ <figure class="cg-banner"><img src="img/carp/shop-shudo-carp-banner.jpg" alt="店内の壁の「SHUDO × Carp」横断幕（カープのロゴ入り）" loading="lazy"></figure>
+ <figure><img src="img/carp/shop-red-jacket-carp-cap.jpg" alt="店内に飾られたカープのロゴ入りの赤い上着と赤い帽子" loading="lazy"></figure>
+ <figure class="cg-jerseys"><img src="img/carp/shop-jerseys-soyoka-yamaguchi-nomura.jpg" alt="店内の壁に掛けられたカープのユニフォーム（SOYOKA 6、YAMAGUCHI 47、NOMURA 7 など）" loading="lazy"></figure>
+</div>
 <main>
 <section>
   <p class="source">※メニュー情報は、Googleビジネスプロフィールの掲載内容をもとにしています。最新の内容・価格は店頭にてご確認ください。</p>
@@ -760,12 +778,35 @@ function googleTranslateElementInit() {
 </main>
 
 <footer class="foot">
-  <img src="logo.png" alt="エリア55 ロゴ" loading="lazy">
+  <img class="logo-img" src="logo.png" alt="エリア55 ロゴ" loading="lazy"><img class="logo-carp" src="img/carp/logo-carp.jpg" alt="エリア55 ロゴ（カープファン仕様）" loading="lazy">
   <p class="tagline">大衆酒場 エリア55　｜　飯と酒とスポーツ観戦の聖地</p>
   <p class="addr">熊本県熊本市中央区船場町下1-12-1 ディンクス船場1F　／　熊本市電 慶徳校前駅 徒歩3分<br>TEL <a href="tel:0962004698">096-200-4698</a></p>
   <p class="fl"><a href="index.html">トップ</a><a href="menu.html">メニュー</a><a href="seats.html">座席</a><a href="event.html">イベント</a><a href="recruit.html">部員募集</a><a href="https://www.instagram.com/area55_kumamoto/" target="_blank" rel="noopener">Instagram</a></p>
   <p class="copy">© Area55</p>
 </footer>
 <a class="to-top" href="index.html" aria-label="トップページへ戻る"><span class="ar" aria-hidden="true">▲</span><span class="tx">TOP</span></a>
+<script>
+/* カープファン仕様の切り替え（全ページ共通・localStorageで保持） */
+(function(){
+ var KEY='area55-theme';
+ function isCarp(){return document.documentElement.classList.contains('carp');}
+ function sync(){
+  var on=isCarp();
+  document.querySelectorAll('.carp-toggle').forEach(function(b){b.setAttribute('aria-pressed',on?'true':'false');});
+ }
+ function setTheme(on){
+  document.documentElement.classList.toggle('carp',on);
+  try{ if(on){localStorage.setItem(KEY,'carp');}else{localStorage.removeItem(KEY);} }catch(e){}
+  sync();
+ }
+ document.querySelectorAll('.carp-toggle').forEach(function(b){
+  b.addEventListener('click',function(){setTheme(!isCarp());});
+ });
+ window.addEventListener('storage',function(e){
+  if(e.key===KEY){document.documentElement.classList.toggle('carp',e.newValue==='carp');sync();}
+ });
+ sync();
+})();
+</script>
 </body>
 </html>
