@@ -40,6 +40,11 @@ button{font:inherit;cursor:pointer}
 .bill.on{outline:2px solid var(--gold)}
 .bill .top{display:flex;justify-content:space-between;font-weight:900}
 .muted{color:var(--sub);font-size:13px}
+.mini{border:1px solid var(--line);background:#08170f;color:var(--ink);border-radius:6px;padding:6px 8px;font-weight:800;font-size:13px}
+.mini.danger{border-color:#a33;color:#ffd0d0}
+.subrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #1f5a40}
+.subrow.on{outline:2px solid var(--gold);outline-offset:2px}
+.logrow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #1f5a40}
 .summary{white-space:pre-wrap;background:#04100b;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px;font-size:14px}
 .otherbox{display:none;align-items:center;gap:8px;margin-top:8px}
 .otherbox.show{display:flex}
@@ -91,6 +96,7 @@ button{font:inherit;cursor:pointer}
     <p class="muted">料理名を一回タップすると、横にレ点が付きます。もう一回タップすると外れます。</p>
     <div id="queue"></div>
     <h2>会計（席ごと）</h2>
+    <p class="muted">席を押すと、その席をまとめて会計します。別々に払うときは、下の注文か品を押してください。</p>
     <div id="bills"></div>
     <div class="btns">
       <button class="pay" data-pay="現金" type="button">現金</button>
@@ -102,6 +108,9 @@ button{font:inherit;cursor:pointer}
     <h2>今日の集計</h2>
     <button class="act" id="sumBtn" type="button">今日の来店人数と注文を出す</button>
     <div class="summary" id="summary">16:00になると、ここへ今日のランチ来店人数と注文した品を出します。レストランボードへは、この内容を見て記入する形です。</div>
+    <h2>来店取り消し</h2>
+    <p class="muted">打ち間違えた注文は、ここから取り消せます。取り消した分は、来店人数にも売上にも入りません。</p>
+    <div id="log"></div>
   </section>
 </div>
 <script>
@@ -310,9 +319,18 @@ function renderQueue(){
       };
       ul.appendChild(li);
     });
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "mini danger";
+    cancel.textContent = "来店取り消し";
+    cancel.onclick = (e) => {
+      e.stopPropagation();
+      cancelOrder(o.id);
+    };
     el.appendChild(top);
     el.appendChild(time);
     el.appendChild(ul);
+    el.appendChild(cancel);
     box.appendChild(el);
   });
 }
@@ -330,6 +348,9 @@ function unpaidGroups(){
   });
   return Array.from(map.values());
 }
+function sameSel(a, b){
+  return JSON.stringify(a) === JSON.stringify(b);
+}
 function renderBills(){
   const box = document.getElementById("bills");
   const groups = unpaidGroups();
@@ -337,14 +358,115 @@ function renderBills(){
   box.innerHTML = "";
   groups.forEach(g => {
     const el = document.createElement("div");
-    el.className = "bill" + (selectedBill===g.key ? " on" : "");
+    el.className = "bill" + (sameSel(selectedBill, {type:"group", key:g.key}) ? " on" : "");
     const labels = g.ids.map(seatLabel).join("・");
     const together = g.ids.length > 1 ? "（一緒）" : "";
-    const lines = g.orders.map(o => o.items.map(i => `${i.name}×${i.qty}`).join("、")).join(" / ");
-    el.innerHTML = `<div class="top"><span>${labels}${together}　${g.people}名</span><span>${yen(g.total)}円</span></div><div class="muted">${lines}</div>`;
-    el.onclick = () => { selectedBill = g.key; renderBills(); };
+    const top = document.createElement("div");
+    top.className = "top";
+    top.innerHTML = `<span>${labels}${together}　${g.people}名</span><span>${yen(g.total)}円</span>`;
+    top.onclick = () => { selectedBill = {type:"group", key:g.key}; renderBills(); };
+    el.appendChild(top);
+    const whole = document.createElement("div");
+    whole.className = "muted";
+    whole.textContent = "この行を押すと、席をまとめて会計します";
+    el.appendChild(whole);
+    g.orders.forEach(o => {
+      const row = document.createElement("div");
+      row.className = "subrow" + (sameSel(selectedBill, {type:"order", id:o.id}) ? " on" : "");
+      const label = document.createElement("span");
+      label.textContent = `注文${o.seq}　${o.seatLabel}　${yen(o.total)}円`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mini";
+      btn.textContent = "この注文だけ会計";
+      const pickOrder = (e) => {
+        e.stopPropagation();
+        selectedBill = {type:"order", id:o.id};
+        renderBills();
+      };
+      row.onclick = pickOrder;
+      btn.onclick = pickOrder;
+      row.appendChild(label);
+      row.appendChild(btn);
+      el.appendChild(row);
+      o.items.forEach((item, idx) => {
+        const irow = document.createElement("div");
+        irow.className = "subrow" + (sameSel(selectedBill, {type:"item", id:o.id, index:idx}) ? " on" : "");
+        const iname = document.createElement("span");
+        iname.textContent = `${item.name} ×${item.qty}　${yen(item.price)}円`;
+        const ibtn = document.createElement("button");
+        ibtn.type = "button";
+        ibtn.className = "mini";
+        ibtn.textContent = item.qty > 1 ? "この品を1つ会計" : "この品だけ会計";
+        const pickItem = (e) => {
+          e.stopPropagation();
+          selectedBill = {type:"item", id:o.id, index:idx};
+          renderBills();
+        };
+        irow.onclick = pickItem;
+        ibtn.onclick = pickItem;
+        irow.appendChild(iname);
+        irow.appendChild(ibtn);
+        el.appendChild(irow);
+      });
+    });
     box.appendChild(el);
   });
+}
+function renderLog(){
+  const box = document.getElementById("log");
+  if (!box) return;
+  const rows = state.orders.slice().sort((a,b) => a.seq - b.seq);
+  if (!rows.length){ box.innerHTML = '<p class="muted">今日の注文はまだありません</p>'; return; }
+  box.innerHTML = "";
+  rows.forEach(o => {
+    const row = document.createElement("div");
+    row.className = "logrow";
+    const text = document.createElement("span");
+    const stateText = o.paid ? `会計済み・${o.pay || ""}` : "未会計";
+    text.textContent = `${o.seq}. ${o.seatLabel}　${o.people}名　${yen(o.total)}円　${stateText}`;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mini danger";
+    btn.textContent = "来店取り消し";
+    btn.onclick = () => cancelOrder(o.id);
+    row.appendChild(text);
+    row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
+function cancelOrder(id){
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  if (!confirm(`${o.seq}. ${o.seatLabel} の注文を取り消しますか？`)) return;
+  commit(next => {
+    next.orders = next.orders.filter(x => x.id !== id);
+  });
+}
+function payOneItem(next, orderId, index, method){
+  const o = next.orders.find(x => x.id === orderId && !x.paid);
+  if (!o || !o.items[index]) return;
+  const item = o.items[index];
+  const unit = {name:item.name, price:item.price, qty:1, served: !!item.served};
+  item.qty -= 1;
+  if (item.qty <= 0) o.items.splice(index, 1);
+  o.total = o.items.reduce((s,i) => s + i.price * i.qty, 0);
+  const finished = o.items.length === 0;
+  const paidOrder = {
+    id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+    seq: o.seq,
+    seat: o.seat,
+    seatLabel: o.seatLabel,
+    people: o.people,
+    items: [unit],
+    total: unit.price,
+    time: o.time,
+    paid: true,
+    pay: method
+  };
+  if (!finished) o.people = 0;
+  next.orders.push(paidOrder);
+  if (finished) next.orders = next.orders.filter(x => x.id !== o.id);
 }
 function renderCart(){
   document.getElementById("people").textContent = people;
@@ -375,6 +497,7 @@ function renderAll(){
   renderCart();
   renderQueue();
   renderBills();
+  renderLog();
 }
 document.getElementById("minus").onclick = () => { people = Math.max(1, people-1); renderCart(); };
 document.getElementById("plus").onclick = () => { people = Math.min(20, people+1); renderCart(); };
@@ -469,21 +592,39 @@ document.querySelectorAll(".pay").forEach(b => {
   };
 });
 document.getElementById("paidBtn").onclick = () => {
-  const g = unpaidGroups().find(x => x.key===selectedBill);
-  if (!g) { document.getElementById("payHint").textContent = "会計する席を、上の席ごとの会計から押してください。"; return; }
+  if (!selectedBill) { document.getElementById("payHint").textContent = "会計する席、注文、または品を押してください。"; return; }
   if (!pay) { document.getElementById("payHint").textContent = "現金かPayPayかd払いを選んでください。"; return; }
-  const ids = g.orders.map(o => o.id);
-  const seatIds = g.ids.slice();
+  const choice = selectedBill;
   const method = pay;
+  if (choice.type === "group") {
+    const g = unpaidGroups().find(x => x.key===choice.key);
+    if (!g) { document.getElementById("payHint").textContent = "会計する席を、上の席ごとの会計から押してください。"; return; }
+    const ids = g.orders.map(o => o.id);
+    const seatIds = g.ids.slice();
+    commit(next => {
+      next.orders.forEach(o => {
+        if (ids.includes(o.id)) { o.paid = true; o.pay = method; }
+      });
+      next.links = next.links.filter(link => !link.some(id => seatIds.includes(id)));
+    });
+  } else if (choice.type === "order") {
+    const id = choice.id;
+    commit(next => {
+      const o = next.orders.find(x => x.id === id && !x.paid);
+      if (!o) return;
+      o.paid = true;
+      o.pay = method;
+      const still = next.orders.some(x => !x.paid && x.seat === o.seat);
+      if (!still) next.links = next.links.filter(link => !link.includes(o.seat));
+    });
+  } else if (choice.type === "item") {
+    const id = choice.id;
+    const index = choice.index;
+    commit(next => { payOneItem(next, id, index, method); });
+  }
   selectedBill = null; pay = null;
   document.querySelectorAll(".pay").forEach(x => x.classList.remove("on"));
-  commit(next => {
-    next.orders.forEach(o => {
-      if (ids.includes(o.id)) { o.paid = true; o.pay = method; }
-    });
-    next.links = next.links.filter(link => !link.some(id => seatIds.includes(id)));
-  });
-  document.getElementById("payHint").textContent = "会計が終わった席の注文は、作る順の一覧から消えました。";
+  document.getElementById("payHint").textContent = "会計した分は、作る順の一覧から外れます。席に残りがあれば、その分は残ります。";
 };
 document.getElementById("sumBtn").onclick = () => {
   document.getElementById("summary").textContent = summaryText();
