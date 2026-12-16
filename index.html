@@ -100,7 +100,7 @@ function googleTranslateElementInit() {
  <header class="bar">
   <a class="brand" href="index.html"><img src="logo.png" alt="エリア55 ロゴ"><span>大衆酒場 エリア55</span></a>
   <nav class="main" id="nav" aria-label="メインメニュー">
-   <a href="#about">お店について</a><a href="#news">最新情報</a><a href="#hours">営業時間</a><a href="#smoking">喫煙</a><a href="seats.html">座席</a><a href="menu.html#limited">期間限定</a><a href="menu.html">メニュー</a><a href="#access">アクセス</a><a href="#sns">SNS</a><a class="res" href="#reserve">ご予約</a>
+   <a href="#about">お店について</a><a href="#news">最新情報</a><a href="event.html">イベント</a><a href="#hours">営業時間</a><a href="#smoking">喫煙</a><a href="seats.html">座席</a><a href="menu.html#limited">期間限定</a><a href="menu.html">メニュー</a><a href="#access">アクセス</a><a href="#sns">SNS</a><a class="res" href="#reserve">ご予約</a>
   </nav>
   <button class="burger" type="button" aria-expanded="false" aria-controls="nav" onclick="var n=document.getElementById('nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">MENU ≡</button>
  </header>
@@ -191,6 +191,16 @@ function googleTranslateElementInit() {
     <strong>Bコース</strong>（11品＋3時間飲み放題）5,500円（税込）<br>
     貸切も対応可能です（10名様以上）。10名様以上のBコースご予約で幹事様1名無料！（前日までの要予約）</p>
     <p style="margin-top:0.8rem;"><a class="btn" href="menu.html#course">コースの詳細を見る</a></p>
+  </div>
+</section>
+
+<section id="event">
+  <h2>イベント</h2>
+  <div class="highlight event-teaser">
+    <p class="event-badge">リーグ戦 開催中</p>
+    <h3>第7回エリア55ドラフト会議&amp;2026頂上決戦</h3>
+    <p>パワプロを使って9人の監督がドラフト会議でチームを結成し、リーグ戦で頂点を争う大会を行っています！</p>
+    <p style="margin-top:0.8rem;"><a class="btn" href="event.html">イベントの詳細を見る</a><a class="btn ghost" href="https://buccidai-design.github.io/pawapro-league/" target="_blank" rel="noopener">パワプロリーグのページ</a></p>
   </div>
 </section>
 
@@ -295,13 +305,24 @@ function googleTranslateElementInit() {
     </p>
   </div>
 </section>
+<section id="recruit">
+  <h2>船場アバウティーズ 部員募集</h2>
+  <div class="highlight recruit-teaser">
+    <img src="img/senba/senba_abouttys_logo.jpg" alt="船場アバウティーズ ロゴ" width="600" height="600" loading="lazy">
+    <div>
+      <h3>一緒に草野球を楽しむ仲間を募集中！</h3>
+      <p>店主が監督を務める草野球チーム「船場アバウティーズ」は、熊本TCリーグに参加しています。野球がしたい方、気軽に声をかけてください！</p>
+      <p style="margin-top:0.8rem;"><a class="btn" href="recruit.html">部員募集ページを見る</a><a class="btn ghost" href="https://www.instagram.com/senba.abouttys/" target="_blank" rel="noopener">Instagram</a><a class="btn ghost" href="https://buccidai-design.github.io/kumamoto-tc-league/" target="_blank" rel="noopener">熊本TCリーグ</a></p>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer class="foot">
   <img src="logo.png" alt="エリア55 ロゴ" loading="lazy">
   <p class="tagline">大衆酒場 エリア55　｜　飯と酒とスポーツ観戦の聖地</p>
   <p class="addr">熊本県熊本市中央区船場町下1-12-1 ディンクス船場1F　／　熊本市電 慶徳校前駅 徒歩3分<br>TEL <a href="tel:0962004698">096-200-4698</a></p>
-  <p class="fl"><a href="index.html">トップ</a><a href="menu.html">メニュー</a><a href="seats.html">座席</a><a href="https://www.instagram.com/area55_kumamoto/" target="_blank" rel="noopener">Instagram</a></p>
+  <p class="fl"><a href="index.html">トップ</a><a href="menu.html">メニュー</a><a href="seats.html">座席</a><a href="event.html">イベント</a><a href="recruit.html">部員募集</a><a href="https://www.instagram.com/area55_kumamoto/" target="_blank" rel="noopener">Instagram</a></p>
   <p class="counter">このページの閲覧人数：<span id="counter">読み込み中...</span> 人</p>
   <p class="copy">© Area55</p>
 </footer>
@@ -327,5 +348,6 @@ try {
   document.getElementById('counter').textContent = '---';
 }
 </script>
+<a class="to-top" href="#top" aria-label="ページの一番上（トップ）へ戻る"><span class="ar" aria-hidden="true">▲</span><span class="tx">TOP</span></a>
 </body>
 </html>
