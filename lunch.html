@@ -41,7 +41,7 @@ button{font:inherit;cursor:pointer}
 .bill .top{display:flex;justify-content:space-between;font-weight:900}
 .muted{color:var(--sub);font-size:13px}
 .mini{border:1px solid var(--line);background:#08170f;color:var(--ink);border-radius:6px;padding:6px 8px;font-weight:800;font-size:13px}
-.mini.danger{border-color:#a33;color:#ffd0d0}
+.mini.danger{border-color:#a33;color:#ffd0d0;padding:8px 12px;font-size:14px}
 .subrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #1f5a40}
 .subrow.on{outline:2px solid var(--gold);outline-offset:2px}
 .logrow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #1f5a40}
@@ -185,7 +185,7 @@ async function commit(mutator){
     saveLocal();
     renderAll();
     setSync("共有できません");
-    return;
+    return Promise.reject(new Error("no dayRef"));
   }
   try {
     await db.runTransaction(async tx => {
@@ -195,8 +195,11 @@ async function commit(mutator){
       tx.set(dayRef, pack(next));
     });
     setSync("共有中");
+    return Promise.resolve();
   } catch (e) {
     setSync("共有できません");
+    console.error("commit error", e);
+    return Promise.reject(e);
   }
 }
 function yen(n){ return Number(n).toLocaleString("ja-JP"); }
@@ -438,9 +441,15 @@ function renderLog(){
 function cancelOrder(id){
   const o = state.orders.find(x => x.id === id);
   if (!o) return;
-  if (!confirm(`${o.seq}. ${o.seatLabel} の注文を取り消しますか？`)) return;
+  if (!confirm(`${o.seq}. ${o.seatLabel} の注文を取り消しますか？\n取り消した分は来店人数にも売上にも入りません。`)) return;
+  // 楽観的にローカル更新
+  state.orders = state.orders.filter(x => x.id !== id);
+  saveLocal();
+  renderAll();
   commit(next => {
     next.orders = next.orders.filter(x => x.id !== id);
+  }).catch(() => {
+    alert("取り消しを共有できませんでした。ページを再読み込みして確認してください。");
   });
 }
 function payOneItem(next, orderId, index, method){
