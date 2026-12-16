@@ -47,11 +47,13 @@ button{font:inherit;cursor:pointer}
 .rowbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 @media (max-width:800px){.wrap{grid-template-columns:1fr}.right{border-left:0;border-top:2px solid var(--gold)}}
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
 <header>
   <h1>大衆酒場エリア55　ランチ注文</h1>
-  <div id="clock" class="muted"></div>
+  <div class="muted"><span id="syncState">共有を確認中</span>　<span id="clock"></span></div>
 </header>
 <div class="wrap">
   <section class="left">
@@ -137,8 +139,12 @@ const drinks = [
   {name:"グランダッド", price:880},
   {name:"ウーロン茶", price:330}
 ];
-const KEY = "area55-lunch-" + new Date().toLocaleDateString("sv-SE");
+const DAY = new Date().toLocaleDateString("sv-SE", {timeZone:"Asia/Tokyo"});
+const KEY = "area55-lunch-" + DAY;
 let state = load();
+let db = null;
+let dayRef = null;
+let syncReady = false;
 let seat = null;
 let people = 1;
 let cart = {};
@@ -147,16 +153,43 @@ let pay = null;
 let togetherMode = false;
 let togetherPick = [];
 
-function load(){
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY)) || {orders:[], seq:1, links:[]};
-    if (!s.links) s.links = [];
-    if (!s.orders) s.orders = [];
-    if (!s.seq) s.seq = 1;
-    return s;
-  } catch(e){ return {orders:[], seq:1, links:[]}; }
+function normalize(s){
+  s = s || {};
+  const links = (s.links || []).map(link => Array.isArray(link) ? link.slice() : (link.seats || []).slice());
+  return {orders: s.orders || [], seq: s.seq || 1, links};
 }
-function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function pack(s){
+  return {orders: s.orders || [], seq: s.seq || 1, links: (s.links || []).map(link => ({seats: link.slice()}))};
+}
+function load(){
+  try { return normalize(JSON.parse(localStorage.getItem(KEY))); }
+  catch(e){ return {orders:[], seq:1, links:[]}; }
+}
+function setSync(text){
+  const el = document.getElementById("syncState");
+  if (el) el.textContent = text;
+}
+function saveLocal(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+async function commit(mutator){
+  if (!dayRef) {
+    mutator(state);
+    saveLocal();
+    renderAll();
+    setSync("共有できません");
+    return;
+  }
+  try {
+    await db.runTransaction(async tx => {
+      const snap = await tx.get(dayRef);
+      const next = normalize(snap.exists ? snap.data() : null);
+      mutator(next);
+      tx.set(dayRef, pack(next));
+    });
+    setSync("共有中");
+  } catch (e) {
+    setSync("共有できません");
+  }
+}
 function yen(n){ return Number(n).toLocaleString("ja-JP"); }
 function cartTotal(){
   return Object.values(cart).reduce((s,x)=>s+x.price*x.qty,0);
@@ -268,9 +301,12 @@ function renderQueue(){
       li.appendChild(mark);
       li.onclick = (e) => {
         e.stopPropagation();
-        item.served = !item.served;
-        save();
-        renderQueue();
+        const orderId = o.id;
+        const itemIndex = idx;
+        commit(next => {
+          const target = next.orders.find(x => x.id === orderId);
+          if (target && target.items[itemIndex]) target.items[itemIndex].served = !target.items[itemIndex].served;
+        });
       };
       ul.appendChild(li);
     });
@@ -373,10 +409,20 @@ document.getElementById("togetherBtn").onclick = () => {
     }
     return true;
   });
-  state.links.push(Array.from(merged));
+  const picked = Array.from(merged);
   togetherMode = false;
   togetherPick = [];
-  save();
+  commit(next => {
+    const mergedNow = new Set(picked);
+    next.links = next.links.filter(link => {
+      if (link.some(id => mergedNow.has(id))) {
+        link.forEach(id => mergedNow.add(id));
+        return false;
+      }
+      return true;
+    });
+    next.links.push(Array.from(mergedNow));
+  });
   document.getElementById("togetherHint").textContent = "選んだ席を一緒にしました。会計はその席をまとめてできます。";
   renderAll();
 };
@@ -393,25 +439,28 @@ document.getElementById("unlinkBtn").onclick = () => {
     document.getElementById("togetherHint").textContent = "外したい席を押してから、「一緒を外す」を押してください。";
     return;
   }
-  state.links = state.links.filter(link => !link.includes(target));
-  save();
+  commit(next => {
+    next.links = next.links.filter(link => !link.includes(target));
+  });
   document.getElementById("togetherHint").textContent = "一緒を外しました。";
   renderAll();
 };
 document.getElementById("orderBtn").onclick = () => {
   const s = seats.find(x => x.id===seat);
   const now = new Date();
-  state.orders.push({
-    id: Date.now(),
-    seq: state.seq++,
+  const order = {
+    id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
     seat, seatLabel: s.label, people,
     items: Object.values(cart).map(i => ({...i, served:false})),
     total: cartTotal(),
-    time: now.toLocaleTimeString("ja-JP", {hour:"2-digit", minute:"2-digit"}),
+    time: now.toLocaleTimeString("ja-JP", {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Tokyo"}),
     paid: false, pay: null
-  });
+  };
   cart = {}; seat = null; people = 1;
-  save(); renderAll();
+  renderAll();
+  commit(next => {
+    next.orders.push({...order, seq: next.seq++});
+  });
 };
 document.querySelectorAll(".pay").forEach(b => {
   b.onclick = () => {
@@ -423,11 +472,17 @@ document.getElementById("paidBtn").onclick = () => {
   const g = unpaidGroups().find(x => x.key===selectedBill);
   if (!g) { document.getElementById("payHint").textContent = "会計する席を、上の席ごとの会計から押してください。"; return; }
   if (!pay) { document.getElementById("payHint").textContent = "現金かPayPayかd払いを選んでください。"; return; }
-  g.orders.forEach(o => { o.paid = true; o.pay = pay; });
-  state.links = state.links.filter(link => !link.some(id => g.ids.includes(id)));
+  const ids = g.orders.map(o => o.id);
+  const seatIds = g.ids.slice();
+  const method = pay;
   selectedBill = null; pay = null;
   document.querySelectorAll(".pay").forEach(x => x.classList.remove("on"));
-  save(); renderAll();
+  commit(next => {
+    next.orders.forEach(o => {
+      if (ids.includes(o.id)) { o.paid = true; o.pay = method; }
+    });
+    next.links = next.links.filter(link => !link.some(id => seatIds.includes(id)));
+  });
   document.getElementById("payHint").textContent = "会計が終わった席の注文は、作る順の一覧から消えました。";
 };
 document.getElementById("sumBtn").onclick = () => {
@@ -438,8 +493,42 @@ function tick(){
   document.getElementById("clock").textContent = now.toLocaleString("ja-JP");
   if (now.getHours() >= 16) document.getElementById("summary").textContent = summaryText();
 }
+function startSync(){
+  if (!window.firebase) { setSync("共有できません"); return; }
+  firebase.initializeApp({
+    apiKey: "AIzaSyCYE-SAC636QFI5nNiS0YYuvkGpxb1Jebk",
+    authDomain: "area55-points.firebaseapp.com",
+    projectId: "area55-points",
+    storageBucket: "area55-points.firebasestorage.app",
+    messagingSenderId: "1095859185089",
+    appId: "1:1095859185089:web:5fe03a11d4a170aca83b40"
+  });
+  db = firebase.firestore();
+  dayRef = db.collection("lunchDays").doc(DAY);
+  dayRef.onSnapshot(snap => {
+    if (!snap.exists) {
+      const local = load();
+      if (local.orders.length || local.links.length) {
+        dayRef.set(pack(local)).catch(() => setSync("共有できません"));
+      } else {
+        state = {orders:[], seq:1, links:[]};
+        saveLocal();
+        renderAll();
+      }
+      setSync("共有中");
+      syncReady = true;
+      return;
+    }
+    state = normalize(snap.data());
+    saveLocal();
+    renderAll();
+    setSync("共有中");
+    syncReady = true;
+  }, () => setSync("共有できません"));
+}
 tick(); setInterval(tick, 30000);
 renderAll();
+startSync();
 </script>
 </body>
 </html>
