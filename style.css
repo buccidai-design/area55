@@ -387,3 +387,28 @@ html.carp .carp-gallery figure.cg-banner{background:#846242}
  html.carp .carp-gallery .cg-banner img{height:120px;object-fit:cover;object-position:center}
  html.carp .carp-gallery .cg-jerseys{grid-column:span 2}
 }
+
+/* ===== 最新情報（トップページ・ヒーロー直下） ===== */
+section.latest{padding:40px 6vw 0;scroll-margin-top:20px}
+.latest h2{margin-bottom:1rem}
+.news-list{list-style:none;margin:0;padding:0;background:linear-gradient(160deg,#0d4130,#08170f);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
+.news-item{display:flex;gap:8px 22px;align-items:flex-start;padding:1.1rem 1.6rem}
+.news-item+.news-item{border-top:1px dashed rgba(255,255,255,.25)}
+.news-meta{flex:none;display:flex;align-items:center;gap:10px;padding-top:.25rem}
+.news-meta time{font-family:Oswald,"Noto Sans JP",sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.04em;color:#fff;white-space:nowrap}
+.news-tag{display:inline-block;background:var(--gold);color:#0a3d2c;font-weight:900;font-size:.82rem;letter-spacing:.1em;line-height:1.5;padding:.15rem .7rem;border-radius:3px;white-space:nowrap}
+.news-item--alert .news-tag{background:#d7263d;color:#fff}
+.news-body{flex:1;min-width:0}
+.news-main{font-weight:900;font-size:clamp(17px,1.9vw,22px);line-height:1.55;color:#fff}
+.news-item--alert .news-main{color:var(--gold)}
+.news-sub{margin-top:.25rem;font-size:.98rem;color:var(--ink)}
+@media(max-width:860px){
+ section.latest{padding:28px 20px 0}
+ .news-item{flex-direction:column;padding:1rem 1.1rem}
+ .news-meta{padding-top:0}
+}
+html.carp .news-list{background:linear-gradient(160deg,#b30d28,#7a0919);border-color:rgba(255,255,255,.45);border-left-color:#fff}
+html.carp .news-item+.news-item{border-top-color:rgba(255,255,255,.4)}
+html.carp .news-tag{background:#fff;color:#c8102e}
+html.carp .news-item--alert .news-tag{background:#fff;color:#c8102e}
+html.carp .news-item--alert .news-main{color:#fff}
