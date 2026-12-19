@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex,nofollow">
 <title>エリア55 ランチ注文</title>
 <link rel="apple-touch-icon" sizes="180x180" href="logo.png">
@@ -11,6 +11,8 @@
 <style>
 :root{--bg:#07140f;--line:#1f5a40;--gold:#f5c518;--ink:#e6f1ea;--sub:#b4cdbd}
 *{box-sizing:border-box}
+html,body,button,summary,input,.seat,.item,.pay,.act,.mini{touch-action:manipulation}
+button,summary{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 body{margin:0;font-family:"Noto Sans JP","Hiragino Sans",Meiryo,sans-serif;background:var(--bg);color:var(--ink)}
 header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:2px solid var(--gold)}
 h1{font-size:1.15rem;margin:0}
@@ -107,6 +109,12 @@ button{font:inherit;cursor:pointer}
     </div>
     <h2>ランチ</h2>
     <div class="btns" id="food"></div>
+    <details class="drinkbox" id="bentoBox">
+      <summary><span id="bentoLabel">弁当（タップして開く）</span><span class="drinkcount" id="bentoCount"></span></summary>
+      <div class="drinkinner">
+        <div class="btns" id="bento"></div>
+      </div>
+    </details>
     <details class="drinkbox" id="drinkBox">
       <summary><span id="drinkLabel">ドリンク（タップして開く）</span><span class="drinkcount" id="drinkCount"></span></summary>
       <div class="drinkinner">
@@ -175,6 +183,18 @@ const foods = [
   {name:"ミックスフライ", price:900},
   {name:"油淋鶏", price:900},
   {name:"定食プラスカレー", price:100}
+];
+const bentos = [
+  {name:"カレー弁当", price:700},
+  {name:"唐揚げ弁当", price:700},
+  {name:"しょうが焼き弁当", price:700},
+  {name:"豚キムチ弁当", price:700},
+  {name:"アジと白身フライ弁当", price:700},
+  {name:"辛みそ弁当", price:700},
+  {name:"焼きそば弁当", price:800},
+  {name:"油そば弁当", price:800},
+  {name:"油淋鶏弁当", price:800},
+  {name:"ミックスフライ弁当", price:800}
 ];
 const drinks = [
   {name:"スーパードライ", price:770},
@@ -520,6 +540,14 @@ function updateDrinkCount(){
   el.textContent = n + "点";
   el.classList.toggle("show", n > 0);
 }
+function updateBentoCount(){
+  const names = bentos.map(d => d.name);
+  const n = Object.values(cart).reduce((s,i) => s + (names.includes(i.name) ? i.qty : 0), 0);
+  const el = document.getElementById("bentoCount");
+  if (!el) return;
+  el.textContent = n + "点";
+  el.classList.toggle("show", n > 0);
+}
 function selectedText(){
   if (!selectedBill) return "会計する席：まだ選んでいません";
   const groups = unpaidGroups();
@@ -564,11 +592,13 @@ function summaryText(){
 function renderAll(){
   renderSeats();
   renderMenu("food", foods);
+  renderMenu("bento", bentos);
   renderMenu("drink", drinks);
   renderCart();
   renderQueue();
   renderBills();
   renderLog();
+  updateBentoCount();
   updateDrinkCount();
   updatePaySel();
 }
@@ -741,6 +771,7 @@ function startSync(){
     syncReady = true;
   }, () => setSync("共有できません"));
 }
+document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
 tick(); setInterval(tick, 30000);
 renderAll();
 startSync();
