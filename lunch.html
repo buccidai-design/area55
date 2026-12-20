@@ -9,30 +9,60 @@
 <link rel="icon" type="image/png" sizes="32x32" href="logo.png">
 <link rel="icon" type="image/png" sizes="192x192" href="logo.png">
 <style>
-:root{--bg:#07140f;--line:#1f5a40;--gold:#f5c518;--ink:#e6f1ea;--sub:#b4cdbd}
+:root{--bg:#ffffff;--line:#6b7280;--gold:#0b5d3b;--ink:#111111;--sub:#4b5563;color-scheme:light}
 *{box-sizing:border-box}
 html,body,button,summary,input,.seat,.item,.pay,.act,.mini{touch-action:manipulation}
 button,summary{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 body{margin:0;font-family:"Noto Sans JP","Hiragino Sans",Meiryo,sans-serif;background:var(--bg);color:var(--ink)}
-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:2px solid var(--gold)}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:2px solid #0b5d3b;background:#ffffff;color:#111111}
 h1{font-size:1.15rem;margin:0}
 .wrap{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 52px)}
 .left,.right{padding:12px;overflow:auto}
-.right{border-left:2px solid var(--gold);background:#06110c}
-.paybar{flex-shrink:0;padding:10px 12px;border-bottom:1px solid var(--line);background:#06110c}
+.right{border-left:2px solid #0b5d3b;background:#f6f7f9}
+.paybar{flex-shrink:0;padding:10px 12px;border-top:2px solid #6b7280;background:#f6f7f9}
+.cancelbar{flex-shrink:0;padding:5px 12px;border-bottom:2px solid #6b7280;background:#f6f7f9}
+.cancelbar .barline{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cancelbar .barline h2{margin:0;font-size:1.05rem}
+#cancelToggle{border:2px solid #dc2626;color:#b91c1c;background:#ffffff;border-radius:6px;padding:6px 14px;font-weight:900;font-size:15px}
+#cancelToggle.on{background:#dc2626;color:#ffffff}
+.cancelpanel{display:none;margin-top:8px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#ffffff;border:2px solid #dc2626;border-radius:8px;padding:8px 10px}
+.cancelpanel.show{display:block}
+.cancelpanel .ptitle{font-weight:900;color:#b91c1c;margin:0 0 4px}
+.logrow .items{display:block;font-size:14px;color:#111111;font-weight:700}
+.logrow.picked{background:#ecfdf5;outline:3px solid #0b5d3b;outline-offset:-1px;border-radius:4px}
 .paybar .btns{gap:6px}
 .paybar .pay,.paybar .act{padding:9px 12px}
 .paybar .muted{margin:6px 0 0}
-.paybar #paySel{color:var(--gold);font-weight:800;font-size:14px}
+.paybar #paySel{color:#0b5d3b;font-weight:800;font-size:14px}
 .right-body{padding:12px}
 .right-body h2:first-child{margin-top:0}
-details.drinkbox{margin:12px 0 4px;border:1px solid var(--line);border-radius:8px;background:#04100b}
-details.drinkbox summary{cursor:pointer;list-style:none;padding:10px 12px;color:var(--gold);font-weight:900;display:flex;align-items:center;gap:8px}
+.right-body{padding-top:6px}
+.queuehint{margin:0 0 6px}
+.ticket .top{align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap}
+.qnum{display:inline-flex;align-items:center;justify-content:center;min-width:2.1em;height:2.1em;padding:0 .3em;border-radius:999px;background:#0b5d3b;color:#ffffff;font-weight:900;font-size:1.35rem;line-height:1;border:3px solid #0b5d3b;flex-shrink:0}
+.qnext{font-size:.85rem;font-weight:900;color:#c2410c;border:2px solid #c2410c;border-radius:6px;padding:1px 6px;background:#fff7ed}
+.ticket.next{border-color:#c2410c;border-left:8px solid #c2410c}
+.ticket.next .qnum{background:#c2410c;border-color:#c2410c;color:#ffffff}
+.ticket.later{background:#f8fafc;border-left-color:#9ca3af}
+.ticket.later .qnum{background:#ffffff;color:#111111;border-color:#4b5563}
+.ticket .qseat{font-weight:900}
+.ticket .qtime{font-weight:600}
+.qblock{display:contents}
+@media (min-width:801px){
+  #queue.two .qblock{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:8px;margin-bottom:8px;align-items:start}
+  #queue.two .ticket{margin-bottom:0;padding:7px 9px}
+  #queue.two .ticket li{font-size:1.2rem;padding:5px 4px;min-height:36px}
+  #queue.two .ticket ul{margin:3px 0 0}
+  #queue.two .qnum{font-size:1.2rem;min-width:2em;height:2em}
+  #queue.two .ticket .top{font-size:1rem}
+}
+details.drinkbox{margin:12px 0 4px;border:1px solid #6b7280;border-radius:8px;background:#f9fafb}
+details.drinkbox summary{cursor:pointer;list-style:none;padding:10px 12px;color:#0b5d3b;font-weight:900;display:flex;align-items:center;gap:8px}
 details.drinkbox summary::-webkit-details-marker{display:none}
 details.drinkbox summary::before{content:"▸";display:inline-block}
 details.drinkbox[open] summary::before{content:"▾"}
 details.drinkbox .drinkinner{padding:2px 12px 12px}
-.drinkcount{background:var(--gold);color:#0a3d2c;border-radius:999px;padding:0 8px;font-size:13px;display:none}
+.drinkcount{background:#0b5d3b;color:#ffffff;font-weight:900;border-radius:999px;padding:0 8px;font-size:13px;display:none}
 .drinkcount.show{display:inline-block}
 @media (min-width:801px){
   html,body{height:100dvh;overflow:hidden}
@@ -43,43 +73,45 @@ details.drinkbox .drinkinner{padding:2px 12px 12px}
   .right{display:flex;flex-direction:column;overflow:hidden;padding:0;min-height:0}
   .right-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
 }
-h2{font-size:1rem;color:var(--gold);margin:12px 0 8px}
+h2{font-size:1rem;color:#0b5d3b;margin:12px 0 8px}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 button{font:inherit;cursor:pointer}
-.seat,.item,.pay,.act,.ghost{border:1px solid var(--line);background:linear-gradient(160deg,#0d4130,#08170f);color:var(--ink);border-radius:6px;padding:10px 12px;font-weight:800}
-.seat.on,.item.on,.pay.on,.ghost.on{background:var(--gold);color:#0a3d2c;border-color:var(--gold)}
-.seat.linked{box-shadow:inset 0 0 0 2px #7dcea0}
+.seat,.item,.pay,.act,.ghost{border:2px solid #4b5563;background:#ffffff;color:#111111;border-radius:6px;padding:10px 12px;font-weight:800}
+.seat.on,.item.on,.pay.on,.ghost.on{background:#0b5d3b;color:#ffffff;border-color:#0b5d3b}
+.seat.linked{box-shadow:inset 0 0 0 2px #92400e}
 .seat small{display:block;font-weight:600;font-size:11px}
 .tables{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .counters{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
 .counters .seat{padding:6px 2px;font-size:13px;font-weight:800}
 .people{display:flex;align-items:center;gap:8px;margin-top:8px}
-.people button{width:42px;height:42px;border-radius:6px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-size:22px;font-weight:900}
+.people button{width:42px;height:42px;border-radius:6px;border:2px solid #0b5d3b;background:#ffffff;color:#0b5d3b;font-size:22px;font-weight:900}
 .people b{font-size:1.4rem;min-width:2ch;text-align:center}
-.total{font-size:1.6rem;font-weight:900;color:var(--gold);margin:8px 0}
-.act{background:var(--gold);color:#0a3d2c;border-color:var(--gold)}
+.total{font-size:1.6rem;font-weight:900;color:#0b5d3b;margin:8px 0}
+.act{background:#0b5d3b;color:#ffffff;border-color:#0b5d3b}
 .act:disabled{opacity:.4}
-.ticket{background:linear-gradient(160deg,#0d4130,#08170f);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.ticket{background:#ffffff;border:2px solid #6b7280;border-left:6px solid #0b5d3b;border-radius:8px;padding:10px 12px;margin-bottom:8px}
 .ticket .top{display:flex;justify-content:space-between;font-weight:900}
 .ticket ul{margin:6px 0;padding-left:0;list-style:none}
-.ticket li{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:4px}
-.ticket li.served{color:var(--sub)}
-.ticket li .mark{width:1.4em;color:var(--gold);font-weight:900}
-.bill{background:linear-gradient(160deg,#0d4130,#08170f);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
-.bill.on{outline:2px solid var(--gold)}
+.ticket li{display:flex;align-items:center;gap:8px;padding:8px 6px;border-radius:4px;font-size:1.45rem;font-weight:900;line-height:1.35;min-height:44px;cursor:pointer}
+.ticket .top{font-size:1.1rem}
+.ticket li.served{color:#6b7280;text-decoration:line-through}
+.ticket li .mark{width:1.4em;color:#0b5d3b;font-weight:900}
+.bill{background:#ffffff;border:2px solid #6b7280;border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.bill.on{outline:3px solid #0b5d3b;background:#ecfdf5}
 .bill .top{display:flex;justify-content:space-between;font-weight:900}
 .muted{color:var(--sub);font-size:13px}
-.mini{border:1px solid var(--line);background:#08170f;color:var(--ink);border-radius:6px;padding:6px 8px;font-weight:800;font-size:13px}
-.mini.danger{border-color:#a33;color:#ffd0d0;padding:10px 16px;font-size:15px;cursor:pointer;touch-action:manipulation}
-.subrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #1f5a40}
-.subrow.on{outline:2px solid var(--gold);outline-offset:2px}
-.logrow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #1f5a40}
-.summary{white-space:pre-wrap;background:#04100b;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px;font-size:14px}
+.mini{border:2px solid #4b5563;background:#ffffff;color:#111111;border-radius:6px;padding:6px 8px;font-weight:800;font-size:13px}
+.mini.danger{border-color:#dc2626;color:#b91c1c;background:#fef2f2;padding:10px 16px;font-size:15px;cursor:pointer;touch-action:manipulation}
+.subrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #d1d5db}
+.subrow.on{outline:3px solid #0b5d3b;outline-offset:2px;background:#ecfdf5}
+.logrow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #d1d5db}
+.summary{white-space:pre-wrap;background:#f9fafb;border:1px solid #6b7280;color:#111111;border-radius:8px;padding:10px;margin-top:8px;font-size:14px}
 .otherbox{display:none;align-items:center;gap:8px;margin-top:8px}
 .otherbox.show{display:flex}
-.otherbox input{width:8em;font:inherit;padding:8px;border-radius:6px;border:1px solid var(--gold);background:#04100b;color:var(--ink)}
+.otherbox input{width:8em;font:inherit;padding:8px;border-radius:6px;border:2px solid #4b5563;background:#ffffff;color:#111111}
 .rowbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-@media (max-width:800px){.wrap{grid-template-columns:1fr}.right{border-left:0;border-top:2px solid var(--gold);padding:0;display:flex;flex-direction:column;overflow:visible}.paybar{position:sticky;top:0;z-index:10}}
+@media (max-width:800px){.wrap{grid-template-columns:1fr}.right{border-left:0;border-top:2px solid #0b5d3b;padding:0;display:flex;flex-direction:column;overflow:visible}.paybar{position:sticky;bottom:0;z-index:10}.cancelbar{position:sticky;top:0;z-index:10}.cancelpanel{max-height:40vh}}
+.mini.danger.confirm{background:#dc2626;color:#ffffff;border-color:#dc2626}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -131,6 +163,24 @@ button{font:inherit;cursor:pointer}
     <p><button class="act" id="orderBtn" type="button">この注文を受ける</button></p>
   </section>
   <section class="right">
+    <div class="cancelbar" id="cancelBar">
+      <div class="barline"><h2>注文順（作る順）</h2><button class="mini danger" id="cancelToggle" type="button" aria-expanded="false">来店取り消し</button></div>
+      <div class="cancelpanel" id="cancelPanel">
+        <p class="ptitle">取り消す注文を選ぶ</p>
+        <p class="muted" style="margin:0 0 4px">「取り消す」を押してから、「本当に取り消す」を押すと取り消せます。出し終わって注文順から消えた注文や、会計済みの注文もここから取り消せます。</p>
+        <div id="log"></div>
+      </div>
+    </div>
+    <div class="right-body" id="rightBody">
+    <p class="muted queuehint">料理名を一回タップすると、横にレ点が付きます。もう一回タップすると外れます。</p>
+    <div id="queue"></div>
+    <h2>会計（席ごと）</h2>
+    <p class="muted">席を押すと、その席をまとめて会計します。別々に払うときは、下の注文か品を押してください。</p>
+    <div id="bills"></div>
+    <h2>今日の集計</h2>
+    <button class="act" id="sumBtn" type="button">今日の来店人数と注文を出す</button>
+    <div class="summary" id="summary">16:00になると、ここへ今日のランチ来店人数と注文した品を出します。レストランボードへは、この内容を見て記入する形です。</div>
+    </div>
     <div class="paybar" id="paybar">
       <div class="btns">
         <button class="pay" data-pay="現金" type="button">現金</button>
@@ -140,20 +190,6 @@ button{font:inherit;cursor:pointer}
       </div>
       <p class="muted" id="paySel">会計する席：まだ選んでいません</p>
       <p class="muted" id="payHint">会計する席を押してから、支払い方法を選んで会計済みにしてください。</p>
-    </div>
-    <div class="right-body" id="rightBody">
-    <h2>注文順（作る順）</h2>
-    <p class="muted">料理名を一回タップすると、横にレ点が付きます。もう一回タップすると外れます。</p>
-    <div id="queue"></div>
-    <h2>会計（席ごと）</h2>
-    <p class="muted">席を押すと、その席をまとめて会計します。別々に払うときは、下の注文か品を押してください。</p>
-    <div id="bills"></div>
-    <h2>今日の集計</h2>
-    <button class="act" id="sumBtn" type="button">今日の来店人数と注文を出す</button>
-    <div class="summary" id="summary">16:00になると、ここへ今日のランチ来店人数と注文した品を出します。レストランボードへは、この内容を見て記入する形です。</div>
-    <h2>来店取り消し</h2>
-    <p class="muted">打ち間違えた注文は、ここから取り消せます。取り消した分は、来店人数にも売上にも入りません。</p>
-    <div id="log"></div>
     </div>
   </section>
 </div>
@@ -339,20 +375,43 @@ function renderMenu(id, list){
     box.appendChild(b);
   }
 }
+function allServed(o){
+  return Array.isArray(o.items) && o.items.length > 0 && o.items.every(i => i.served);
+}
 function renderQueue(){
   const box = document.getElementById("queue");
-  const open = state.orders.filter(o => !o.paid);
+  const open = state.orders.filter(o => !o.paid && !allServed(o));
   if (!open.length){ box.innerHTML = '<p class="muted">いま作る注文はありません</p>'; return; }
   box.innerHTML = "";
-  open.forEach(o => {
+  const two = open.length >= 4;
+  box.classList.toggle("two", two);
+  let block = null;
+  open.forEach((o, qi) => {
     const el = document.createElement("div");
-    el.className = "ticket";
+    const posInBlock = qi % 6;
+    el.className = "ticket" + (qi === 0 ? " next" : "") + (two && posInBlock >= 3 ? " later" : "");
+    el.dataset.qpos = String(qi + 1);
     const top = document.createElement("div");
     top.className = "top";
-    top.innerHTML = `<span>${o.seq}. ${o.seatLabel}　${o.people}名</span><span>${yen(o.total)}円</span>`;
-    const time = document.createElement("div");
-    time.className = "muted";
+    const num = document.createElement("span");
+    num.className = "qnum";
+    num.textContent = String(qi + 1);
+    num.setAttribute("aria-label", "作る順 " + (qi + 1));
+    top.appendChild(num);
+    if (qi === 0) {
+      const nx = document.createElement("span");
+      nx.className = "qnext";
+      nx.textContent = "次";
+      top.appendChild(nx);
+    }
+    const seat = document.createElement("span");
+    seat.className = "qseat";
+    seat.textContent = o.seatLabel + "　" + o.people + "名";
+    top.appendChild(seat);
+    const time = document.createElement("span");
+    time.className = "muted qtime";
     time.textContent = o.time;
+    top.appendChild(time);
     const ul = document.createElement("ul");
     o.items.forEach((item, idx) => {
       const li = document.createElement("li");
@@ -375,19 +434,14 @@ function renderQueue(){
       };
       ul.appendChild(li);
     });
-    const cancel = document.createElement("button");
-    cancel.type = "button";
-    cancel.className = "mini danger";
-    cancel.textContent = pendingCancel === o.id ? "本当に取り消す" : "来店取り消し";
-    cancel.onclick = (e) => {
-      e.stopPropagation();
-      cancelOrder(o.id);
-    };
     el.appendChild(top);
-    el.appendChild(time);
     el.appendChild(ul);
-    el.appendChild(cancel);
-    box.appendChild(el);
+    if (two) {
+      if (qi % 6 === 0) { block = document.createElement("div"); block.className = "qblock"; box.appendChild(block); }
+      block.appendChild(el);
+    } else {
+      box.appendChild(el);
+    }
   });
 }
 function unpaidGroups(){
@@ -471,22 +525,34 @@ function renderBills(){
     box.appendChild(el);
   });
 }
+function orderPicked(o){
+  if (!selectedBill) return false;
+  if (selectedBill.type === "group") return !o.paid && groupOf(o.seat).slice().sort().join("+") === selectedBill.key;
+  return selectedBill.id === o.id;
+}
 function renderLog(){
   const box = document.getElementById("log");
   if (!box) return;
-  const rows = state.orders.slice().sort((a,b) => a.seq - b.seq);
+  const rows = state.orders.slice().sort((a,b) => b.seq - a.seq);
   if (!rows.length){ box.innerHTML = '<p class="muted">今日の注文はまだありません</p>'; return; }
   box.innerHTML = "";
   rows.forEach(o => {
     const row = document.createElement("div");
-    row.className = "logrow";
+    row.className = "logrow" + (orderPicked(o) ? " picked" : "");
     const text = document.createElement("span");
-    const stateText = o.paid ? `会計済み・${o.pay || ""}` : "未会計";
-    text.textContent = `${o.seq}. ${o.seatLabel}　${o.people}名　${yen(o.total)}円　${stateText}`;
+    const stateText = o.paid ? `会計済み・${o.pay || ""}` : (allServed(o) ? "未会計・出し終わり" : "未会計");
+    const head = document.createElement("span");
+    head.textContent = `${o.seq}. ${o.seatLabel}　${o.people}名　${yen(o.total)}円　${stateText}　${o.time || ""}`;
+    const items = document.createElement("span");
+    items.className = "items";
+    items.textContent = o.items.map(i => `${i.name} ×${i.qty}${i.served ? " ✓" : ""}`).join("、");
+    text.appendChild(head);
+    text.appendChild(items);
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "mini danger";
-    btn.textContent = pendingCancel === o.id ? "本当に取り消す" : "来店取り消し";
+    btn.textContent = pendingCancel === o.id ? "本当に取り消す" : "取り消す";
+    btn.classList.toggle("confirm", pendingCancel === o.id);
     btn.onclick = () => cancelOrder(o.id);
     row.appendChild(text);
     row.appendChild(btn);
@@ -494,11 +560,14 @@ function renderLog(){
   });
 }
 let pendingCancel = null;
+let pendingCancelTimer = null;
 function cancelOrder(id){
   const o = state.orders.find(x => x.id === id);
   if (!o) return;
+  clearTimeout(pendingCancelTimer);
   if (pendingCancel !== id) {
     pendingCancel = id;
+    pendingCancelTimer = setTimeout(() => { pendingCancel = null; renderAll(); }, 4000);
     renderAll();
     return;
   }
@@ -602,6 +671,19 @@ function renderAll(){
   updateDrinkCount();
   updatePaySel();
 }
+let cancelPanelOpen = false;
+document.getElementById("cancelToggle").onclick = () => {
+  cancelPanelOpen = !cancelPanelOpen;
+  document.getElementById("cancelPanel").classList.toggle("show", cancelPanelOpen);
+  document.getElementById("cancelToggle").classList.toggle("on", cancelPanelOpen);
+  document.getElementById("cancelToggle").setAttribute("aria-expanded", cancelPanelOpen ? "true" : "false");
+  renderLog();
+  if (!cancelPanelOpen && pendingCancel) { clearTimeout(pendingCancelTimer); pendingCancel = null; renderAll(); }
+  if (cancelPanelOpen) {
+    const picked = document.querySelector("#log .logrow.picked");
+    if (picked) picked.scrollIntoView({block:"nearest"});
+  }
+};
 document.getElementById("minus").onclick = () => { people = Math.max(1, people-1); renderCart(); };
 document.getElementById("plus").onclick = () => { people = Math.min(20, people+1); renderCart(); };
 document.getElementById("otherAdd").onclick = () => {
