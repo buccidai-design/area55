@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="エリア55">
-<title>エリア55 アプリ（試作）</title>
+<title>大衆酒場エリア55 公式アプリ</title>
 <link rel="apple-touch-icon" sizes="180x180" href="/area55/home-icon-180.png">
 <link rel="apple-touch-icon-precomposed" sizes="180x180" href="/area55/home-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/area55/home-icon-192.png">
@@ -187,7 +187,7 @@ h2.vt{font-size:18px;margin:2px 0 10px;color:var(--green-dark)}
 </head>
 <body>
 <header class="appbar">
-  <div class="brand">大衆酒場 エリア55<small>公式アプリ（試作）</small></div>
+  <div class="brand">大衆酒場 エリア55<small>公式アプリ</small></div>
   <div class="mode" id="modeBadge">接続中</div>
 </header>
 
@@ -350,8 +350,8 @@ const SEATS = [
 ];
 const params = new URLSearchParams(location.search);
 const DEMO = params.get("demo") === "1";
-// 試作の安全装置：本番 Firebase への書き込みは ?write=1 を付けたときだけ許可（既定では読み取りのみ）
-const ALLOW_WRITE = params.get("write") === "1";
+// 本番：通常アクセスでは予約登録・キャンセル・ポイント操作を本番 Firebase に保存する。?demo=1 のときだけデモ（書き込みなし）
+const ALLOW_WRITE = params.get("demo") !== "1";
 const DAY = new Date().toLocaleDateString("sv-SE", {timeZone:"Asia/Tokyo"});
 
 /* ===================== 時刻ユーティリティ ===================== */
@@ -685,7 +685,7 @@ async function cancelReservation(mine){
     const batch = db.batch();
     batch.update(db.collection("lunchReservations").doc(DAY).collection("items").doc(mine.id), {status:"cancelled", cancelToken: mine.token, cancelledAt: Date.now()});
     batch.update(db.collection("lunchSeatStatus").doc(DAY).collection("reservations").doc(mine.id), {status:"cancelled", cancelToken: mine.token});
-    if (!ALLOW_WRITE) { alert("試作版のため、本番データへのキャンセル登録は行いません。"); return; }
+    if (!ALLOW_WRITE) { alert("デモのため、キャンセル登録は行いません。"); return; }
     try { await batch.commit(); } catch(e){ alert("キャンセルできませんでした。お手数ですがお電話でご連絡ください。"); return; }
   }
   const m = loadMyRes(); if (m) { m.status = "cancelled"; localStorage.setItem(myResKey(), JSON.stringify(m)); }
@@ -751,7 +751,7 @@ document.getElementById("resSubmit").onclick = async () => {
     pickPeople = null; pickTime = null; pickUnit = null;
     store.emit();
   } catch (e) {
-    showErr(e && e.message === "closed" ? "本日のランチは臨時休業のため、予約を受け付けておりません。" : e && e.message === "readonly" ? "試作版のため、本番データには予約を登録しません。動きを試すときは ?demo=1 をお使いください。" : e && e.message === "full" ? "申し訳ありません、ちょうど席が埋まりました。別の時間をお選びください。" : "予約を登録できませんでした。時間をおいて再度お試しください。");
+    showErr(e && e.message === "closed" ? "本日のランチは臨時休業のため、予約を受け付けておりません。" : e && e.message === "readonly" ? "デモのため、予約は登録しません。" : e && e.message === "full" ? "申し訳ありません、ちょうど席が埋まりました。別の時間をお選びください。" : "予約を登録できませんでした。時間をおいて再度お試しください。");
   } finally { btn.disabled = false; }
 };
 
@@ -877,7 +877,7 @@ document.getElementById("pcNewBtn").onclick = async () => {
   if (!name) { err.textContent = "お名前を入力してください"; return; }
   const points = isNaN(pts) ? 0 : Math.max(0, pts);
   if (DEMO) { const id = "demo-new-" + Date.now(); demoCustomers.push({id, name, points, initialPoints: points || 130, history: []}); pcBind(id); return; }
-  if (!ALLOW_WRITE || !db) { err.textContent = "試作版のため、新しい会員の登録はできません。既存の会員から選んでください。"; return; }
+  if (!ALLOW_WRITE || !db) { err.textContent = "デモのため、新しい会員の登録はできません。既存の会員から選んでください。"; return; }
   try {
     const ref = await db.collection("customers").add({ name, points, initialPoints: points || 130, history: [] });
     pcBind(ref.id);
@@ -905,7 +905,7 @@ document.getElementById("pcUseForm").onsubmit = async e => {
     pcRender(c); document.getElementById("pcUseAmount").value = "";
     return;
   }
-  if (!ALLOW_WRITE) { alert("試作版のため、本番のポイントは変更しません。"); return; }
+  if (!ALLOW_WRITE) { alert("デモのため、ポイントは変更しません。"); return; }
   const ref = db.collection("customers").doc(pcId);
   const snap = await ref.get();
   const c = snap.data();

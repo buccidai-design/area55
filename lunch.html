@@ -37,7 +37,13 @@ h1{font-size:1.15rem;margin:0}
 .right-body{padding:12px}
 .right-body h2:first-child{margin-top:0}
 .right-body{padding-top:6px}
-.queuehint{margin:0 0 6px}
+.queuehint{margin:0 0 2px}
+.lphint{margin:0 0 6px;font-size:12px;color:#6b7280}
+#cartList{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#cartList .cartchip{border:1.5px solid #9ca3af;background:#fff;border-radius:8px;padding:5px 9px;font-size:14px;font-weight:700}
+.lp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.lp.holding{background:#fee2e2 !important;transform:scale(.97);transition:transform .15s, background .15s}
+.ticket li.lp, .subrow.lp{transition:transform .15s, background .15s}
 .ticket .top{align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap}
 .qnum{display:inline-flex;align-items:center;justify-content:center;min-width:2.1em;height:2.1em;padding:0 .3em;border-radius:999px;background:#0b5d3b;color:#ffffff;font-weight:900;font-size:1.35rem;line-height:1;border:3px solid #0b5d3b;flex-shrink:0}
 .qnext{font-size:.85rem;font-weight:900;color:#c2410c;border:2px solid #c2410c;border-radius:6px;padding:1px 6px;background:#fff7ed}
@@ -112,6 +118,75 @@ button{font:inherit;cursor:pointer}
 .rowbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 @media (max-width:800px){.wrap{grid-template-columns:1fr}.right{border-left:0;border-top:2px solid #0b5d3b;padding:0;display:flex;flex-direction:column;overflow:visible}.paybar{position:sticky;bottom:0;z-index:10}.cancelbar{position:sticky;top:0;z-index:10}.cancelpanel{max-height:40vh}}
 .mini.danger.confirm{background:#dc2626;color:#ffffff;border-color:#dc2626}
+/* ===== 予約連動 ===== */
+.seat{position:relative}
+.seat .resbadge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#1d4ed8;color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:2px 7px;white-space:nowrap;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25);z-index:2;line-height:1.2}
+.counters .seat .resbadge{font-size:9px;padding:1px 4px;top:-9px}
+.seat.reserved{border-color:#1d4ed8;box-shadow:inset 0 0 0 2px #93c5fd}
+.tables{row-gap:16px;padding-top:8px}
+#resvBtn{border:2px solid #1d4ed8;color:#1d4ed8;background:#fff;border-radius:6px;padding:6px 12px;font-weight:900;font-size:15px}
+#resvBtn.has{background:#1d4ed8;color:#fff}
+.cancelbar .barline .right-actions{display:flex;gap:6px;align-items:center}
+.modalbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:center;justify-content:center;padding:16px}
+.modalbg.show{display:flex}
+.modal{background:#fff;border-radius:12px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:16px 18px;border-top:6px solid #1d4ed8}
+.modal h2{margin:0 0 8px;color:#1d4ed8}
+.modal .mhead{display:flex;justify-content:space-between;align-items:center}
+.resrow{border:2px solid #d1d5db;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.resrow.seated{opacity:.75;background:#f9fafb}
+.resrow.cancelled{opacity:.55;background:#fef2f2}
+.resrow .rtop{display:flex;justify-content:space-between;gap:8px;font-weight:900;font-size:1.15rem;flex-wrap:wrap}
+.resrow .rdetail{margin:6px 0;font-size:15px;line-height:1.6}
+.resrow .rbtns{display:flex;gap:8px;flex-wrap:wrap}
+.resrow .rbtns button{border-radius:6px;padding:9px 14px;font-weight:900;border:2px solid #0b5d3b;background:#0b5d3b;color:#fff}
+.resrow .rbtns button.danger{border-color:#dc2626;background:#fff;color:#b91c1c}
+.resrow .rbtns button.danger.confirm{background:#dc2626;color:#fff}
+.resrow .rstatus{font-size:13px;font-weight:900;border-radius:999px;padding:2px 8px;border:2px solid #1d4ed8;color:#1d4ed8}
+.demobadge{background:#f5c518;color:#3b2f00;font-weight:900;border-radius:999px;padding:2px 8px;font-size:12px}
+.seatinfo{font-size:13px;font-weight:800;color:#1d4ed8;margin-top:6px;min-height:1em}
+/* ===== v2: 割引 ===== */
+.disc5{display:inline-block;background:#fef3c7;color:#92400e;border:2px solid #f59e0b;border-radius:6px;padding:2px 8px;font-weight:900;font-size:13px;margin-top:6px}
+.disc5.small{font-size:12px;padding:1px 6px}
+#cartDisc{margin-top:4px}
+.rev{display:inline-block;background:#fce7f3;color:#9d174d;border:2px solid #ec4899;border-radius:6px;padding:1px 6px;font-weight:900;font-size:12px;margin-left:6px}
+.revbtn{border:2px solid #db2777;background:#fff;color:#be185d;border-radius:6px;padding:5px 8px;font-weight:900;font-size:12px;margin-left:6px}
+.revbtn.on{background:#db2777;color:#fff}
+.revbox{margin-top:8px;border:2px dashed #db2777;border-radius:8px;padding:8px 10px;background:#fdf2f8}
+.revbox .rvtitle{font-weight:900;color:#be185d;font-size:14px;margin-bottom:6px}
+.revbox .rvline{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;border-top:1px solid #fbcfe8;font-size:14px;font-weight:700}
+.revbox .rvall{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.revbox .rvall button{border:2px solid #db2777;background:#db2777;color:#fff;border-radius:6px;padding:8px 12px;font-weight:900}
+.revbox .rvall button.off{background:#fff;color:#be185d}
+.revbox .rvsum{margin-top:6px;font-weight:900;color:#be185d}
+.bill .discnote{font-size:12px;font-weight:800;color:#92400e}
+.tsukemenNote{margin-top:6px;background:#fff7ed;border:1.5px solid #fdba74;color:#9a3412;border-radius:6px;padding:4px 8px;font-size:13px;font-weight:900}
+#closedBtn{border:2px solid #b91c1c;color:#b91c1c;background:#fff;border-radius:6px;padding:5px 12px;font-weight:900;font-size:14px}
+#closedBtn.on{background:#b91c1c;color:#fff}
+.closedbar{display:none;background:#b91c1c;color:#fff;padding:8px 14px;font-weight:900;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.closedbar.show{display:flex}
+.closedbar button{border:2px solid #fff;background:#fff;color:#b91c1c;border-radius:6px;padding:5px 12px;font-weight:900}
+.closedbar span{flex:1}
+.closedbar button{flex-shrink:0;white-space:nowrap}
+.closedbar .cbmsg{font-weight:700;font-size:13px;margin-left:8px}
+#closedModal .modal{border-top-color:#b91c1c}
+#closedModal h2{color:#b91c1c}
+#closedModal textarea{width:100%;min-height:80px;font:inherit;padding:8px;border:2px solid #6b7280;border-radius:6px;box-sizing:border-box}
+#closedModal .cmbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+#closedModal .cmbtns button{border-radius:6px;padding:9px 16px;font-weight:900;border:2px solid #6b7280;background:#fff}
+#closedModal .cmbtns button.danger{border-color:#b91c1c;background:#b91c1c;color:#fff}
+#closedModal .cmbtns button.ok{border-color:#0b5d3b;background:#0b5d3b;color:#fff}
+.cdays{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.cdays .cday{border:2px solid #6b7280;background:#fff;border-radius:8px;padding:9px 18px;font-weight:900;font-size:15px}
+.cdays .cday.on{background:#b91c1c;border-color:#b91c1c;color:#fff}
+.cdays input[type=date]{font:inherit;padding:7px 8px;border:2px solid #6b7280;border-radius:8px}
+.cpreview{background:#fef2f2;border:1.5px solid #fca5a5;border-radius:8px;padding:8px 10px;font-weight:900;color:#991b1b;margin:4px 0 10px}
+.clistrow{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1.5px solid #d1d5db;border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.clistrow .cl-date{font-weight:900}
+.clistrow .cl-memo{font-size:13px;color:#4b5563}
+.clistrow button{border:2px solid #0b5d3b;background:#fff;color:#0b5d3b;border-radius:6px;padding:6px 12px;font-weight:900}
+.clistrow button.confirm{background:#0b5d3b;color:#fff}
+.closedbar.tomorrow{background:#c2410c}
+.price-old{text-decoration:line-through;color:#6b7280;font-weight:600;margin-right:4px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -119,8 +194,9 @@ button{font:inherit;cursor:pointer}
 <body>
 <header>
   <h1>大衆酒場エリア55　ランチ注文</h1>
-  <div class="muted"><span id="syncState">共有を確認中</span>　<span id="clock"></span></div>
+  <div class="muted"><button id="closedBtn" type="button">臨時休業</button>　<span class="demobadge" id="demoBadge" style="display:none">デモ</span> <span id="syncState">共有を確認中</span>　<span id="clock"></span></div>
 </header>
+<div class="closedbar" id="closedBar"><span>⚠ 本日のランチは臨時休業中です（アプリからの予約は受付停止）<span class="cbmsg" id="closedBarMsg"></span></span><button type="button" id="reopenBtn">確認・解除</button></div>
 <div class="wrap">
   <section class="left">
     <h2>席</h2>
@@ -131,6 +207,7 @@ button{font:inherit;cursor:pointer}
       <button class="ghost" id="togetherBtn" type="button">一緒にする</button>
       <button class="ghost" id="unlinkBtn" type="button">一緒を外す</button>
     </div>
+    <div class="seatinfo" id="seatResInfo"></div>
     <p class="muted" id="togetherHint">会計は席ごとです。カウンターで仲間が横並びのときは「一緒にする」を押して、その席を選んでください。</p>
     <h2>人数</h2>
     <div class="people">
@@ -160,11 +237,14 @@ button{font:inherit;cursor:pointer}
     </details>
     <div class="total">会計 <span id="total">0</span>円</div>
     <div class="muted" id="cartText">まだ選んでいません</div>
+    <div id="cartList"></div>
+    <p class="lphint" id="cartLpHint" style="display:none">※間違えたメニューは長押しで削除できます</p>
+    <div id="cartDisc"></div>
     <p><button class="act" id="orderBtn" type="button">この注文を受ける</button></p>
   </section>
   <section class="right">
     <div class="cancelbar" id="cancelBar">
-      <div class="barline"><h2>注文順（作る順）</h2><button class="mini danger" id="cancelToggle" type="button" aria-expanded="false">来店取り消し</button></div>
+      <div class="barline"><h2>注文順（作る順）</h2><div class="right-actions"><button id="resvBtn" type="button">予約一覧</button><button class="mini danger" id="cancelToggle" type="button" aria-expanded="false">来店取り消し</button></div></div>
       <div class="cancelpanel" id="cancelPanel">
         <p class="ptitle">取り消す注文を選ぶ</p>
         <p class="muted" style="margin:0 0 4px">「取り消す」を押してから、「本当に取り消す」を押すと取り消せます。出し終わって注文順から消えた注文や、会計済みの注文もここから取り消せます。</p>
@@ -173,15 +253,19 @@ button{font:inherit;cursor:pointer}
     </div>
     <div class="right-body" id="rightBody">
     <p class="muted queuehint">料理名を一回タップすると、横にレ点が付きます。もう一回タップすると外れます。</p>
+    <p class="lphint">※間違えたメニューは長押しで削除できます</p>
     <div id="queue"></div>
     <h2>会計（席ごと）</h2>
     <p class="muted">席を押すと、その席をまとめて会計します。別々に払うときは、下の注文か品を押してください。</p>
+    <p class="lphint">※間違えたメニューは長押しで削除できます</p>
     <div id="bills"></div>
     <h2>今日の集計</h2>
     <button class="act" id="sumBtn" type="button">今日の来店人数と注文を出す</button>
     <div class="summary" id="summary">16:00になると、ここへ今日のランチ来店人数と注文した品を出します。レストランボードへは、この内容を見て記入する形です。</div>
     </div>
     <div class="paybar" id="paybar">
+      <div class="revbox" id="revBox" style="display:none"></div>
+      <div class="tsukemenNote">※広島風つけ麺（並・大盛り）は各種割引の対象外です</div>
       <div class="btns">
         <button class="pay" data-pay="現金" type="button">現金</button>
         <button class="pay" data-pay="PayPay" type="button">PayPay</button>
@@ -192,6 +276,37 @@ button{font:inherit;cursor:pointer}
       <p class="muted" id="payHint">会計する席を押してから、支払い方法を選んで会計済みにしてください。</p>
     </div>
   </section>
+</div>
+<div class="modalbg" id="resvModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resvTitle">
+    <div class="mhead"><h2 id="resvTitle">本日のランチ予約</h2><button class="mini" id="resvClose" type="button">閉じる</button></div>
+    <p class="muted" style="margin:0 0 8px">「来店」を押すと予約を来店済みにして、その席を選んだ状態にします。続けて人数とメニューを選んで注文を受けてください。</p>
+    <div id="resvList"></div>
+  </div>
+</div>
+<div class="modalbg" id="closedModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="mhead"><h2 id="closedModalTitle">臨時休業の設定</h2><button class="mini" id="closedModalClose" type="button">閉じる</button></div>
+    <div id="closedStep1">
+      <p style="margin:4px 0 8px;font-weight:800">① 臨時休業にする日を選ぶ</p>
+      <div class="cdays">
+        <button type="button" class="cday" id="closedToday">今日</button>
+        <button type="button" class="cday" id="closedTomorrow">明日</button>
+        <input type="date" id="closedDate" aria-label="日付を選ぶ">
+      </div>
+      <p id="closedPreview" class="cpreview"></p>
+      <label for="closedMsgInput" style="font-weight:800">② ひとことメモ（任意）</label>
+      <input type="text" id="closedMsgInput" maxlength="80" placeholder="例：仕入れの都合によりお休みします" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #6b7280;border-radius:6px;margin-top:4px">
+      <div class="cmbtns"><button type="button" id="closedCancel">閉じる</button><button type="button" class="danger" id="closedNext">次へ（確認）</button></div>
+      <hr style="border:0;border-top:1px solid #d1d5db;margin:14px 0 10px">
+      <p style="margin:0 0 6px;font-weight:800">登録済みの臨時休業</p>
+      <div id="closedList"></div>
+    </div>
+    <div id="closedStep2" style="display:none">
+      <p id="closedStep2Text" style="font-weight:900"></p>
+      <div class="cmbtns"><button type="button" id="closedBack">戻る</button><button type="button" class="danger" id="closedConfirm">本当に臨時休業にする</button></div>
+    </div>
+  </div>
 </div>
 <script>
 const tables = [
@@ -272,6 +387,17 @@ function setSync(text){
 }
 function saveLocal(){ localStorage.setItem(KEY, JSON.stringify(state)); }
 async function commit(mutator){
+  if (!DEMO && !ALLOW_WRITE) {
+    mutator(state);
+    renderAll();
+    setSync("デモ（保存しません）");
+    return;
+  }
+  if (DEMO) {
+    mutator(state);
+    renderAll();
+    return;
+  }
   if (!dayRef) {
     mutator(state);
     saveLocal();
@@ -292,7 +418,86 @@ async function commit(mutator){
   }
 }
 function yen(n){ return Number(n).toLocaleString("ja-JP"); }
+
+/* ===================== v2: 割引（5名以上割引・クチコミ割引） =====================
+ 5名以上割引 : 来店人数（1注文の人数、または「一緒」グループの合計人数）が5名以上なら
+               900円のランチ（ミックスフライ・油淋鶏）を 800円に ※広島風つけ麺は対象外
+ クチコミ割引: 店内ランチ本体メニュー1品を 500円に（ドリンク・弁当・定食プラスカレー・その他は対象外）
+               品ごとに reviewQty（クチコミ割引を付けた個数）を保存
+ 両方重なった場合はクチコミ割引の 500円（二重引きしない）
+ 会計済みにした時点の金額を確定して保存するので、集計にも割引後の金額が入る
+================================================================================== */
+// 広島風つけ麺（並・大盛り）はクチコミ割引の対象外
+const LUNCH_MAIN = ["カレー","唐揚げ","しょうが焼き","アジと白身フライ","豚キムチ","辛みそ","焼きそば","油そば","ミックスフライ","油淋鶏"];
+const DISCOUNT5_ITEMS = ["ミックスフライ","油淋鶏"];
+const REVIEW_PRICE = 500;
+const DISCOUNT5_PRICE = 800;
+function isLunchMain(name){ return LUNCH_MAIN.includes(name); }
+function orderParty(o){ return (typeof o.partySize === "number") ? o.partySize : (o.people || 0); }
+function groupPartySize(seatId, orders){
+  const ids = groupOf(seatId);
+  return orders.filter(o => !o.paid && ids.includes(o.seat)).reduce((s,o) => s + orderParty(o), 0);
+}
+function isBigGroup(o, orders){ return !o.paid && groupPartySize(o.seat, orders || state.orders) >= 5; }
+function reviewQtyOf(item){ return Math.max(0, Math.min(item.qty, item.reviewQty || 0)); }
+function unitPriceAt(item, k, big){
+  if (isLunchMain(item.name) && k < reviewQtyOf(item)) return Math.min(REVIEW_PRICE, item.price);
+  if (big && DISCOUNT5_ITEMS.includes(item.name) && item.price === 900) return DISCOUNT5_PRICE;
+  return item.price;
+}
+function itemAmount(item, big){
+  let s = 0;
+  for (let k = 0; k < item.qty; k++) s += unitPriceAt(item, k, big);
+  return s;
+}
+function orderAmount(o, orders){
+  if (o.paid) return o.total;
+  const big = isBigGroup(o, orders);
+  return o.items.reduce((s,i) => s + itemAmount(i, big), 0);
+}
+function orderBaseAmount(o){ return o.items.reduce((s,i) => s + i.price * i.qty, 0); }
+function order5Discount(o, orders){
+  if (o.paid || !isBigGroup(o, orders)) return 0;
+  return o.items.reduce((s,i) => {
+    const n = DISCOUNT5_ITEMS.includes(i.name) && i.price === 900 ? (i.qty - reviewQtyOf(i)) : 0;
+    return s + n * (900 - DISCOUNT5_PRICE);
+  }, 0);
+}
+function orderReviewDiscount(o, orders){
+  if (o.paid) return 0;
+  const big = isBigGroup(o, orders);
+  let d = 0;
+  o.items.forEach(i => {
+    for (let k = 0; k < reviewQtyOf(i); k++) {
+      const before = (big && DISCOUNT5_ITEMS.includes(i.name) && i.price === 900) ? DISCOUNT5_PRICE : i.price;
+      d += before - Math.min(REVIEW_PRICE, i.price);
+    }
+  });
+  return d;
+}
+// 会計済みにするとき、割引後の値段を確定する
+function finalizeOrderPrices(o, orders){
+  const big = groupPartySize(o.seat, orders) >= 5;
+  o.baseTotal = o.items.reduce((s,i) => s + i.price * i.qty, 0);
+  o.items = o.items.map(i => {
+    const amt = itemAmount(i, big);
+    const r = reviewQtyOf(i);
+    const out = {...i, basePrice: i.price, price: i.qty ? Math.round(amt / i.qty) : i.price, amount: amt};
+    if (r) out.review = r;
+    if (big && DISCOUNT5_ITEMS.includes(i.name) && i.price === 900 && i.qty - r > 0) out.discount5 = i.qty - r;
+    return out;
+  });
+  o.total = o.items.reduce((s,i) => s + i.amount, 0);
+}
+function cartBig(){
+  if (!seat) return people >= 5;
+  return groupPartySize(seat, state.orders) + people >= 5;
+}
 function cartTotal(){
+  const big = cartBig();
+  return Object.values(cart).reduce((s,x)=>s+itemAmount(x, big),0);
+}
+function cartBaseTotal(){
   return Object.values(cart).reduce((s,x)=>s+x.price*x.qty,0);
 }
 function seatLabel(id){
@@ -352,14 +557,8 @@ function renderMenu(id, list){
       cart[item.name].qty += 1;
       renderAll();
     };
-    b.oncontextmenu = (e) => {
-      e.preventDefault();
-      if (cart[item.name]) {
-        cart[item.name].qty -= 1;
-        if (cart[item.name].qty <= 0) delete cart[item.name];
-        renderAll();
-      }
-    };
+    b.oncontextmenu = (e) => { e.preventDefault(); };
+    if (qty) attachLongPress(b, () => askDeleteCartItem(item.name));
     box.appendChild(b);
   });
   if (id === "drink") {
@@ -413,9 +612,11 @@ function renderQueue(){
     time.textContent = o.time;
     top.appendChild(time);
     const ul = document.createElement("ul");
+    if (!o.items.length) { const li = document.createElement("li"); li.className = "muted"; li.textContent = "（品なし）"; ul.appendChild(li); }
     o.items.forEach((item, idx) => {
       const li = document.createElement("li");
       li.className = item.served ? "served" : "";
+      attachLongPress(li, () => askDeleteOrderItem(o.id, idx));
       const mark = document.createElement("span");
       mark.className = "mark";
       mark.textContent = item.served ? "✓" : "";
@@ -425,6 +626,7 @@ function renderQueue(){
       li.appendChild(mark);
       li.onclick = (e) => {
         e.stopPropagation();
+        if (lpSuppressClick) { lpSuppressClick = false; return; }
         const orderId = o.id;
         const itemIndex = idx;
         commit(next => {
@@ -456,7 +658,14 @@ function unpaidGroups(){
     g.people += o.people;
     g.total += o.total;
   });
-  return Array.from(map.values());
+  const groups = Array.from(map.values());
+  groups.forEach(g => {
+    g.total = g.orders.reduce((s,o) => s + orderAmount(o), 0);
+    g.party = g.orders.reduce((s,o) => s + orderParty(o), 0);
+    g.disc5 = g.orders.reduce((s,o) => s + order5Discount(o), 0);
+    g.rev = g.orders.reduce((s,o) => s + orderReviewDiscount(o), 0);
+  });
+  return groups;
 }
 function sameSel(a, b){
   return JSON.stringify(a) === JSON.stringify(b);
@@ -474,7 +683,13 @@ function renderBills(){
     const top = document.createElement("div");
     top.className = "top";
     top.innerHTML = `<span>${labels}${together}　${g.people}名</span><span>${yen(g.total)}円</span>`;
-    top.onclick = () => { selectedBill = {type:"group", key:g.key}; renderBills(); updatePaySel(); };
+    if (g.disc5 || g.rev) {
+      const note = document.createElement("div");
+      note.className = "discnote";
+      note.innerHTML = (g.disc5 ? `<span class="disc5 small">5名以上割引（900円ランチ→800円） −${yen(g.disc5)}円</span> ` : "") + (g.rev ? `<span class="rev">クチコミ割引 −${yen(g.rev)}円</span>` : "");
+      el.appendChild(note);
+    }
+    top.onclick = () => { selectedBill = {type:"group", key:g.key}; renderBills(); updatePaySel(); renderReviewBox(); };
     el.appendChild(top);
     const whole = document.createElement("div");
     whole.className = "muted";
@@ -484,14 +699,14 @@ function renderBills(){
       const row = document.createElement("div");
       row.className = "subrow" + (sameSel(selectedBill, {type:"order", id:o.id}) ? " on" : "");
       const label = document.createElement("span");
-      label.textContent = `注文${o.seq}　${o.seatLabel}　${yen(o.total)}円`;
+      label.textContent = `注文${o.seq}　${o.seatLabel}　${yen(orderAmount(o))}円`;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "mini";
       btn.textContent = "この注文だけ会計";
       const pickOrder = (e) => {
         e.stopPropagation();
-        selectedBill = {type:"order", id:o.id};
+        selectedBill = {type:"order", id:o.id}; renderReviewBox();
         renderBills();
         updatePaySel();
       };
@@ -504,19 +719,25 @@ function renderBills(){
         const irow = document.createElement("div");
         irow.className = "subrow" + (sameSel(selectedBill, {type:"item", id:o.id, index:idx}) ? " on" : "");
         const iname = document.createElement("span");
-        iname.textContent = `${item.name} ×${item.qty}　${yen(item.price)}円`;
+        const big = isBigGroup(o);
+        const amt = itemAmount(item, big);
+        if (amt !== item.price * item.qty) iname.innerHTML = `${escL(item.name)} ×${item.qty}　<span class="price-old">${yen(item.price * item.qty)}円</span>${yen(amt)}円`;
+        else iname.textContent = `${item.name} ×${item.qty}　${yen(item.price)}円`;
+        if (reviewQtyOf(item)) { const rb = document.createElement("span"); rb.className = "rev"; rb.textContent = "クチコミ" + (item.qty > 1 ? reviewQtyOf(item) + "個" : "") + " 500円"; iname.appendChild(rb); }
+        else if (big && DISCOUNT5_ITEMS.includes(item.name) && item.price === 900) { const rb = document.createElement("span"); rb.className = "disc5 small"; rb.textContent = "5名以上割引"; iname.appendChild(rb); }
         const ibtn = document.createElement("button");
         ibtn.type = "button";
         ibtn.className = "mini";
         ibtn.textContent = item.qty > 1 ? "この品を1つ会計" : "この品だけ会計";
         const pickItem = (e) => {
           e.stopPropagation();
-          selectedBill = {type:"item", id:o.id, index:idx};
+          selectedBill = {type:"item", id:o.id, index:idx}; renderReviewBox();
           renderBills();
           updatePaySel();
         };
-        irow.onclick = pickItem;
+        irow.onclick = (e) => { if (lpSuppressClick) { lpSuppressClick = false; e.stopPropagation(); return; } pickItem(e); };
         ibtn.onclick = pickItem;
+        if (!o.paid) attachLongPress(irow, () => askDeleteOrderItem(o.id, idx));
         irow.appendChild(iname);
         irow.appendChild(ibtn);
         el.appendChild(irow);
@@ -580,7 +801,12 @@ function payOneItem(next, orderId, index, method){
   const o = next.orders.find(x => x.id === orderId && !x.paid);
   if (!o || !o.items[index]) return;
   const item = o.items[index];
-  const unit = {name:item.name, price:item.price, qty:1, served: !!item.served};
+  const big = groupPartySize(o.seat, next.orders) >= 5;
+  const reviewed = reviewQtyOf(item) > 0;
+  const unitPrice = unitPriceAt(item, 0, big);
+  const unit = {name:item.name, price:unitPrice, basePrice:item.price, qty:1, served: !!item.served};
+  if (reviewed) { unit.review = 1; item.reviewQty = reviewQtyOf(item) - 1; }
+  else if (big && DISCOUNT5_ITEMS.includes(item.name) && item.price === 900) unit.discount5 = 1;
   item.qty -= 1;
   if (item.qty <= 0) o.items.splice(index, 1);
   o.total = o.items.reduce((s,i) => s + i.price * i.qty, 0);
@@ -591,9 +817,11 @@ function payOneItem(next, orderId, index, method){
     seat: o.seat,
     seatLabel: o.seatLabel,
     people: o.people,
+    partySize: orderParty(o),
     items: [unit],
     total: unit.price,
     time: o.time,
+    seatedAt: o.seatedAt || null,
     paid: true,
     pay: method
   };
@@ -623,14 +851,14 @@ function selectedText(){
   if (selectedBill.type === "group") {
     const g = groups.find(x => x.key === selectedBill.key);
     if (!g) return "会計する席：まだ選んでいません";
-    return "会計する席：" + g.ids.map(seatLabel).join("・") + (g.ids.length > 1 ? "（一緒）" : "") + "　" + yen(g.total) + "円";
+    return "会計する席：" + g.ids.map(seatLabel).join("・") + (g.ids.length > 1 ? "（一緒）" : "") + "　" + yen(g.total) + "円" + ((g.disc5 || g.rev) ? "（割引後）" : "");
   }
   const o = state.orders.find(x => x.id === selectedBill.id && !x.paid);
   if (!o) return "会計する席：まだ選んでいません";
-  if (selectedBill.type === "order") return "会計する注文：注文" + o.seq + "　" + o.seatLabel + "　" + yen(o.total) + "円";
+  if (selectedBill.type === "order") return "会計する注文：注文" + o.seq + "　" + o.seatLabel + "　" + yen(orderAmount(o)) + "円";
   const item = o.items[selectedBill.index];
   if (!item) return "会計する席：まだ選んでいません";
-  return "会計する品：" + item.name + "　" + o.seatLabel + "　" + yen(item.price) + "円";
+  return "会計する品：" + item.name + "　" + o.seatLabel + "　" + yen(unitPriceAt(item, 0, isBigGroup(o))) + "円";
 }
 function updatePaySel(){
   const el = document.getElementById("paySel");
@@ -639,8 +867,17 @@ function updatePaySel(){
 function renderCart(){
   document.getElementById("people").textContent = people;
   document.getElementById("total").textContent = yen(cartTotal());
+  const cd = document.getElementById("cartDisc");
+  if (cd) {
+    const big = cartBig();
+    const n = big ? Object.values(cart).reduce((s,x) => s + ((DISCOUNT5_ITEMS.includes(x.name) && x.price === 900) ? x.qty : 0), 0) : 0;
+    const party = (seat ? groupPartySize(seat, state.orders) : 0) + people;
+    cd.innerHTML = n ? `<span class="disc5">5名以上割引（900円ランチ→800円）　${n}品 −${yen(n * 100)}円（割引前 ${yen(cartBaseTotal())}円）</span>`
+      : (big ? `<span class="disc5">5名以上（${party}名）：900円ランチは800円になります</span>` : "");
+  }
   const lines = Object.values(cart).map(i => `${i.name}×${i.qty}`);
   document.getElementById("cartText").textContent = lines.length ? lines.join("、") : "まだ選んでいません";
+  renderCartList();
   document.getElementById("orderBtn").disabled = !seat || !lines.length || togetherMode;
 }
 function summaryText(){
@@ -656,7 +893,9 @@ function summaryText(){
   });
   const items = Object.entries(counts).map(([n,q]) => `${n}　${q}`).join("\n") || "なし";
   const open = state.orders.filter(o => !o.paid).length;
-  return `ランチ来店人数　${guests}名\n現金　${yen(cash)}円\nPayPay　${yen(paypay)}円\nd払い　${yen(dbarai)}円\n合計　${yen(cash+paypay+dbarai)}円\n\n注文した品\n${items}` + (open ? `\n\nまだ会計していない注文が${open}件あります` : "");
+  const d5 = paid.reduce((s,o) => s + o.items.reduce((a,i) => a + (i.discount5 || 0) * 100, 0), 0);
+  const rv = paid.reduce((s,o) => s + o.items.reduce((a,i) => a + (i.review || 0) * Math.max(0, (i.basePrice || i.price) - i.price), 0), 0);
+  return `ランチ来店人数　${guests}名\n現金　${yen(cash)}円\nPayPay　${yen(paypay)}円\nd払い　${yen(dbarai)}円\n合計　${yen(cash+paypay+dbarai)}円\n（うち5名以上割引 −${yen(d5)}円／クチコミ割引 −${yen(rv)}円）\n\n注文した品\n${items}` + (open ? `\n\nまだ会計していない注文が${open}件あります` : "");
 }
 function renderAll(){
   renderSeats();
@@ -670,6 +909,9 @@ function renderAll(){
   updateBentoCount();
   updateDrinkCount();
   updatePaySel();
+  renderReservations();
+  renderReviewBox();
+  publishSeatStatus();
 }
 let cancelPanelOpen = false;
 document.getElementById("cancelToggle").onclick = () => {
@@ -762,6 +1004,8 @@ document.getElementById("orderBtn").onclick = () => {
     items: Object.values(cart).map(i => ({...i, served:false})),
     total: cartTotal(),
     time: now.toLocaleTimeString("ja-JP", {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Tokyo"}),
+    seatedAt: seatedAtForNewOrder(seat, now),
+    partySize: people,
     paid: false, pay: null
   };
   cart = {}; seat = null; people = 1;
@@ -788,7 +1032,7 @@ document.getElementById("paidBtn").onclick = () => {
     const seatIds = g.ids.slice();
     commit(next => {
       next.orders.forEach(o => {
-        if (ids.includes(o.id)) { o.paid = true; o.pay = method; }
+        if (ids.includes(o.id)) { finalizeOrderPrices(o, next.orders); o.paid = true; o.pay = method; }
       });
       next.links = next.links.filter(link => !link.some(id => seatIds.includes(id)));
     });
@@ -797,6 +1041,7 @@ document.getElementById("paidBtn").onclick = () => {
     commit(next => {
       const o = next.orders.find(x => x.id === id && !x.paid);
       if (!o) return;
+      finalizeOrderPrices(o, next.orders);
       o.paid = true;
       o.pay = method;
       const still = next.orders.some(x => !x.paid && x.seat === o.seat);
@@ -821,6 +1066,7 @@ function tick(){
   if (now.getHours() >= 16) document.getElementById("summary").textContent = summaryText();
 }
 function startSync(){
+  if (DEMO) { setSync("デモ（本番に接続しません）"); document.getElementById("demoBadge").style.display = ""; loadDemo(); return; }
   if (!window.firebase) { setSync("共有できません"); return; }
   firebase.initializeApp({
     apiKey: "AIzaSyCYE-SAC636QFI5nNiS0YYuvkGpxb1Jebk",
@@ -831,11 +1077,15 @@ function startSync(){
     appId: "1:1095859185089:web:5fe03a11d4a170aca83b40"
   });
   db = firebase.firestore();
+  startReservationSync();
   dayRef = db.collection("lunchDays").doc(DAY);
   dayRef.onSnapshot(snap => {
     if (!snap.exists) {
       const local = load();
-      if (local.orders.length || local.links.length) {
+      if (!ALLOW_WRITE) {
+        state = local;
+        renderAll();
+      } else if (local.orders.length || local.links.length) {
         dayRef.set(pack(local)).catch(() => setSync("共有できません"));
       } else {
         state = {orders:[], seq:1, links:[]};
@@ -853,7 +1103,575 @@ function startSync(){
     syncReady = true;
   }, () => setSync("共有できません"));
 }
+
+/* ===================== 予約連動 =====================
+ データ設計
+  lunchDays/{DAY}                         … 既存のまま（orders, seq, links）。注文に seatedAt(UNIX ms) を追加
+  lunchSeatStatus/{DAY}                   … お客様アプリ公開用。{ seats:{席ID:{since:ms}}, links:[…], updatedAt } だけ。注文内容・金額なし
+  lunchSeatStatus/{DAY}/reservations/{id} … 公開用の予約。{ seat, time, people, status } だけ。名前・電話なし
+  lunchReservations/{DAY}/items/{id}      … スタッフ用の予約。{ seat, time, people, name, phone, status, createdAt, cancelToken, source }
+============================================================= */
+const DEMO = new URLSearchParams(location.search).get("demo") === "1";
+// 本番：通常アクセスでは本番 Firebase に読み書きする。?demo=1 のときだけデモ（Firebase に接続・書き込みしない）
+const ALLOW_WRITE = new URLSearchParams(location.search).get("demo") !== "1";
+let reservations = [];      // スタッフ用（名前・電話あり）
+let pendingArrival = null;  // 「来店」した予約 {id, seat}
+let resvUnsub = null;
+let lastPublished = "";
+
+function hm2minL(s){ const m=/^(\d{1,2}):(\d{2})$/.exec(s||""); return m ? (+m[1])*60+(+m[2]) : null; }
+function orderStartMsL(o){
+  if (typeof o.seatedAt === "number" && o.seatedAt > 0) return o.seatedAt;
+  const m = hm2minL(o.time);
+  if (m == null) return null;
+  return Date.parse(DAY + "T00:00:00+09:00") + m*60000;
+}
+function stayMinutes(o){
+  const s = orderStartMsL(o);
+  return s == null ? null : Math.max(0, Math.floor((Date.now() - s)/60000));
+}
+function activeRes(){
+  return reservations.filter(r => (r.status || "booked") === "booked")
+    .sort((a,b) => (hm2minL(a.time)||0) - (hm2minL(b.time)||0));
+}
+function resSeatsL(r){
+  if (Array.isArray(r.seats) && r.seats.length) return r.seats;
+  return String(r.seat || "").split("+").filter(Boolean);
+}
+function resSeatLabelL(r){
+  const u = resSeatsL(r);
+  if (u.length === 1) return seatLabel(u[0]);
+  if (u.includes("T1") && u.includes("T2")) return "テーブル1＋2（連結）";
+  if (u.every(x => x[0] === "C")) return "カウンター" + u.map(x => x.slice(1)).join("・") + "（横並び）";
+  return u.map(seatLabel).join("＋");
+}
+function resForSeat(id){ return activeRes().filter(r => resSeatsL(r).includes(id)); }
+
+// 同じ席にまだ未会計の注文があれば、その着席時刻を引き継ぐ（追加注文で滞在時間がリセットされないように）
+function seatedAtForNewOrder(seatId, now){
+  const ids = groupOf(seatId);
+  const starts = state.orders.filter(o => !o.paid && ids.includes(o.seat)).map(orderStartMsL).filter(x => x != null);
+  if (starts.length) return Math.min.apply(null, starts);
+  if (pendingArrival && pendingArrival.at && (pendingArrival.seats || [pendingArrival.seat]).includes(seatId)) return pendingArrival.at;
+  return now.getTime();
+}
+
+const _renderSeatButton = renderSeatButton;
+renderSeatButton = function(s, small){
+  const b = _renderSeatButton(s, small);
+  const rs = resForSeat(s.id);
+  if (rs.length) {
+    b.classList.add("reserved");
+    const badge = document.createElement("span");
+    badge.className = "resbadge";
+    badge.textContent = "予約 " + rs[0].time + " " + rs[0].people + "名" + (rs.length > 1 ? " 他" + (rs.length-1) : "");
+    b.appendChild(badge);
+  }
+  const prev = b.onclick;
+  b.onclick = (e) => {
+    prev(e);
+    const info = document.getElementById("seatResInfo");
+    const mine = resForSeat(s.id);
+    if (mine.length && !togetherMode) {
+      info.innerHTML = "";
+      const r = mine[0];
+      info.textContent = resSeatLabelL(r) + "：予約 " + r.time + " " + r.people + "名 " + (r.name || "") + " 様　";
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "mini"; btn.textContent = "予約の詳細";
+      btn.onclick = () => openResvModal();
+      info.appendChild(btn);
+    } else info.textContent = "";
+  };
+  return b;
+};
+
+function escL(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+let pendingResCancel = null;
+function renderReservations(){
+  const btn = document.getElementById("resvBtn");
+  if (!btn) return;
+  const act = activeRes();
+  btn.textContent = "予約一覧" + (act.length ? "（" + act.length + "）" : "");
+  btn.classList.toggle("has", act.length > 0);
+  const box = document.getElementById("resvList");
+  if (!box) return;
+  const rows = reservations.slice().sort((a,b) => (hm2minL(a.time)||0) - (hm2minL(b.time)||0));
+  if (!rows.length) { box.innerHTML = '<p class="muted">本日のランチ予約はまだありません</p>'; return; }
+  box.innerHTML = "";
+  rows.forEach(r => {
+    const st = r.status || "booked";
+    const el = document.createElement("div");
+    el.className = "resrow " + st;
+    const stText = {booked:"予約", seated:"来店済み", cancelled:"キャンセル"}[st] || st;
+    el.innerHTML = '<div class="rtop"><span>' + escL(r.time) + '　' + escL(resSeatLabelL(r)) + '　' + escL(r.people) + '名</span><span class="rstatus">' + stText + '</span></div>' +
+      '<div class="rdetail">お名前：' + escL(r.name || "（なし）") + ' 様<br>電話：' + (r.phone ? '<a href="tel:' + escL(String(r.phone).replace(/[^0-9+]/g,"")) + '">' + escL(r.phone) + '</a>' : "（なし）") +
+      (r.source === "app" ? '<br><span class="muted">エリア55アプリからの予約</span>' : '') + '</div>';
+    if (st === "booked") {
+      const btns = document.createElement("div");
+      btns.className = "rbtns";
+      const seatBtn = document.createElement("button");
+      seatBtn.type = "button"; seatBtn.textContent = "来店（着席・注文開始）";
+      seatBtn.onclick = () => arriveReservation(r.id);
+      const canBtn = document.createElement("button");
+      canBtn.type = "button"; canBtn.className = "mini danger" + (pendingResCancel === r.id ? " confirm" : "");
+      canBtn.textContent = pendingResCancel === r.id ? "本当にキャンセル" : "予約キャンセル";
+      canBtn.onclick = () => {
+        if (pendingResCancel !== r.id) { pendingResCancel = r.id; renderReservations(); setTimeout(() => { if (pendingResCancel === r.id) { pendingResCancel = null; renderReservations(); } }, 4000); return; }
+        pendingResCancel = null;
+        setReservationStatus(r.id, "cancelled");
+      };
+      btns.appendChild(seatBtn); btns.appendChild(canBtn);
+      el.appendChild(btns);
+    }
+    box.appendChild(el);
+  });
+}
+function openResvModal(){ document.getElementById("resvModal").classList.add("show"); renderReservations(); }
+function closeResvModal(){ document.getElementById("resvModal").classList.remove("show"); }
+document.getElementById("resvBtn").onclick = openResvModal;
+document.getElementById("resvClose").onclick = closeResvModal;
+document.getElementById("resvModal").onclick = e => { if (e.target.id === "resvModal") closeResvModal(); };
+
+async function setReservationStatus(id, status, extra){
+  const r = reservations.find(x => x.id === id);
+  if (!r) return;
+  if (DEMO || !ALLOW_WRITE || !db) {
+    r.status = status; Object.assign(r, extra || {});
+    renderAll();
+    return;
+  }
+  try {
+    const batch = db.batch();
+    batch.set(db.collection("lunchReservations").doc(DAY).collection("items").doc(id), {status, ...(extra || {})}, {merge:true});
+    batch.set(db.collection("lunchSeatStatus").doc(DAY).collection("reservations").doc(id), {status}, {merge:true});
+    await batch.commit();
+  } catch (e) { alert("予約の更新ができませんでした。通信を確認してください。"); }
+}
+function arriveReservation(id){
+  const r = reservations.find(x => x.id === id);
+  if (!r) return;
+  const ids = resSeatsL(r);
+  pendingArrival = {id, seat: ids[0], seats: ids, at: Date.now()};
+  setReservationStatus(id, "seated", {seatedAt: pendingArrival.at});
+  if (ids.length > 1) {
+    // 連結席・横並び席の予約は、来店時に自動で「一緒」にする
+    commit(next => {
+      const merged = new Set(ids);
+      next.links = next.links.filter(link => {
+        if (link.some(x => merged.has(x))) { link.forEach(x => merged.add(x)); return false; }
+        return true;
+      });
+      next.links.push(Array.from(merged));
+    });
+  }
+  seat = ids[0];
+  people = Math.max(1, Math.min(20, Number(r.people) || 1));
+  togetherMode = false;
+  closeResvModal();
+  renderAll();
+}
+
+// 注文を受けたら、来店処理した予約を確定（すでに seated）
+const _orderClick = document.getElementById("orderBtn").onclick;
+document.getElementById("orderBtn").onclick = function(e){
+  const s = seat;
+  _orderClick.call(this, e);
+  if (pendingArrival && (pendingArrival.seats || [pendingArrival.seat]).includes(s)) pendingArrival = null;
+};
+
+
+/* ---- クチコミ割引の操作（会計バー） ---- */
+function selectedOrders(){
+  if (!selectedBill) return [];
+  if (selectedBill.type === "group") {
+    const g = unpaidGroups().find(x => x.key === selectedBill.key);
+    return g ? g.orders : [];
+  }
+  const o = state.orders.find(x => x.id === selectedBill.id && !x.paid);
+  if (!o) return [];
+  return [o];
+}
+function renderReviewBox(){
+  const box = document.getElementById("revBox");
+  if (!box) return;
+  const orders = selectedOrders();
+  if (!orders.length) { box.style.display = "none"; box.innerHTML = ""; return; }
+  box.style.display = "";
+  box.innerHTML = "";
+  const title = document.createElement("div");
+  title.className = "rvtitle";
+  title.textContent = "クチコミ割引（ランチ500円・ドリンク対象外）";
+  box.appendChild(title);
+  const onlyItem = selectedBill.type === "item" ? selectedBill.index : null;
+  let lunchUnits = 0, reviewedUnits = 0;
+  orders.forEach(o => {
+    const big = isBigGroup(o);
+    o.items.forEach((item, idx) => {
+      if (selectedBill.type === "item" && (o.id !== selectedBill.id || idx !== onlyItem)) return;
+      if (!isLunchMain(item.name)) return;
+      lunchUnits += item.qty;
+      reviewedUnits += reviewQtyOf(item);
+      const line = document.createElement("div");
+      line.className = "rvline";
+      const label = document.createElement("span");
+      const unitNow = unitPriceAt(item, reviewQtyOf(item) < item.qty ? reviewQtyOf(item) : 0, big);
+      label.innerHTML = escL(o.seatLabel) + "　" + escL(item.name) + " ×" + item.qty + "　" +
+        (reviewQtyOf(item) ? '<span class="rev">クチコミ ' + reviewQtyOf(item) + "/" + item.qty + "個</span>" : "") +
+        "　" + yen(itemAmount(item, big)) + "円";
+      line.appendChild(label);
+      const ctl = document.createElement("span");
+      if (item.qty > 1) {
+        const minus = document.createElement("button");
+        minus.type = "button"; minus.className = "revbtn"; minus.textContent = "−";
+        minus.disabled = reviewQtyOf(item) === 0;
+        minus.onclick = e => { e.stopPropagation(); setReview(o.id, idx, reviewQtyOf(item) - 1); };
+        const plus = document.createElement("button");
+        plus.type = "button"; plus.className = "revbtn"; plus.textContent = "＋1個";
+        plus.disabled = reviewQtyOf(item) >= item.qty;
+        plus.onclick = e => { e.stopPropagation(); setReview(o.id, idx, reviewQtyOf(item) + 1); };
+        ctl.appendChild(minus); ctl.appendChild(plus);
+      }
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const all = reviewQtyOf(item) >= item.qty;
+      btn.className = "revbtn" + (all ? " on" : "");
+      btn.textContent = all ? "クチコミ解除" : (item.qty > 1 ? "全部クチコミ" : "クチコミ割引");
+      btn.onclick = e => { e.stopPropagation(); setReview(o.id, idx, all ? 0 : item.qty); };
+      ctl.appendChild(btn);
+      line.appendChild(ctl);
+      box.appendChild(line);
+    });
+  });
+  if (!lunchUnits) {
+    const none = document.createElement("div");
+    none.className = "muted";
+    none.textContent = "この会計にクチコミ割引の対象になるランチはありません（ドリンク・弁当・定食プラスカレーは対象外）";
+    box.appendChild(none);
+    return;
+  }
+  const allWrap = document.createElement("div");
+  allWrap.className = "rvall";
+  const allBtn = document.createElement("button");
+  allBtn.type = "button";
+  const allOn = reviewedUnits >= lunchUnits;
+  if (allOn) allBtn.className = "off";
+  allBtn.textContent = allOn ? "全員まとめて解除" : "全員まとめてクチコミ割引（ランチ" + lunchUnits + "品を500円）";
+  allBtn.onclick = () => setReviewAll(orders.map(o => o.id), !allOn, selectedBill.type === "item" ? {id: selectedBill.id, index: selectedBill.index} : null);
+  allWrap.appendChild(allBtn);
+  box.appendChild(allWrap);
+  const sum = document.createElement("div");
+  sum.className = "rvsum";
+  const total = orders.reduce((s,o) => {
+    if (selectedBill.type === "item") { const it = o.items[selectedBill.index]; return s + (it ? unitPriceAt(it, 0, isBigGroup(o)) : 0); }
+    return s + orderAmount(o);
+  }, 0);
+  const d5 = orders.reduce((s,o) => s + order5Discount(o), 0);
+  const rv = orders.reduce((s,o) => s + orderReviewDiscount(o), 0);
+  sum.textContent = "この会計 " + yen(total) + "円" + (d5 ? "（5名以上割引 −" + yen(d5) + "円）" : "") + (rv ? "（クチコミ割引 −" + yen(rv) + "円）" : "");
+  box.appendChild(sum);
+}
+function setReview(orderId, idx, n){
+  commit(next => {
+    const o = next.orders.find(x => x.id === orderId && !x.paid);
+    if (!o || !o.items[idx] || !isLunchMain(o.items[idx].name)) return;
+    o.items[idx].reviewQty = Math.max(0, Math.min(o.items[idx].qty, n));
+  });
+}
+function setReviewAll(orderIds, on, only){
+  commit(next => {
+    next.orders.forEach(o => {
+      if (o.paid || !orderIds.includes(o.id)) return;
+      o.items.forEach((item, idx) => {
+        if (only && (o.id !== only.id || idx !== only.index)) return;
+        if (!isLunchMain(item.name)) return;
+        item.reviewQty = on ? item.qty : 0;
+      });
+    });
+  });
+}
+/* ---- 公開用の席状況を書き出す（スタッフ端末のみ） ---- */
+function computeSeatStatus(){
+  const seatsOut = {};
+  state.orders.filter(o => !o.paid).forEach(o => {
+    const st = orderStartMsL(o);
+    if (st == null) return;
+    if (!seatsOut[o.seat] || st < seatsOut[o.seat].since) seatsOut[o.seat] = {since: st};
+  });
+  // 「来店」を押して注文前の予約席も滞在中として表示
+  reservations.filter(r => r.status === "seated" && r.seatedAt).forEach(r => {
+    resSeatsL(r).forEach(sid => {
+      if (seatsOut[sid]) return;
+      const stillOpen = !state.orders.some(o => o.seat === sid && orderStartMsL(o) >= r.seatedAt - 60000);
+      if (stillOpen && Date.now() - r.seatedAt < 30*60000) seatsOut[sid] = {since: r.seatedAt};
+    });
+  });
+  return {seats: seatsOut, links: (state.links || []).map(l => ({seats: l.slice()}))};
+}
+function publishSeatStatus(){
+  if (DEMO || !ALLOW_WRITE || !db || !syncReady) return;
+  const data = computeSeatStatus();
+  const key = JSON.stringify(data);
+  if (key === lastPublished) return;
+  lastPublished = key;
+  db.collection("lunchSeatStatus").doc(DAY).set({...data, updatedAt: Date.now()}, {merge:true}).catch(() => { lastPublished = ""; });
+}
+function startReservationSync(){
+  if (DEMO || !db) return;
+  if (resvUnsub) resvUnsub();
+  resvUnsub = db.collection("lunchReservations").doc(DAY).collection("items").onSnapshot(qs => {
+    const arr = [];
+    qs.forEach(d => arr.push({id: d.id, ...d.data()}));
+    reservations = arr;
+    renderAll();
+  }, () => {});
+}
+
+/* ---- デモデータ ---- */
+function loadDemo(){
+  const now = Date.now();
+  const hm = ms => new Date(ms).toLocaleTimeString("ja-JP", {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Tokyo"});
+  const mk = (seq, s, ppl, items, ago) => ({
+    id: "demo-" + seq, seq, seat: s, seatLabel: seatLabel(s), people: ppl,
+    items: items.map(i => ({...i, qty: 1, served: seq === 1})), total: items.reduce((a,i)=>a+i.price*i.qty,0),
+    time: hm(now - ago*60000), seatedAt: now - ago*60000, paid: false, pay: null
+  });
+  state = {orders: [
+    mk(1, "T1", 2, [{name:"カレー", price:700},{name:"唐揚げ", price:800}], 24),
+    mk(2, "T3", 5, [{name:"しょうが焼き", price:800},{name:"ミックスフライ", price:900},{name:"広島風つけ麺", price:900},{name:"油淋鶏", price:900},{name:"スーパードライ", price:770}], 41),
+    mk(3, "C2", 1, [{name:"広島風つけ麺", price:900}], 12),
+    mk(4, "C5", 1, [{name:"辛みそ", price:800}], 33)
+  ], seq: 5, links: []};
+  reservations = [
+    {id:"demo-r1", seat:"BOX", seats:["BOX"], time:"12:30", people:6, name:"デモ予約 山田", phone:"090-0000-0000", status:"booked", source:"app"},
+    {id:"demo-r2", seat:"T1+T2", seats:["T1","T2"], time:"13:30", people:4, name:"デモ予約 佐藤", phone:"080-0000-0000", status:"booked", source:"app"},
+    {id:"demo-r3", seat:"C3+C4", seats:["C3","C4"], time:"13:15", people:2, name:"デモ予約 鈴木", phone:"070-0000-0000", status:"booked", source:"app"}
+  ];
+  syncReady = true;
+  renderAll();
+}
+
+
+/* ===================== v4: 臨時休業（日付指定・予約完全ストップ） =====================
+ 保存先: lunchSeatStatus/{YYYY-MM-DD}（対象日）に { closed: true/false, closedMessage: "任意メモ", closedAt }
+ お客さん側アプリは「今日」と「明日」の lunchSeatStatus を購読して、バナー表示と予約停止を行う
+ デモ（?demo=1）では localStorage "area55-demo-closures" に保存し、同じブラウザの app.html?demo=1 に伝える
+======================================================================================= */
+const DEMO_CLOSURES_KEY = "area55-demo-closures";
+let closures = {};          // { "YYYY-MM-DD": {closed, closedMessage} }
+let closedPick = DAY;       // モーダルで選んでいる日
+let closedAction = null;    // {type:"close"|"reopen", day}
+let pendingReopen = null;
+let closureUnsub = null;
+function addDaysYmd(ymd, n){
+  return new Date(Date.parse(ymd + "T00:00:00+09:00") + n * 86400000).toLocaleDateString("sv-SE", {timeZone:"Asia/Tokyo"});
+}
+const TOMORROW = addDaysYmd(DAY, 1);
+function jpw(ymd){
+  const wd = new Intl.DateTimeFormat("ja-JP", {timeZone:"Asia/Tokyo", weekday:"short"}).format(new Date(ymd + "T12:00:00+09:00"));
+  return Number(ymd.slice(5,7)) + "月" + Number(ymd.slice(8,10)) + "日(" + wd + ")";
+}
+function dayWord(ymd){ return ymd === DAY ? "本日" : (ymd === TOMORROW ? "明日 " : "") + jpw(ymd); }
+function isClosedDay(ymd){ return !!(closures[ymd] && closures[ymd].closed); }
+function memoDay(ymd){ const m = (closures[ymd] && closures[ymd].closedMessage) || ""; return m === "臨時休業します" ? "" : m; }
+function closedDaysList(){ return Object.keys(closures).filter(d => closures[d] && closures[d].closed && d >= DAY).sort(); }
+
+function renderClosure(){
+  const today = isClosedDay(DAY), tomorrow = isClosedDay(TOMORROW);
+  const n = closedDaysList().length;
+  const btn = document.getElementById("closedBtn");
+  btn.classList.toggle("on", today || tomorrow);
+  btn.textContent = "臨時休業" + (n ? "（" + n + "）" : "");
+  const bar = document.getElementById("closedBar");
+  bar.classList.toggle("show", today || tomorrow);
+  bar.classList.toggle("tomorrow", !today && tomorrow);
+  let txt = "";
+  if (today) txt = "⚠ 本日のランチは臨時休業します（アプリからの予約は受付停止）";
+  if (tomorrow) txt += (txt ? "　／　" : "⚠ ") + "明日 " + jpw(TOMORROW) + " のランチは臨時休業します";
+  bar.querySelector("span").childNodes[0].nodeValue = txt;
+  const memo = today ? memoDay(DAY) : (tomorrow ? memoDay(TOMORROW) : "");
+  document.getElementById("closedBarMsg").textContent = memo ? "　" + memo : "";
+  document.getElementById("reopenBtn").style.display = (today || tomorrow) ? "" : "none";
+  if (document.getElementById("closedModal").classList.contains("show")) renderClosedList();
+}
+function setClosedPick(ymd){
+  closedPick = ymd;
+  document.getElementById("closedDate").value = ymd;
+  document.getElementById("closedToday").classList.toggle("on", ymd === DAY);
+  document.getElementById("closedTomorrow").classList.toggle("on", ymd === TOMORROW);
+  const pv = document.getElementById("closedPreview");
+  pv.textContent = "アプリの表示：「" + dayWord(ymd) + "のランチは臨時休業します」" + (isClosedDay(ymd) ? "（この日はすでに登録済みです）" : "") + (ymd === DAY ? "　※本日の予約受付を停止します" : "");
+  document.getElementById("closedNext").disabled = isClosedDay(ymd) || ymd < DAY;
+}
+let pendingReopenTimer = null;
+function renderClosedList(){
+  const box = document.getElementById("closedList");
+  const days = closedDaysList();
+  if (!days.length) { box.innerHTML = '<p class="muted" style="margin:0">登録されている臨時休業はありません</p>'; return; }
+  box.innerHTML = "";
+  days.forEach(d => {
+    const row = document.createElement("div");
+    row.className = "clistrow";
+    const left = document.createElement("div");
+    left.innerHTML = '<div class="cl-date">' + escL(jpw(d)) + (d === DAY ? "　今日" : d === TOMORROW ? "　明日" : "") + '</div>' + (memoDay(d) ? '<div class="cl-memo">' + escL(memoDay(d)) + '</div>' : "");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = pendingReopen === d ? "本当に解除する" : "解除";
+    b.classList.toggle("confirm", pendingReopen === d);
+    b.onclick = async () => {
+      if (pendingReopen !== d) { pendingReopen = d; renderClosedList(); clearTimeout(pendingReopenTimer); pendingReopenTimer = setTimeout(() => { pendingReopen = null; renderClosedList(); }, 4000); return; }
+      pendingReopen = null;
+      await saveClosureDay(d, false, "");
+    };
+    row.appendChild(left); row.appendChild(b);
+    box.appendChild(row);
+  });
+}
+function openClosedModal(){
+  document.getElementById("closedStep1").style.display = "";
+  document.getElementById("closedStep2").style.display = "none";
+  document.getElementById("closedDate").min = DAY;
+  document.getElementById("closedMsgInput").value = "";
+  setClosedPick(isClosedDay(DAY) && !isClosedDay(TOMORROW) ? TOMORROW : DAY);
+  renderClosedList();
+  document.getElementById("closedModal").classList.add("show");
+}
+function closeClosedModal(){ document.getElementById("closedModal").classList.remove("show"); }
+async function saveClosureDay(day, closed, message){
+  if (closed) closures[day] = {closed: true, closedMessage: message || ""};
+  else closures[day] = {closed: false, closedMessage: ""};
+  if (DEMO) {
+    try { localStorage.setItem(DEMO_CLOSURES_KEY, JSON.stringify(closures)); } catch(e){}
+    renderClosure(); renderClosedList();
+    return;
+  }
+  if (!ALLOW_WRITE || !db) {
+    renderClosure(); renderClosedList();
+    alert("デモのため、保存しません（この画面の中だけで切り替えています）。");
+    return;
+  }
+  try {
+    await db.collection("lunchSeatStatus").doc(day).set({closed, closedMessage: closed ? (message || "") : "", closedAt: closed ? Date.now() : null}, {merge:true});
+  } catch (e) { alert("臨時休業の保存ができませんでした。通信を確認してください。"); }
+  renderClosure(); renderClosedList();
+}
+function startClosureSync(){
+  if (DEMO) {
+    try { closures = JSON.parse(localStorage.getItem(DEMO_CLOSURES_KEY) || "{}") || {}; } catch(e){ closures = {}; }
+    renderClosure();
+    return;
+  }
+  if (!db) return;
+  if (closureUnsub) closureUnsub();
+  closureUnsub = db.collection("lunchSeatStatus").where("closed", "==", true).onSnapshot(qs => {
+    const next = {};
+    qs.forEach(d => { next[d.id] = {closed: true, closedMessage: d.data().closedMessage || ""}; });
+    closures = next;
+    renderClosure();
+  }, () => {});
+}
+document.getElementById("closedBtn").onclick = openClosedModal;
+document.getElementById("reopenBtn").onclick = openClosedModal;
+document.getElementById("closedModalClose").onclick = closeClosedModal;
+document.getElementById("closedCancel").onclick = closeClosedModal;
+document.getElementById("closedModal").onclick = e => { if (e.target.id === "closedModal") closeClosedModal(); };
+document.getElementById("closedToday").onclick = () => setClosedPick(DAY);
+document.getElementById("closedTomorrow").onclick = () => setClosedPick(TOMORROW);
+document.getElementById("closedDate").onchange = e => { if (e.target.value) setClosedPick(e.target.value); };
+document.getElementById("closedNext").onclick = () => {
+  if (!closedPick || isClosedDay(closedPick) || closedPick < DAY) return;
+  closedAction = {type:"close", day: closedPick};
+  document.getElementById("closedStep1").style.display = "none";
+  document.getElementById("closedStep2").style.display = "";
+  const memo = document.getElementById("closedMsgInput").value.trim();
+  document.getElementById("closedStep2Text").textContent = "本当に " + dayWord(closedPick) + " のランチを臨時休業にしますか？" + (closedPick === DAY ? "（アプリからの本日の予約を止めます）" : "（アプリにお知らせを表示します）") + (memo ? "　メモ：「" + memo + "」" : "");
+};
+document.getElementById("closedBack").onclick = () => {
+  document.getElementById("closedStep1").style.display = "";
+  document.getElementById("closedStep2").style.display = "none";
+};
+document.getElementById("closedConfirm").onclick = async () => {
+  if (!closedAction) return;
+  const memo = document.getElementById("closedMsgInput").value.trim();
+  document.getElementById("closedStep1").style.display = "";
+  document.getElementById("closedStep2").style.display = "none";
+  await saveClosureDay(closedAction.day, true, memo);
+  closedAction = null;
+  setClosedPick(closedPick);
+};
+
+/* ===================== v7: 長押しで間違えたメニューを削除 =====================
+ 対象: 追加中のメニュー（左の選択中リスト・メニューボタン）と、注文済みの品（注文順・会計の品の行）
+ 約600ms 長押し → 確認 → その品目（×n なら n 個まとめて）を削除
+============================================================================= */
+const LP_MS = 600, LP_MOVE = 10;
+let lpSuppressClick = false;
+function attachLongPress(el, onLong){
+  el.classList.add("lp");
+  let timer = null, sx = 0, sy = 0, fired = false, active = false, touchHold = false, lastTouch = 0;
+  const clear = () => { touchHold = false; if (timer) { clearTimeout(timer); timer = null; } el.classList.remove("holding"); active = false; };
+  const start = (x, y, isTouch) => {
+    clear(); fired = false; active = true; touchHold = !!isTouch; sx = x; sy = y;
+    el.classList.add("holding");
+    timer = setTimeout(() => {
+      timer = null; fired = true; el.classList.remove("holding");
+      lpSuppressClick = true;
+      setTimeout(() => { lpSuppressClick = false; }, 700);
+      if (navigator.vibrate) { try { navigator.vibrate(30); } catch(e){} }
+      onLong();
+    }, LP_MS);
+  };
+  const move = (x, y) => { if (active && (Math.abs(x - sx) >= LP_MOVE || Math.abs(y - sy) >= LP_MOVE)) clear(); };
+  el.addEventListener("touchstart", e => { if (e.touches.length !== 1) { clear(); return; } lastTouch = Date.now(); start(e.touches[0].clientX, e.touches[0].clientY, true); }, {passive:true});
+  el.addEventListener("touchmove", e => { if (e.touches.length) move(e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
+  el.addEventListener("touchend", () => { lastTouch = Date.now(); clear(); });
+  el.addEventListener("touchcancel", () => { clear(); });
+  const compatMouse = () => touchHold || Date.now() - lastTouch < 1200;
+  el.addEventListener("mousedown", e => { if (e.button !== 0 || compatMouse()) return; if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return; start(e.clientX, e.clientY, false); });
+  el.addEventListener("mousemove", e => { if (!compatMouse()) move(e.clientX, e.clientY); });
+  el.addEventListener("mouseup", () => { if (!compatMouse()) clear(); });
+  el.addEventListener("mouseleave", () => { if (!compatMouse()) clear(); });
+  el.addEventListener("contextmenu", e => { e.preventDefault(); });
+  el.addEventListener("click", e => {
+    if (fired || lpSuppressClick) { fired = false; lpSuppressClick = false; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
+  }, true);
+}
+function renderCartList(){
+  const box = document.getElementById("cartList");
+  if (!box) return;
+  box.innerHTML = "";
+  const items = Object.values(cart);
+  document.getElementById("cartLpHint").style.display = items.length ? "" : "none";
+  items.forEach(i => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "cartchip";
+    b.textContent = i.name + " ×" + i.qty;
+    attachLongPress(b, () => askDeleteCartItem(i.name));
+    box.appendChild(b);
+  });
+}
+function askDeleteCartItem(name){
+  const it = cart[name];
+  if (!it) return;
+  if (!confirm("「" + name + (it.qty > 1 ? " ×" + it.qty : "") + "」を削除しますか？")) return;
+  delete cart[name];
+  renderAll();
+}
+function askDeleteOrderItem(orderId, idx){
+  const o = state.orders.find(x => x.id === orderId);
+  if (!o || o.paid || !o.items[idx]) return;
+  const it = o.items[idx];
+  if (!confirm("「" + it.name + (it.qty > 1 ? " ×" + it.qty : "") + "」を削除しますか？")) return;
+  commit(next => {
+    const target = next.orders.find(x => x.id === orderId);
+    if (!target || target.paid || !target.items[idx] || target.items[idx].name !== it.name) return;
+    target.items.splice(idx, 1);
+    target.total = orderAmount(target, next.orders);
+    if (selectedBill && selectedBill.id === orderId) selectedBill = null;
+  });
+}
 document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
+startClosureSync();
 tick(); setInterval(tick, 30000);
 renderAll();
 startSync();
