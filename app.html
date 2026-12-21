@@ -515,6 +515,44 @@ h2.vt::before{content:"";flex:none;width:.6em;height:.6em;background:#f5c518;tra
 .dres-btn.tel{background:#f5c518;color:#0a3d2c}
 .dinner-sync-pill{background:rgba(255,255,255,.10);color:#e6f1ea}
 
+
+/* ===== v11: 昼夜空席＋予約統合・夜直接予約・クチコミページ ===== */
+.sec-divider{margin:20px 0 14px;padding:12px 14px;background:linear-gradient(135deg,rgba(245,197,24,.14),rgba(13,65,48,.65));border:1.5px solid #f5c518;border-left:5px solid #f5c518;border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sec-divider h3{margin:0;font-size:15.5px;font-weight:900;color:#fff;letter-spacing:.02em}
+.sec-divider small{display:block;font-size:11.5px;color:#fff6c9;font-weight:700;margin-top:2px}
+.sec-divider .sd-badge{flex:none;background:#f5c518;color:#0a3d2c;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px}
+body.is-home .menu-card.mc-review{border-top:3px solid #f5c518;background:linear-gradient(135deg,#134c38 0%,#08170f 75%);border:1.5px solid rgba(245,197,24,.65);border-left:5px solid #f5c518}
+body.is-home .menu-card.mc-lunch-full{border-top:3px solid #f5c518;border-left:5px solid #f5c518}
+body.is-home .menu-card.mc-dinner-full{border-top:3px solid #7ee0a2;border-left:5px solid #7ee0a2}
+body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex:none}
+.dn-date-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dn-date-inp{flex:1;min-width:155px;padding:10px 12px;border-radius:10px;border:1.5px solid #1f5a40;background:#07140f;color:#fff;font-size:15px;font-weight:800;font-family:inherit;color-scheme:dark}
+.dn-date-inp:focus{outline:none;border-color:#f5c518}
+.dn-day-note{margin-top:8px;padding:9px 12px;border-radius:9px;font-size:12.5px;font-weight:800;line-height:1.5}
+.dn-day-note.warn{background:rgba(215,38,61,.18);border:1.5px solid #d7263d;color:#fecaca}
+.dn-day-note.info{background:rgba(245,197,24,.14);border:1.5px solid rgba(245,197,24,.55);color:#fff6c9}
+.dn-res-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.dn-res-card{background:linear-gradient(160deg,#0f4a37,#08170f);border:2px solid #f5c518;border-radius:12px;padding:14px;color:#e6f1ea;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.dn-res-card h4{margin:0 0 8px;font-size:15px;font-weight:900;color:#f5c518;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dn-res-card dl{display:grid;grid-template-columns:86px 1fr;gap:4px 8px;margin:0 0 10px;font-size:13.5px}
+.dn-res-card dt{color:#b4cdbd;font-weight:700}
+.dn-res-card dd{margin:0;color:#fff;font-weight:800}
+.dn-res-card .btn-cancel{width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #f87171;background:rgba(215,38,61,.15);color:#fecaca;font-weight:900;font-size:13.5px;cursor:pointer}
+.dn-res-card .btn-cancel.confirm{background:#d7263d;border-color:#d7263d;color:#fff}
+.review-intro{background:linear-gradient(160deg,#0d4130,#08170f);border:1px solid #1f5a40;border-left:5px solid #f5c518;border-radius:12px;padding:15px 16px;margin-bottom:14px;color:#e6f1ea;font-size:13.5px;line-height:1.7;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.review-intro b{color:#f5c518}
+.review-grid{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.review-btn{display:flex;align-items:center;gap:14px;padding:16px 16px;border-radius:14px;text-decoration:none;color:#fff;border:2px solid transparent;box-shadow:0 10px 26px rgba(0,0,0,.38);transition:transform .08s}
+.review-btn:active{transform:scale(.98)}
+.review-btn .rv-ic{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;flex:none;background:rgba(255,255,255,.16)}
+.review-btn .rv-body{flex:1;min-width:0}
+.review-btn .rv-title{font-size:16.5px;font-weight:900;line-height:1.3;margin-bottom:3px}
+.review-btn .rv-sub{font-size:12px;opacity:.92;font-weight:700;line-height:1.4}
+.review-btn .rv-ar{font-size:20px;font-weight:900;flex:none;opacity:.9}
+.review-btn.rv-google{background:linear-gradient(135deg,#1d4ed8,#1e3a8a);border-color:#60a5fa}
+.review-btn.rv-tabelog{background:linear-gradient(135deg,#d97706,#92400e);border-color:#fbbf24}
+.review-btn.rv-hotpepper{background:linear-gradient(135deg,#dc2626,#991b1b);border-color:#f87171}
+.tabs button{font-size:10.5px;padding:6px 2px}
 </style>
 </head>
 <body>
@@ -556,39 +594,27 @@ h2.vt::before{content:"";flex:none;width:.6em;height:.6em;background:#f5c518;tra
 
     <div class="home-sec-label">MENU — メニュー</div>
     <div class="menu-grid" aria-label="アプリメニュー">
+      <button class="menu-card mc-lunch mc-lunch-full span2" type="button" data-go="seats">
+        <span class="mc-ic">☀️</span>
+        <div class="mc-text">
+          <div class="mc-title">リアルタイム空席情報と予約はこちら（昼）</div>
+          <div class="mc-sub">ランチ空席マップ・当日1名様からそのまま直接予約</div>
+        </div>
+        <span class="mc-ar" aria-hidden="true">→</span>
+      </button>
+      <button class="menu-card mc-dinner mc-dinner-full span2" type="button" data-go="dinner">
+        <span class="mc-ic">🌙</span>
+        <div class="mc-text">
+          <div class="mc-title">リアルタイム空席情報と予約はこちら（夜）</div>
+          <div class="mc-sub">夜9席の空席マップ・アプリから直接お席を予約</div>
+        </div>
+        <span class="mc-ar" aria-hidden="true">→</span>
+      </button>
       <button class="menu-card mc-news" type="button" data-go="news">
         <span class="mc-ic">📢</span>
         <div>
           <div class="mc-title">最新情報</div>
           <div class="mc-sub">貸切・イベント・お知らせ</div>
-        </div>
-      </button>
-      <button class="menu-card mc-lunch" type="button" data-go="seats">
-        <span class="mc-ic">☀️</span>
-        <div>
-          <div class="mc-title">昼の営業状況</div>
-          <div class="mc-sub">ランチ空席マップ・待ち目安</div>
-        </div>
-      </button>
-      <button class="menu-card mc-lunch" type="button" data-go="reserve">
-        <span class="mc-ic">🗓️</span>
-        <div>
-          <div class="mc-title">昼の予約</div>
-          <div class="mc-sub">当日ランチを1名様から予約</div>
-        </div>
-      </button>
-      <button class="menu-card mc-dinner" type="button" data-go="dinner">
-        <span class="mc-ic">🌙</span>
-        <div>
-          <div class="mc-title">夜の営業状況</div>
-          <div class="mc-sub">16:00〜 リアルタイム空席</div>
-        </div>
-      </button>
-      <button class="menu-card mc-dinner" type="button" data-go="dinner-reserve">
-        <span class="mc-ic">🍻</span>
-        <div>
-          <div class="mc-title">夜の予約</div>
-          <div class="mc-sub">ネット予約・お電話はこちら</div>
         </div>
       </button>
       <button class="menu-card mc-point" type="button" data-go="point">
@@ -597,6 +623,14 @@ h2.vt::before{content:"";flex:none;width:.6em;height:.6em;background:#f5c518;tra
           <div class="mc-title">ポイントカード</div>
           <div class="mc-sub">残高確認・ポイント利用</div>
         </div>
+      </button>
+      <button class="menu-card mc-review span2" type="button" data-go="review">
+        <span class="mc-ic">✍️</span>
+        <div class="mc-text">
+          <div class="mc-title">クチコミを書く</div>
+          <div class="mc-sub">Google・食べログ・ホットペッパーへ</div>
+        </div>
+        <span class="mc-ar" aria-hidden="true">→</span>
       </button>
       <a class="menu-card mc-hp span2" href="./index.html">
         <span class="mc-ic">⚾</span>
@@ -617,10 +651,10 @@ h2.vt::before{content:"";flex:none;width:.6em;height:.6em;background:#f5c518;tra
     <p class="note-box">※ホームページの「最新情報」と連動しています。臨時営業や貸切のお知らせを随時更新します。</p>
   </section>
 
-  <!-- ① 昼の営業状況（ランチ空席） -->
+  <!-- ① リアルタイム空席情報と予約はこちら（昼） -->
   <section class="view" id="view-seats">
     <button class="backtop" type="button" data-go="home">← トップへ戻る</button>
-    <h2 class="vt">昼の営業状況（ランチ空席）</h2>
+    <h2 class="vt">リアルタイム空席情報と予約はこちら（昼）</h2>
     <div class="card summary" id="summary"></div>
     <div class="floor">
       <div class="orient"><span class="o-in">🚪 入口</span><span class="o-wc">トイレ 🚻</span></div>
@@ -630,22 +664,15 @@ h2.vt::before{content:"";flex:none;width:.6em;height:.6em;background:#f5c518;tra
       <div class="entrance"><span>← 入口</span><span>カウンター（入口から1〜6）</span><span>トイレ →</span></div>
     </div>
     <div class="legend"><span class="f"><i></i>空席</span><span class="b"><i></i>滞在中</span><span class="r"><i></i>予約あり</span></div>
-    <button class="cta" id="lunchReserveCta" type="button" data-go="reserve">当日ランチを予約する（1名様から）</button>
-    <p class="discnote">※広島風つけ麺（並・大盛り）は各種割引の対象外です</p>
-    <div class="pushbox" id="pushBox">
-      <button type="button" id="pushBtn">🔔 臨時休業などの通知を受け取る</button>
-      <div class="pstate" id="pushState">通知設定準備中</div>
-      <div class="phint" id="pushHint" style="display:none">iPhoneの方は、Safariの共有ボタンから「ホーム画面に追加」し、追加したアイコンからアプリを開いてから通知をONにしてください。</div>
-    </div>
-    <p class="note-box">※表示は目安です。滞在時間はスタッフが注文を受けた時刻から数えています。予約は1名様から、当日のランチのみ受け付けます。</p>
-  </section>
+    <button class="cta" id="lunchReserveCta" type="button" onclick="document.getElementById('lunchReserveSection').scrollIntoView({behavior:'smooth'})">↓ 当日ランチを予約する（1名様から）</button>
 
-  <!-- ② 当日予約 -->
-  
-  <!-- ② 昼の予約（当日ランチ予約） -->
-  <section class="view" id="view-reserve">
-    <button class="backtop" type="button" data-go="home">← トップへ戻る</button>
-    <h2 class="vt">昼の予約（当日ランチ）</h2>
+    <div class="sec-divider" id="lunchReserveSection">
+      <div>
+        <h3>🗓️ 当日ランチ予約</h3>
+        <small>1〜7名様・当日ランチをアプリから直接予約</small>
+      </div>
+      <span class="sd-badge">昼営業</span>
+    </div>
     <div class="rule"><b>当日のランチのみ</b>、1〜7名様のご予約を受け付けます。
       <ul class="rules">
         <li><b>1名様</b>：カウンター席のみ</li>
@@ -685,14 +712,19 @@ h2.vt::before{content:"";flex:none;width:.6em;height:.6em;background:#f5c518;tra
       <p class="discnote" style="margin:0">※広島風つけ麺（並・大盛り）は各種割引の対象外です</p>
       <p class="muted" style="margin:0">ご予約の確認やキャンセルのご連絡のため、お名前と電話番号をお預かりします。他のお客様には表示されません。</p>
     </div>
+
+    <div class="pushbox" id="pushBox">
+      <button type="button" id="pushBtn">🔔 臨時休業などの通知を受け取る</button>
+      <div class="pstate" id="pushState">通知設定準備中</div>
+      <div class="phint" id="pushHint" style="display:none">iPhoneの方は、Safariの共有ボタンから「ホーム画面に追加」し、追加したアイコンからアプリを開いてから通知をONにしてください。</div>
+    </div>
+    <p class="note-box">※表示は目安です。滞在時間はスタッフが注文を受けた時刻から数えています。予約は1名様から、当日のランチのみ受け付けます。</p>
   </section>
 
-  <!-- ③ ポイントカード -->
-  
-  <!-- ④ 夜の営業状況 -->
+  <!-- ② リアルタイム空席情報と予約はこちら（夜） -->
   <section class="view" id="view-dinner">
     <button class="backtop" type="button" data-go="home">← トップへ戻る</button>
-    <h2 class="vt">夜の営業状況</h2>
+    <h2 class="vt">リアルタイム空席情報と予約はこちら（夜）</h2>
     <div class="dinner-pre-banner" id="dinnerPreBanner" style="display:none"></div>
     <div class="dinner-override-banner" id="dinnerOverrideBanner" style="display:none"></div>
     <div class="card summary" id="dinnerSummary"></div>
@@ -708,30 +740,113 @@ h2.vt::before{content:"";flex:none;width:.6em;height:.6em;background:#f5c518;tra
       <span class="dinner-sync-pill" id="dinnerSyncPill">待機中</span>
       <span id="dinnerSyncTime"></span>
     </div>
-    <button class="cta" type="button" data-go="dinner-reserve">夜のお席を予約する（ネット・お電話）</button>
-    <p class="note-box">※16:00以降に当日の夜の空席・予約状況を自動表示します。混雑時はお電話での確認が確実です（<a href="tel:0962004698">096-200-4698</a>）。</p>
-  </section>
+    <button class="cta" type="button" onclick="document.getElementById('dinnerReserveSection').scrollIntoView({behavior:'smooth'})">↓ 空いている席をアプリから直接予約する</button>
 
-  <!-- ⑤ 夜の予約 -->
-  <section class="view" id="view-dinner-reserve">
-    <button class="backtop" type="button" data-go="home">← トップへ戻る</button>
-    <h2 class="vt">夜の予約</h2>
-    <div class="dres-card">
-      <h3>ネット予約・お電話でのご予約</h3>
-      <p>夜の営業（18:00〜01:00）のご予約は、ホットペッパーグルメ・食べログのネット予約、または店舗への直接お電話にて承っております。</p>
-      <a class="dres-btn hp" href="https://www.hotpepper.jp/strJ004542005/yoyaku/" target="_blank" rel="noopener">🍽 ホットペッパーで予約する</a>
-      <a class="dres-btn tb" href="https://tabelog.com/kumamoto/A4301/A430101/43013199/" target="_blank" rel="noopener">📝 食べログで予約する</a>
-      <a class="dres-btn tel" href="tel:0962004698">📞 電話で予約する（096-200-4698）</a>
+    <div class="sec-divider" id="dinnerReserveSection">
+      <div>
+        <h3>🍻 夜の直接予約（アプリ限定）</h3>
+        <small>食べログ・ホットペッパー不要でそのまま空席予約</small>
+      </div>
+      <span class="sd-badge">夜営業</span>
     </div>
-    <div class="dres-card">
-      <h3>夜の営業時間・ご案内</h3>
+
+    <div class="rule"><b>1〜7名様</b>の夜の直接予約をアプリ内で受け付けます（17:00〜22:00・30分刻み）。
+      <ul class="rules">
+        <li><b>夜のお席（全9席）</b>：カウンター6席・テーブル1（最大5名）・テーブル2（最大5名）・ボックス席（最大7名）</li>
+        <li><b>8名様以上・貸切（最大30名様）</b>：<a href="tel:0962004698" style="color:#f5c518;font-weight:900">096-200-4698</a> までお電話ください</li>
+        <li><b>定休日</b>：月曜定休（日曜は予約営業・要相談）／全席喫煙可能（20歳未満入場不可）</li>
+      </ul>
+    </div>
+
+    <div id="myDinnerResBox"></div>
+
+    <div class="card steps" id="dinnerResForm">
+      <div class="field">
+        <label class="fl">① ご来店日</label>
+        <div class="chips" id="dnDateChips" style="margin-bottom:8px"></div>
+        <div class="dn-date-row">
+          <input class="dn-date-inp" id="dnResDate" type="date" aria-label="ご来店日">
+        </div>
+        <div id="dnDayNote" class="dn-day-note" style="display:none"></div>
+      </div>
+      <div class="field">
+        <label class="fl">② 人数</label>
+        <div class="chips" id="dnPeopleChips"></div>
+      </div>
+      <div class="field">
+        <label class="fl">③ 来店時間（17:00〜22:00）</label>
+        <div class="chips" id="dnTimeChips"></div>
+        <div class="muted" style="margin-top:6px">灰色の時間は満席または受付終了です。</div>
+      </div>
+      <div class="field">
+        <label class="fl">④ ご希望のお席</label>
+        <div class="chips" id="dnSeatTypeChips"></div>
+      </div>
+      <div id="dnAssignResult" class="result info">日付・人数・来店時間を選んでください。</div>
+      <div class="field">
+        <label class="fl">⑤ お名前</label>
+        <input class="inp" id="dnResName" type="text" autocomplete="name" placeholder="例：田淵" maxlength="30">
+      </div>
+      <div class="field">
+        <label class="fl">⑥ 電話番号</label>
+        <input class="inp" id="dnResPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="例：090-1234-5678" maxlength="20">
+      </div>
+      <div class="field">
+        <label class="fl">⑦ ご要望・メモ（任意）</label>
+        <input class="inp" id="dnResNote" type="text" placeholder="例：Bコース希望・遅れる場合あり など" maxlength="60">
+      </div>
+      <div class="err" id="dnResErr"></div>
+      <button class="cta" type="button" id="dnResSubmit" style="margin-top:0">この内容で夜の席を予約する</button>
+      <p class="muted" style="margin:0">ご予約の確認やご連絡のため、お名前と電話番号をお預かりします。他のお客様には表示されません。</p>
+    </div>
+
+    <div class="dres-card" style="margin-top:14px">
+      <h3>お電話・コース・営業時間のご案内</h3>
+      <a class="dres-btn tel" href="tel:0962004698">📞 電話で相談・予約する（096-200-4698）</a>
       <div class="dres-hours">
-        <div><b>夜営業</b>：火〜土・祝日 18:00〜01:00</div>
-        <div><b>定休日</b>：月曜日・日曜日（日曜は予約で開ける場合あり）</div>
+        <div><b>夜営業</b>：火〜土・祝日 18:00〜01:00（予約枠 17:00〜22:00）</div>
+        <div><b>定休日</b>：月曜日（日曜日は予約営業・要相談）</div>
         <div><b>喫煙</b>：全席喫煙可能（20歳未満入場不可）</div>
-        <div><b>貸切・コース</b>：10名様以上で貸切可／Bコース（5,500円・3時間飲み放題）10名様以上で幹事様1名無料（前日までの要予約）</div>
+        <div><b>8名様以上・貸切</b>：10名様以上で貸切可（最大30名様）／Bコース（5,500円・3時間飲み放題）10名様以上で幹事様1名無料（前日までの要予約）</div>
       </div>
     </div>
+  </section>
+
+  <!-- ⑤ クチコミを書く -->
+  <section class="view" id="view-review">
+    <button class="backtop" type="button" data-go="home">← トップへ戻る</button>
+    <h2 class="vt">クチコミを書く</h2>
+    <div class="review-intro">
+      いつも<b>大衆酒場 エリア55</b>をご利用いただきありがとうございます！<br>
+      いただいたクチコミやご感想が、スタッフ一同の大きな励みになります。お使いのサイトからぜひご投稿ください。
+    </div>
+    <div class="review-grid">
+      <a class="review-btn rv-google" href="https://search.google.com/local/writereview?placeid=ChIJYf9LrNf1QDURfk2zWheZL0Q" target="_blank" rel="noopener">
+        <span class="rv-ic">G</span>
+        <div class="rv-body">
+          <div class="rv-title">Google でクチコミを書く</div>
+          <div class="rv-sub">Googleマップのクチコミ投稿画面へ移動します</div>
+        </div>
+        <span class="rv-ar" aria-hidden="true">↗</span>
+      </a>
+      <a class="review-btn rv-tabelog" href="https://tabelog.com/kumamoto/A4301/A430101/43013199/dtlrvwlst/" target="_blank" rel="noopener">
+        <span class="rv-ic">🍽</span>
+        <div class="rv-body">
+          <div class="rv-title">食べログでクチコミを書く</div>
+          <div class="rv-sub">食べログのエリア55 口コミページへ移動します</div>
+        </div>
+        <span class="rv-ar" aria-hidden="true">↗</span>
+      </a>
+      <a class="review-btn rv-hotpepper" href="https://www.hotpepper.jp/strJ004542005/report/" target="_blank" rel="noopener">
+        <span class="rv-ic">🔥</span>
+        <div class="rv-body">
+          <div class="rv-title">ホットペッパーでクチコミを書く</div>
+          <div class="rv-sub">ホットペッパーグルメのエリア55 口コミページへ移動します</div>
+        </div>
+        <span class="rv-ar" aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <p class="note-box">※各ボタンをタップすると、外部のクチコミページが別タブで開きます。ご投稿ありがとうございます！</p>
   </section>
 
   <!-- ③ ポイントカード -->
@@ -802,8 +917,9 @@ h2.vt::before{content:"";flex:none;width:.6em;height:.6em;background:#f5c518;tra
 
 <nav class="tabs" aria-label="メニュー">
   <button type="button" data-tab="home"><span class="ic">🏠</span>トップ</button>
-  <button type="button" data-tab="seats"><span class="ic">☀️</span>昼空席</button>
-  <button type="button" data-tab="dinner"><span class="ic">🌙</span>夜空席</button>
+  <button type="button" data-tab="seats"><span class="ic">☀️</span>昼空席・予約</button>
+  <button type="button" data-tab="dinner"><span class="ic">🌙</span>夜空席・予約</button>
+  <button type="button" data-tab="review"><span class="ic">✍️</span>クチコミ</button>
   <button type="button" data-tab="point"><span class="ic">💳</span>ポイント</button>
 </nav>
 
@@ -1421,18 +1537,28 @@ function fillProfile(){
   try { p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null"); } catch(e){}
   if (!p) return;
   const n = document.getElementById("resName"), t = document.getElementById("resPhone");
-  if (p.name) n.value = p.name;
-  if (p.phone) t.value = p.phone;
+  if (p.name && n) n.value = p.name;
+  if (p.phone && t) t.value = p.phone;
+  const dn = document.getElementById("dnResName"), dt = document.getElementById("dnResPhone");
+  if (p.name && dn && !dn.value) dn.value = p.name;
+  if (p.phone && dt && !dt.value) dt.value = p.phone;
 }
 
 /* ===================== タブ ===================== */
 function showTab(name){
-  if (!["home","news","seats","reserve","dinner","dinner-reserve","point"].includes(name)) name = "home";
+  let scrollTarget = null;
+  if (name === "reserve") { name = "seats"; scrollTarget = "lunchReserveSection"; }
+  if (name === "dinner-reserve") { name = "dinner"; scrollTarget = "dinnerReserveSection"; }
+  if (!["home","news","seats","dinner","review","point"].includes(name)) name = "home";
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
   document.body.classList.toggle("is-home", name === "home");
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   try { history.replaceState(null, "", location.pathname + location.search + "#" + name); } catch(e){}
-  window.scrollTo(0, 0);
+  if (scrollTarget) {
+    setTimeout(() => { const el = document.getElementById(scrollTarget); if (el) el.scrollIntoView({behavior:"smooth"}); }, 60);
+  } else {
+    window.scrollTo(0, 0);
+  }
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => showTab(b.dataset.go));
@@ -1868,8 +1994,8 @@ function renderHome(){
       sub.textContent = "席マップまたはネット・お電話でご予約ください。";
     }
     actions.innerHTML =
-      '<button class="hh-btn" type="button" data-go="dinner">夜の席マップを見る</button>' +
-      '<button class="hh-btn ghost" type="button" data-go="dinner-reserve">夜を予約する</button>';
+      '<button class="hh-btn" type="button" data-go="dinner">夜の空席・予約へ</button>' +
+      '<button class="hh-btn ghost" type="button" data-go="dinner-reserve">今すぐ夜を予約</button>';
   } else {
     const states = seatStates();
     const ids = SEATS.map(s => s.id);
@@ -1886,7 +2012,7 @@ function renderHome(){
       main.textContent = free >= 6 ? "◎ お席に余裕があります" : (free >= 3 ? "△ 少し混んできました" : (free > 0 ? "△ 残りわずかです" : "× ただいま満席です"));
       sub.textContent = "テーブル空き " + tablesFree + "席 ／ カウンター空き " + countersFree + "席";
       actions.innerHTML =
-        '<button class="hh-btn" type="button" data-go="seats">昼の席マップ</button>' +
+        '<button class="hh-btn" type="button" data-go="seats">昼の空席・予約へ</button>' +
         '<button class="hh-btn ghost" type="button" data-go="reserve">当日ランチ予約</button>';
     }
   }
@@ -1906,7 +2032,533 @@ function renderHome(){
   }
 }
 
-store.onChange(() => { renderDinner(); renderHome(); renderNews(); });
+
+/* ===================== v11: 夜の直接予約（アプリ内完結・プライバシー厳守） ===================== */
+const DN_SLOTS = ["17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00"];
+const DN_SEAT_CAP = { T1:5, T2:5, BOX:7, C1:1, C2:1, C3:1, C4:1, C5:1, C6:1 };
+const DN_SEAT_LABEL = { T1:"テーブル1（最大5名）", T2:"テーブル2（最大5名）", BOX:"ボックス席（最大7名）", C1:"カウンター1", C2:"カウンター2", C3:"カウンター3", C4:"カウンター4", C5:"カウンター5", C6:"カウンター6" };
+const MY_DN_RES_KEY = DEMO ? "area55-demo-my-dinner-res-v1" : "area55-my-dinner-res-v1";
+const DEMO_DN_RES_PREFIX = "area55-demo-dinner-resv-";
+const DN_OVERLAP_MIN = 120; // 2時間枠で重複防止
+
+const dnForm = {
+  date: DAY,
+  people: 2,
+  time: null,
+  seatType: "any", // any | counter | table | box
+  submitting: false,
+  confirmCancelId: null
+};
+let dnDateReservations = []; // public reservations for dnForm.date (NO name/phone)
+let dnResUnsub = null;
+let dnSubDate = "";
+
+function addDaysYmd(ymd, diff){
+  const t = Date.parse(ymd + "T12:00:00+09:00") + diff * 86400000;
+  return new Date(t).toLocaleDateString("sv-SE", {timeZone:"Asia/Tokyo"});
+}
+function ymdWeekday(ymd){
+  // 0=Sun, 1=Mon, ..., 6=Sat
+  const d = new Date(ymd + "T12:00:00+09:00");
+  const w = new Intl.DateTimeFormat("en-US", {timeZone:"Asia/Tokyo", weekday:"short"}).format(d);
+  return {Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6}[w];
+}
+function fmtYmdJp(ymd){
+  if (!ymd) return "";
+  const d = new Date(ymd + "T12:00:00+09:00");
+  const wd = new Intl.DateTimeFormat("ja-JP", {timeZone:"Asia/Tokyo", weekday:"short"}).format(d);
+  return Number(ymd.slice(5,7)) + "月" + Number(ymd.slice(8,10)) + "日（" + wd + "）";
+}
+function dnSeatIdsOf(r){
+  if (Array.isArray(r.seats) && r.seats.length) return r.seats;
+  return r.seat ? [r.seat] : [];
+}
+function dnSeatsLabel(ids){
+  if (!ids || !ids.length) return "";
+  if (ids.length === 1) return DN_SEAT_LABEL[ids[0]] || ids[0];
+  if (ids.every(x => x.startsWith("C"))) return "カウンター " + ids.map(x => x.slice(1) + "番").join("・");
+  return ids.map(x => DN_SEAT_LABEL[x] || x).join("＋");
+}
+function loadMyDinnerRes(){
+  try {
+    const arr = JSON.parse(localStorage.getItem(MY_DN_RES_KEY) || "[]");
+    return Array.isArray(arr) ? arr.filter(x => x && x.date >= DAY && x.status !== "cancelled") : [];
+  } catch(e){ return []; }
+}
+function saveMyDinnerRes(arr){
+  try { localStorage.setItem(MY_DN_RES_KEY, JSON.stringify(arr.slice(0, 20))); } catch(e){}
+}
+function loadDemoDinnerRes(date){
+  try {
+    const raw = localStorage.getItem(DEMO_DN_RES_PREFIX + date);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    }
+  } catch(e){}
+  // Seed initial demo reservation on today so map & staff list have realistic data
+  if (date === DAY) {
+    const seed = [
+      { id:"dn_demo_1", date:DAY, seat:"T2", seats:["T2"], time:"19:00", people:4, seatType:"table", name:"デモ 佐藤", phone:"090-1111-2222", note:"飲み放題希望", status:"booked", createdAt:Date.now()-3600000, source:"app" }
+    ];
+    try { localStorage.setItem(DEMO_DN_RES_PREFIX + date, JSON.stringify(seed)); } catch(e){}
+    return seed;
+  }
+  return [];
+}
+function saveDemoDinnerRes(date, arr){
+  try { localStorage.setItem(DEMO_DN_RES_PREFIX + date, JSON.stringify(arr)); } catch(e){}
+}
+
+function subscribeDinnerDateRes(date){
+  if (dnSubDate === date && (DEMO || dnResUnsub)) return;
+  dnSubDate = date;
+  if (dnResUnsub) { try { dnResUnsub(); } catch(e){} dnResUnsub = null; }
+  if (DEMO || !ALLOW_WRITE || !db) {
+    dnDateReservations = loadDemoDinnerRes(date).map(r => ({
+      id: r.id, date: r.date, seat: r.seat, seats: r.seats || [r.seat], time: r.time, people: r.people, status: r.status || "booked"
+    }));
+    renderDinnerReserve();
+    return;
+  }
+  dnResUnsub = db.collection("lunchSeatStatus").doc(date).collection("dinnerReservations").onSnapshot(qs => {
+    const arr = [];
+    qs.forEach(d => {
+      const r = d.data() || {};
+      arr.push({ id: d.id, date: r.date || date, seat: r.seat, seats: r.seats || (r.seat ? [r.seat] : []), time: r.time, people: r.people, status: r.status || "booked" });
+    });
+    dnDateReservations = arr;
+    renderDinnerReserve();
+  }, () => {
+    dnDateReservations = [];
+    renderDinnerReserve();
+  });
+}
+
+function dnIsSeatFree(seatId, date, timeStr){
+  const tMin = hm2min(timeStr);
+  if (tMin == null) return false;
+  // 1. Check same-day live dinner seat status & manual override
+  if (date === DAY) {
+    const info = getDinnerSummary();
+    if (info.ov === "full") return false;
+    if (info.ov === "counter_only" && !seatId.startsWith("C")) return false;
+    const raw = normDinnerSeat(info.seatsMap[seatId]);
+    if (raw.status === "occupied") {
+      // Occupied right now: block slots within next 2 hours
+      if (tMin - nowMin() < DN_OVERLAP_MIN) return false;
+    } else if (raw.status === "reserved") {
+      if (!raw.nextResTime) return false;
+      const rMin = hm2min(raw.nextResTime);
+      if (rMin != null && Math.abs(tMin - rMin) < DN_OVERLAP_MIN) return false;
+    }
+  }
+  // 2. Check existing active dinner reservations on this date
+  for (const r of dnDateReservations) {
+    if ((r.status || "booked") !== "booked") continue;
+    if (!dnSeatIdsOf(r).includes(seatId)) continue;
+    const rMin = hm2min(r.time);
+    if (rMin != null && Math.abs(tMin - rMin) < DN_OVERLAP_MIN) return false;
+  }
+  return true;
+}
+
+function dnAllowedSeatTypes(people){
+  if (people <= 1) return ["any","counter","table"];
+  if (people === 2) return ["any","table","counter","box"];
+  if (people <= 5) return ["any","table","box"];
+  return ["any","box"];
+}
+
+function dnAssignSeats(date, people, timeStr, seatType){
+  if (!date || !people || !timeStr) return null;
+  if (ymdWeekday(date) === 1) return null; // 月曜定休
+  if (date === DAY && hm2min(timeStr) < nowMin()) return null;
+
+  const freeCounters = ["C1","C2","C3","C4","C5","C6"].filter(id => dnIsSeatFree(id, date, timeStr));
+  const freeAdj2 = [];
+  for (let i = 1; i <= 5; i++) {
+    const a = "C" + i, b = "C" + (i + 1);
+    if (freeCounters.includes(a) && freeCounters.includes(b)) freeAdj2.push([a, b]);
+  }
+  const freeTables = ["T1","T2"].filter(id => dnIsSeatFree(id, date, timeStr));
+  const freeBox = dnIsSeatFree("BOX", date, timeStr) ? ["BOX"] : [];
+
+  const tryCounter = () => {
+    if (people === 1 && freeCounters.length) return [freeCounters[0]];
+    if (people === 2 && freeAdj2.length) return freeAdj2[0];
+    return null;
+  };
+  const tryTable = () => {
+    if (people <= 5 && freeTables.length) return [freeTables[0]];
+    return null;
+  };
+  const tryBox = () => {
+    if (people <= 7 && freeBox.length) return ["BOX"];
+    return null;
+  };
+
+  if (seatType === "counter") return tryCounter();
+  if (seatType === "table") return tryTable();
+  if (seatType === "box") return tryBox();
+
+  // any (おまかせ)
+  if (people === 1) return tryCounter() || tryTable();
+  if (people === 2) return tryTable() || tryCounter() || tryBox();
+  if (people <= 5) return tryTable() || tryBox();
+  return tryBox();
+}
+
+function syncDemoDinnerMapFromRes(){
+  if (!DEMO || !demoState.status || !demoState.status.dinner) return;
+  const activeToday = loadDemoDinnerRes(DAY).filter(r => (r.status || "booked") === "booked");
+  DINNER_SEATS.forEach(s => {
+    const cur = demoState.status.dinner.seats[s.id] || { status: "free" };
+    const matched = activeToday.filter(r => dnSeatIdsOf(r).includes(s.id)).sort((a,b) => (hm2min(a.time)||0) - (hm2min(b.time)||0));
+    if (matched.length) {
+      if (cur.status === "occupied") cur.nextResTime = matched[0].time;
+      else demoState.status.dinner.seats[s.id] = { status: "reserved", nextResTime: matched[0].time };
+    } else if (cur.status === "reserved") {
+      demoState.status.dinner.seats[s.id] = { status: "free" };
+    }
+  });
+  demoState.status.dinner.updatedAt = Date.now();
+  try { localStorage.setItem(DEMO_DINNER_KEY, JSON.stringify(demoState.status.dinner)); } catch(e){}
+  store.status = demoState.status;
+}
+
+function renderMyDinnerRes(){
+  const box = document.getElementById("myDinnerResBox");
+  if (!box) return;
+  const list = loadMyDinnerRes();
+  if (!list.length) { box.innerHTML = ""; return; }
+  box.innerHTML = '<div class="dn-res-list">' + list.map(r => {
+    const isConf = dnForm.confirmCancelId === r.id;
+    return '<div class="dn-res-card">' +
+      '<h4><span>✅ ご予約中（夜）</span><span>' + esc(fmtYmdJp(r.date)) + ' ' + esc(r.time) + '</span></h4>' +
+      '<dl>' +
+        '<dt>人数</dt><dd>' + esc(String(r.people)) + '名様</dd>' +
+        '<dt>お席</dt><dd>' + esc(r.seatLabel || dnSeatsLabel(dnSeatIdsOf(r))) + '</dd>' +
+        '<dt>お名前</dt><dd>' + esc(r.name || "") + ' 様</dd>' +
+        (r.note ? '<dt>メモ</dt><dd>' + esc(r.note) + '</dd>' : '') +
+      '</dl>' +
+      '<button type="button" class="btn-cancel' + (isConf ? ' confirm' : '') + '" data-dncancel="' + esc(r.id) + '">' +
+        (isConf ? 'もう一度タップしてキャンセル確定' : 'この予約をキャンセルする') +
+      '</button>' +
+    '</div>';
+  }).join("") + '</div>';
+
+  box.querySelectorAll("[data-dncancel]").forEach(btn => {
+    btn.onclick = () => cancelMyDinnerRes(btn.dataset.dncancel);
+  });
+}
+
+async function cancelMyDinnerRes(id){
+  if (dnForm.confirmCancelId !== id) {
+    dnForm.confirmCancelId = id;
+    renderMyDinnerRes();
+    setTimeout(() => { if (dnForm.confirmCancelId === id) { dnForm.confirmCancelId = null; renderMyDinnerRes(); } }, 4500);
+    return;
+  }
+  dnForm.confirmCancelId = null;
+  const list = loadMyDinnerRes();
+  const target = list.find(x => x.id === id);
+  if (!target) return;
+
+  if (DEMO || !ALLOW_WRITE || !db) {
+    const arr = loadDemoDinnerRes(target.date);
+    arr.forEach(x => { if (x.id === id) x.status = "cancelled"; });
+    saveDemoDinnerRes(target.date, arr);
+    if (target.date === DAY) syncDemoDinnerMapFromRes();
+    saveMyDinnerRes(list.filter(x => x.id !== id));
+    dnSubDate = "";
+    subscribeDinnerDateRes(dnForm.date);
+    store.emit();
+    return;
+  }
+
+  try {
+    const batch = db.batch();
+    batch.set(db.collection("dinnerReservations").doc(target.date).collection("items").doc(id), { status:"cancelled", cancelledAt: Date.now() }, { merge:true });
+    batch.set(db.collection("lunchSeatStatus").doc(target.date).collection("dinnerReservations").doc(id), { status:"cancelled" }, { merge:true });
+    await batch.commit();
+
+    // Update today's dinner seat map if cancelling today's booking
+    if (target.date === DAY) {
+      const seatIds = dnSeatIdsOf(target);
+      const curDinner = (store.status && store.status.dinner) ? JSON.parse(JSON.stringify(store.status.dinner)) : { seats:{} };
+      if (!curDinner.seats) curDinner.seats = {};
+      const remain = dnDateReservations.filter(r => r.id !== id && (r.status || "booked") === "booked");
+      seatIds.forEach(sid => {
+        const cur = normDinnerSeat(curDinner.seats[sid]);
+        const nexts = remain.filter(r => dnSeatIdsOf(r).includes(sid)).sort((a,b) => (hm2min(a.time)||0) - (hm2min(b.time)||0));
+        if (nexts.length) {
+          curDinner.seats[sid] = cur.status === "occupied" ? { status:"occupied", nextResTime: nexts[0].time } : { status:"reserved", nextResTime: nexts[0].time };
+        } else if (cur.status === "reserved") {
+          curDinner.seats[sid] = { status:"free" };
+        } else if (cur.status === "occupied" && cur.nextResTime === target.time) {
+          curDinner.seats[sid] = { status:"occupied" };
+        }
+      });
+      curDinner.updatedAt = Date.now();
+      await db.collection("lunchSeatStatus").doc(DAY).set({ dinner: curDinner, updatedAt: Date.now() }, { merge:true });
+    }
+    saveMyDinnerRes(list.filter(x => x.id !== id));
+    renderMyDinnerRes();
+  } catch(e) {
+    alert("キャンセル処理に失敗しました。お急ぎの場合はお電話（096-200-4698）ください。");
+  }
+}
+
+function renderDinnerReserve(){
+  const dateInp = document.getElementById("dnResDate");
+  const dateChips = document.getElementById("dnDateChips");
+  const dayNote = document.getElementById("dnDayNote");
+  const pChips = document.getElementById("dnPeopleChips");
+  const tChips = document.getElementById("dnTimeChips");
+  const stChips = document.getElementById("dnSeatTypeChips");
+  const resBox = document.getElementById("dnAssignResult");
+  const submitBtn = document.getElementById("dnResSubmit");
+  if (!dateInp || !pChips || !tChips || !stChips) return;
+
+  renderMyDinnerRes();
+
+  // Date input bounds
+  dateInp.min = DAY;
+  dateInp.max = addDaysYmd(DAY, 60);
+  if (dateInp.value !== dnForm.date) dateInp.value = dnForm.date;
+
+  // Quick date chips (今日 / 明日 / 明後日)
+  const quickDates = [
+    { label: "今日 " + mdw(DAY), val: DAY },
+    { label: "明日 " + mdw(addDaysYmd(DAY, 1)), val: addDaysYmd(DAY, 1) },
+    { label: "明後日 " + mdw(addDaysYmd(DAY, 2)), val: addDaysYmd(DAY, 2) }
+  ];
+  dateChips.innerHTML = quickDates.map(q =>
+    '<button type="button" class="chip' + (dnForm.date === q.val ? ' on' : '') + '" data-dndate="' + q.val + '">' + esc(q.label) + '</button>'
+  ).join("");
+  dateChips.querySelectorAll("[data-dndate]").forEach(b => {
+    b.onclick = () => {
+      dnForm.date = b.dataset.dndate;
+      dnForm.time = null;
+      subscribeDinnerDateRes(dnForm.date);
+      renderDinnerReserve();
+    };
+  });
+
+  // Weekday note
+  const wd = ymdWeekday(dnForm.date);
+  const isMon = wd === 1;
+  const isSun = wd === 0;
+  if (isMon) {
+    dayNote.style.display = "";
+    dayNote.className = "dn-day-note warn";
+    dayNote.textContent = "⚠ " + fmtYmdJp(dnForm.date) + " は定休日（月曜）のためご予約いただけません。別の日付をお選びください。";
+  } else if (isSun) {
+    dayNote.style.display = "";
+    dayNote.className = "dn-day-note info";
+    dayNote.textContent = "※日曜日は予約営業（要相談）です。ご予約後、状況により店舗から確認のお電話を差し上げる場合があります。";
+  } else {
+    dayNote.style.display = "none";
+  }
+
+  // People chips (1-7)
+  pChips.innerHTML = "";
+  for (let n = 1; n <= 7; n++) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (dnForm.people === n ? " on" : "");
+    b.textContent = n + "名";
+    b.onclick = () => {
+      dnForm.people = n;
+      const allowed = dnAllowedSeatTypes(n);
+      if (!allowed.includes(dnForm.seatType)) dnForm.seatType = "any";
+      renderDinnerReserve();
+    };
+    pChips.appendChild(b);
+  }
+
+  // Seat type chips
+  const allowedTypes = dnAllowedSeatTypes(dnForm.people);
+  if (!allowedTypes.includes(dnForm.seatType)) dnForm.seatType = "any";
+  const typeMeta = [
+    { id:"any", label:"おまかせ" },
+    { id:"counter", label:"カウンター" },
+    { id:"table", label:"テーブル" },
+    { id:"box", label:"ボックス" }
+  ];
+  stChips.innerHTML = "";
+  typeMeta.forEach(tm => {
+    const ok = allowedTypes.includes(tm.id);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (dnForm.seatType === tm.id ? " on" : "");
+    b.textContent = tm.label;
+    b.disabled = !ok || isMon;
+    b.onclick = () => { dnForm.seatType = tm.id; renderDinnerReserve(); };
+    stChips.appendChild(b);
+  });
+
+  // Time chips (17:00 - 22:00, 30 min steps)
+  tChips.innerHTML = "";
+  let firstAvail = null;
+  DN_SLOTS.forEach(slot => {
+    const isPast = dnForm.date === DAY && hm2min(slot) < nowMin();
+    const assigned = (!isMon && !isPast) ? dnAssignSeats(dnForm.date, dnForm.people, slot, dnForm.seatType) : null;
+    const avail = !!(assigned && assigned.length);
+    if (avail && !firstAvail) firstAvail = slot;
+    if (dnForm.time === slot && !avail) dnForm.time = null;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (dnForm.time === slot ? " on" : "");
+    b.textContent = slot;
+    b.disabled = !avail;
+    b.onclick = () => { dnForm.time = slot; renderDinnerReserve(); };
+    tChips.appendChild(b);
+  });
+
+  // Assign result display
+  if (isMon) {
+    resBox.className = "result ng";
+    resBox.textContent = "月曜日は定休日です。火〜日の日付をお選びください。";
+    submitBtn.disabled = true;
+  } else if (!firstAvail) {
+    resBox.className = "result ng";
+    resBox.textContent = "選択中の条件で空いているお席がありません。時間・席タイプを変えるか、096-200-4698 までお電話ください。";
+    submitBtn.disabled = true;
+  } else if (!dnForm.time) {
+    resBox.className = "result info";
+    resBox.textContent = fmtYmdJp(dnForm.date) + "・" + dnForm.people + "名様 — 来店時間を選んでください。";
+    submitBtn.disabled = true;
+  } else {
+    const assigned = dnAssignSeats(dnForm.date, dnForm.people, dnForm.time, dnForm.seatType);
+    if (assigned && assigned.length) {
+      resBox.className = "result ok";
+      resBox.textContent = "✅ ご案内予定：" + dnSeatsLabel(assigned) + "（" + fmtYmdJp(dnForm.date) + " " + dnForm.time + "・" + dnForm.people + "名様）";
+      submitBtn.disabled = dnForm.submitting;
+    } else {
+      resBox.className = "result ng";
+      resBox.textContent = "この時間は満席になりました。別の時間をお選びください。";
+      submitBtn.disabled = true;
+    }
+  }
+}
+
+function initDinnerReserve(){
+  const dateInp = document.getElementById("dnResDate");
+  if (dateInp) {
+    dateInp.addEventListener("change", () => {
+      const v = dateInp.value;
+      if (!v || v < DAY) { dateInp.value = DAY; dnForm.date = DAY; }
+      else dnForm.date = v;
+      dnForm.time = null;
+      subscribeDinnerDateRes(dnForm.date);
+      renderDinnerReserve();
+    });
+  }
+  ["dnResName","dnResPhone"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("change", () => {
+      const name = document.getElementById("dnResName").value.trim();
+      const phone = document.getElementById("dnResPhone").value.trim();
+      if (name && /^[0-9０-９+-ー() ]{10,}$/.test(phone)) saveProfile(name, phone);
+    });
+  });
+
+  const submitBtn = document.getElementById("dnResSubmit");
+  if (submitBtn) {
+    submitBtn.onclick = async () => {
+      const errEl = document.getElementById("dnResErr");
+      errEl.textContent = "";
+      if (dnForm.submitting) return;
+      if (ymdWeekday(dnForm.date) === 1) { errEl.textContent = "月曜日は定休日です。別の日付を選んでください。"; return; }
+      if (!dnForm.time) { errEl.textContent = "来店時間を選んでください。"; return; }
+      const assigned = dnAssignSeats(dnForm.date, dnForm.people, dnForm.time, dnForm.seatType);
+      if (!assigned || !assigned.length) { errEl.textContent = "満席のためご案内できません。別の時間をお選びください。"; renderDinnerReserve(); return; }
+      const name = document.getElementById("dnResName").value.trim();
+      const phone = document.getElementById("dnResPhone").value.trim();
+      const note = (document.getElementById("dnResNote").value || "").trim();
+      if (!name) { errEl.textContent = "お名前を入力してください。"; return; }
+      if (!/^[0-9０-９+-ー() ]{10,}$/.test(phone)) { errEl.textContent = "電話番号を正しく入力してください（10桁以上）。"; return; }
+
+      saveProfile(name, phone);
+      dnForm.submitting = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "予約を登録しています...";
+
+      const id = "dn_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+      const cancelToken = Math.random().toString(36).slice(2, 10);
+      const nowTs = Date.now();
+      const seatLabel = dnSeatsLabel(assigned);
+      const fullRec = {
+        id, date: dnForm.date, seat: assigned[0], seats: assigned, time: dnForm.time,
+        people: dnForm.people, seatType: dnForm.seatType, name, phone, note,
+        status: "booked", createdAt: nowTs, cancelToken, source: "app"
+      };
+      const pubRec = {
+        id, date: dnForm.date, seat: assigned[0], seats: assigned, time: dnForm.time,
+        people: dnForm.people, seatType: dnForm.seatType,
+        status: "booked", createdAt: nowTs
+      };
+
+      try {
+        if (DEMO || !ALLOW_WRITE || !db) {
+          const arr = loadDemoDinnerRes(dnForm.date);
+          arr.push(fullRec);
+          saveDemoDinnerRes(dnForm.date, arr);
+          if (dnForm.date === DAY) syncDemoDinnerMapFromRes();
+          dnSubDate = "";
+          subscribeDinnerDateRes(dnForm.date);
+        } else {
+          const batch = db.batch();
+          batch.set(db.collection("dinnerReservations").doc(dnForm.date).collection("items").doc(id), fullRec);
+          batch.set(db.collection("lunchSeatStatus").doc(dnForm.date).collection("dinnerReservations").doc(id), pubRec);
+          await batch.commit();
+
+          // Reflect on today's live dinner seat map
+          if (dnForm.date === DAY) {
+            const curDinner = (store.status && store.status.dinner) ? JSON.parse(JSON.stringify(store.status.dinner)) : { seats:{} };
+            if (!curDinner.seats) curDinner.seats = {};
+            assigned.forEach(sid => {
+              const cur = normDinnerSeat(curDinner.seats[sid]);
+              if (cur.status === "occupied") {
+                const earlier = (!cur.nextResTime || hm2min(dnForm.time) < hm2min(cur.nextResTime)) ? dnForm.time : cur.nextResTime;
+                curDinner.seats[sid] = { status: "occupied", nextResTime: earlier };
+              } else if (cur.status === "reserved" && cur.nextResTime) {
+                const earlier = hm2min(dnForm.time) < hm2min(cur.nextResTime) ? dnForm.time : cur.nextResTime;
+                curDinner.seats[sid] = { status: "reserved", nextResTime: earlier };
+              } else {
+                curDinner.seats[sid] = { status: "reserved", nextResTime: dnForm.time };
+              }
+            });
+            curDinner.updatedAt = Date.now();
+            await db.collection("lunchSeatStatus").doc(DAY).set({ dinner: curDinner, updatedAt: Date.now() }, { merge:true });
+          }
+        }
+
+        const mine = loadMyDinnerRes();
+        mine.unshift({ id, date: dnForm.date, time: dnForm.time, people: dnForm.people, seat: assigned[0], seats: assigned, seatLabel, name, phone, note, cancelToken, status:"booked" });
+        saveMyDinnerRes(mine);
+        document.getElementById("dnResNote").value = "";
+        dnForm.time = null;
+        store.emit();
+        renderDinnerReserve();
+        const myBox = document.getElementById("myDinnerResBox");
+        if (myBox) myBox.scrollIntoView({ behavior:"smooth", block:"center" });
+      } catch(e) {
+        console.error("dinner reserve error:", e);
+        errEl.textContent = "予約の送信に失敗しました。時間をおいて再度お試しいただくか、096-200-4698 へお電話ください。";
+      } finally {
+        dnForm.submitting = false;
+        submitBtn.textContent = "この内容で夜の席を予約する";
+        renderDinnerReserve();
+      }
+    };
+  }
+  subscribeDinnerDateRes(dnForm.date);
+}
+
+store.onChange(() => { renderDinner(); renderDinnerReserve(); renderHome(); renderNews(); });
 window.addEventListener("storage", e => {
   if (DEMO && (e.key === DEMO_DINNER_KEY || e.key === DEMO_NEWS_KEY)) {
     applyDemoV9();
@@ -1919,12 +2571,13 @@ startTomorrowSync();
 startNewsSync();
 applyDemoClosed();
 applyDemoV9();
-renderSeats(); renderReserve(); renderClosed(); renderDinner(); renderNews(); renderHome();
+initDinnerReserve();
+renderSeats(); renderReserve(); renderClosed(); renderDinner(); renderDinnerReserve(); renderNews(); renderHome();
 pcInit();
 fillProfile();
 initPush();
 showTab((location.hash || "#home").slice(1));
-setInterval(() => { renderSeats(); renderReserve(); renderDinner(); renderHome(); }, 30000);
+setInterval(() => { renderSeats(); renderReserve(); renderDinner(); renderDinnerReserve(); renderHome(); }, 30000);
 // 試作の sw.js は登録しない（OneSignal の Service Worker と /area55/ スコープが重なるため）
 </script>
 </body>
