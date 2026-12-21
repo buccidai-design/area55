@@ -101,7 +101,11 @@ h2.vt{font-size:18px;margin:2px 0 10px;color:var(--green-dark)}
 .counters .st{font-size:11px}
 .counters .sub{font-size:10px}
 .counterbar{margin-top:8px;height:10px;border-radius:4px;background:#d8c7a5}
-.entrance{margin-top:6px;text-align:right;font-size:11px;color:#8a8577}
+.entrance{margin-top:6px;display:flex;justify-content:space-between;gap:6px;font-size:11px;color:#8a8577}
+.orient{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:11.5px;font-weight:800;letter-spacing:.08em}
+.orient .o-in{color:#0f3d26;background:#e8f5ee;border:1.5px solid #86efac;border-radius:999px;padding:2px 10px}
+.orient .o-wc{color:#374151;background:#f3f4f6;border:1.5px solid #d1d5db;border-radius:999px;padding:2px 10px}
+.tables.dinner3{grid-template-columns:1fr 1fr 1.35fr}
 .legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:10px 0 4px;font-size:12px;font-weight:700}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:2px solid}
 .legend .f i{background:var(--free-bg);border-color:var(--free)}
@@ -183,6 +187,73 @@ h2.vt{font-size:18px;margin:2px 0 10px;color:var(--green-dark)}
 .tabs button.on{color:var(--green-dark)}
 .tabs button.on .ic{transform:translateY(-1px)}
 .demobar{max-width:480px;margin:10px auto 0;padding:0 14px;font-size:11px;color:#92400e}
+
+/* ===== v9: トップページ・最新情報・夜の営業状況・夜の予約 ===== */
+.tabs{grid-template-columns:repeat(4,1fr)}
+.backtop{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);color:var(--green-dark);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:800;margin-bottom:10px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.backtop:active{background:#f3f4f6}
+.home-hero{background:linear-gradient(150deg,#1a5c3a 0%,#0f3d26 100%);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 4px 16px rgba(15,61,38,.18)}
+.home-hero.is-dinner{background:linear-gradient(150deg,#1f2937 0%,#7f1d1d 100%);box-shadow:0 4px 16px rgba(127,29,29,.22)}
+.home-hero .hh-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.home-hero .hh-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:900;letter-spacing:.04em}
+.home-hero .hh-upd{font-size:11px;opacity:.85;font-weight:700}
+.home-hero .hh-main{font-size:18px;font-weight:900;line-height:1.35}
+.home-hero .hh-sub{font-size:13px;opacity:.92;margin-top:4px;line-height:1.5}
+.home-hero .hh-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.home-hero .hh-btn{border:0;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:900;cursor:pointer;background:#f5c518;color:#0f3d26}
+.home-hero .hh-btn.ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.home-news-pick{background:#fff;border:1.5px solid var(--line);border-left:4px solid #d97706;border-radius:12px;padding:11px 13px;margin-bottom:14px;display:flex;align-items:center;gap:10px;cursor:pointer;width:100%;text-align:left;box-shadow:0 1px 6px rgba(0,0,0,.04)}
+.home-news-pick.is-alert{border-left-color:#dc2626;background:#fffbeb}
+.home-news-pick .hnp-tag{flex:none;background:#f5c518;color:#111827;font-size:10px;font-weight:900;padding:3px 7px;border-radius:4px}
+.home-news-pick.is-alert .hnp-tag{background:#dc2626;color:#fff}
+.home-news-pick .hnp-body{flex:1;min-width:0}
+.home-news-pick .hnp-date{font-size:11px;color:#6b7280;font-weight:700}
+.home-news-pick .hnp-title{font-size:13px;font-weight:900;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-news-pick .hnp-ar{flex:none;color:#9ca3af;font-weight:900;font-size:16px}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 13px;text-align:left;text-decoration:none;color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.04);min-height:98px;transition:transform .08s,border-color .15s}
+.menu-card:active{transform:scale(.98);background:#f9fafb}
+.menu-card.span2{grid-column:1 / -1;flex-direction:row;align-items:center;min-height:66px;background:linear-gradient(135deg,#f8fafc,#eef2f7)}
+.menu-card .mc-ic{font-size:26px;line-height:1}
+.menu-card .mc-title{font-size:15px;font-weight:900;color:#111827;line-height:1.25}
+.menu-card .mc-sub{font-size:11.5px;color:#6b7280;font-weight:700;line-height:1.35}
+.menu-card.mc-lunch{border-top:4px solid #1a5c3a}
+.menu-card.mc-dinner{border-top:4px solid #991b1b}
+.menu-card.mc-news{border-top:4px solid #d97706}
+.menu-card.mc-point{border-top:4px solid #1d4ed8}
+.menu-card.mc-hp{border-left:4px solid #0f3d26}
+.menu-card.mc-hp .mc-text{flex:1}
+.menu-card.mc-hp .mc-ar{font-size:18px;font-weight:900;color:#0f3d26}
+.news-cards{display:flex;flex-direction:column;gap:10px}
+.news-card{background:#fff;border:1.5px solid var(--line);border-left:5px solid #1a5c3a;border-radius:12px;padding:13px 14px;box-shadow:0 1px 6px rgba(0,0,0,.04)}
+.news-card.is-alert{border-left-color:#dc2626;background:#fff7f7}
+.news-card .nc-meta{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.news-card .nc-date{font-size:12px;font-weight:800;color:#4b5563}
+.news-card .nc-tag{font-size:11px;font-weight:900;padding:2px 8px;border-radius:4px;background:#fef3c7;color:#92400e}
+.news-card.is-alert .nc-tag{background:#dc2626;color:#fff}
+.news-card .nc-title{font-size:15px;font-weight:900;color:#111827;line-height:1.45}
+.news-card .nc-body{font-size:13px;color:#374151;margin-top:5px;line-height:1.6;white-space:pre-wrap}
+.dinner-pre-banner{background:#eff6ff;border:1.5px solid #93c5fd;color:#1e3a8a;border-radius:12px;padding:11px 13px;font-size:13px;font-weight:700;line-height:1.5;margin-bottom:10px}
+.dinner-override-banner{border-radius:12px;padding:12px 14px;margin-bottom:10px;font-weight:900;font-size:15px;line-height:1.4;border:2px solid}
+.dinner-override-banner.ov-open{background:#ecfdf5;border-color:#10b981;color:#065f46}
+.dinner-override-banner.ov-counter{background:#fffbeb;border-color:#f59e0b;color:#92400e}
+.dinner-override-banner.ov-full{background:#fef2f2;border-color:#ef4444;color:#991b1b}
+.dinner-override-banner small{display:block;font-size:12px;font-weight:700;margin-top:3px;opacity:.9}
+.dinner-sync-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:#6b7280;margin:8px 0 10px;flex-wrap:wrap}
+.dinner-sync-pill{background:#f3f4f6;color:#374151;border-radius:999px;padding:2px 9px;font-weight:800}
+.dinner-sync-pill.live{background:#dcfce7;color:#166534}
+.dinner-sync-pill.warn{background:#fef2f2;color:#b91c1c}
+.dres-card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.dres-card h3{font-size:16px;font-weight:900;color:#111827;margin:0 0 8px}
+.dres-card p{font-size:13.5px;color:#374151;line-height:1.65;margin:0 0 10px}
+.dres-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 16px;border-radius:12px;font-size:15px;font-weight:900;text-decoration:none;text-align:center;margin-bottom:10px;box-sizing:border-box}
+.dres-btn.hp{background:#ea580c;color:#fff}
+.dres-btn.tb{background:#b45309;color:#fff}
+.dres-btn.tel{background:#1a5c3a;color:#fff}
+.dres-btn:last-child{margin-bottom:0}
+.dres-hours{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:13px;color:#374151;line-height:1.65}
+.dres-hours b{color:#111827}
+
 </style>
 </head>
 <body>
@@ -194,19 +265,103 @@ h2.vt{font-size:18px;margin:2px 0 10px;color:var(--green-dark)}
 <div class="closedbanner" id="closedBanner" role="alert" style="display:none"></div>
 <div class="noticebanner" id="tomorrowBanner" role="status" style="display:none"></div>
 <main>
-  <!-- ① ランチ空席 -->
+  <!-- ⓪ トップページ -->
+  <section class="view" id="view-home">
+    <div class="home-hero" id="homeHero">
+      <div class="hh-top">
+        <span class="hh-badge" id="homeHeroBadge">リアルタイム営業状況</span>
+        <span class="hh-upd" id="homeHeroUpd">読み込み中...</span>
+      </div>
+      <div class="hh-main" id="homeHeroMain">大衆酒場 エリア55</div>
+      <div class="hh-sub" id="homeHeroSub">現在の空席状況を読み込んでいます...</div>
+      <div class="hh-actions" id="homeHeroActions"></div>
+    </div>
+
+    <button class="home-news-pick" id="homeNewsPick" type="button" data-go="news" style="display:none">
+      <span class="hnp-tag" id="homeNewsTag">最新</span>
+      <div class="hnp-body">
+        <div class="hnp-date" id="homeNewsDate"></div>
+        <div class="hnp-title" id="homeNewsTitle"></div>
+      </div>
+      <span class="hnp-ar" aria-hidden="true">›</span>
+    </button>
+
+    <div class="menu-grid" aria-label="アプリメニュー">
+      <button class="menu-card mc-news" type="button" data-go="news">
+        <span class="mc-ic">📢</span>
+        <div>
+          <div class="mc-title">最新情報</div>
+          <div class="mc-sub">貸切・イベント・お知らせ</div>
+        </div>
+      </button>
+      <button class="menu-card mc-lunch" type="button" data-go="seats">
+        <span class="mc-ic">☀️</span>
+        <div>
+          <div class="mc-title">昼の営業状況</div>
+          <div class="mc-sub">ランチ空席マップ・待ち目安</div>
+        </div>
+      </button>
+      <button class="menu-card mc-lunch" type="button" data-go="reserve">
+        <span class="mc-ic">🗓️</span>
+        <div>
+          <div class="mc-title">昼の予約</div>
+          <div class="mc-sub">当日ランチを1名様から予約</div>
+        </div>
+      </button>
+      <button class="menu-card mc-dinner" type="button" data-go="dinner">
+        <span class="mc-ic">🌙</span>
+        <div>
+          <div class="mc-title">夜の営業状況</div>
+          <div class="mc-sub">16:00〜 リアルタイム空席</div>
+        </div>
+      </button>
+      <button class="menu-card mc-dinner" type="button" data-go="dinner-reserve">
+        <span class="mc-ic">🍻</span>
+        <div>
+          <div class="mc-title">夜の予約</div>
+          <div class="mc-sub">ネット予約・お電話はこちら</div>
+        </div>
+      </button>
+      <button class="menu-card mc-point" type="button" data-go="point">
+        <span class="mc-ic">💳</span>
+        <div>
+          <div class="mc-title">ポイントカード</div>
+          <div class="mc-sub">残高確認・ポイント利用</div>
+        </div>
+      </button>
+      <a class="menu-card mc-hp span2" href="./index.html">
+        <span class="mc-ic">⚾</span>
+        <div class="mc-text">
+          <div class="mc-title">ホームページへ移動</div>
+          <div class="mc-sub">メニュー・コース・アクセス・イベント情報</div>
+        </div>
+        <span class="mc-ar" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ニュース（最新情報） -->
+  <section class="view" id="view-news">
+    <button class="backtop" type="button" data-go="home">← トップへ戻る</button>
+    <h2 class="vt">最新情報</h2>
+    <div class="news-cards" id="newsList"></div>
+    <p class="note-box">※ホームページの「最新情報」と連動しています。臨時営業や貸切のお知らせを随時更新します。</p>
+  </section>
+
+  <!-- ① 昼の営業状況（ランチ空席） -->
   <section class="view" id="view-seats">
-    <h2 class="vt">ランチの混み具合</h2>
+    <button class="backtop" type="button" data-go="home">← トップへ戻る</button>
+    <h2 class="vt">昼の営業状況（ランチ空席）</h2>
     <div class="card summary" id="summary"></div>
     <div class="floor">
-      <div class="wall">おく</div>
+      <div class="orient"><span class="o-in">🚪 入口</span><span class="o-wc">トイレ 🚻</span></div>
       <div class="tables" id="mapTables"></div>
       <div class="counters" id="mapCounters"></div>
       <div class="counterbar" aria-hidden="true"></div>
-      <div class="entrance">カウンター（入口から1〜6）　→ 入口</div>
+      <div class="entrance"><span>← 入口</span><span>カウンター（入口から1〜6）</span><span>トイレ →</span></div>
     </div>
     <div class="legend"><span class="f"><i></i>空席</span><span class="b"><i></i>滞在中</span><span class="r"><i></i>予約あり</span></div>
-    <button class="cta" type="button" data-go="reserve">当日ランチを予約する（1名様から）</button>
+    <button class="cta" id="lunchReserveCta" type="button" data-go="reserve">当日ランチを予約する（1名様から）</button>
     <p class="discnote">※広島風つけ麺（並・大盛り）は各種割引の対象外です</p>
     <div class="pushbox" id="pushBox">
       <button type="button" id="pushBtn">🔔 臨時休業などの通知を受け取る</button>
@@ -217,8 +372,11 @@ h2.vt{font-size:18px;margin:2px 0 10px;color:var(--green-dark)}
   </section>
 
   <!-- ② 当日予約 -->
+  
+  <!-- ② 昼の予約（当日ランチ予約） -->
   <section class="view" id="view-reserve">
-    <h2 class="vt">当日ランチ予約</h2>
+    <button class="backtop" type="button" data-go="home">← トップへ戻る</button>
+    <h2 class="vt">昼の予約（当日ランチ）</h2>
     <div class="rule"><b>当日のランチのみ</b>、1〜7名様のご予約を受け付けます。
       <ul class="rules">
         <li><b>1名様</b>：カウンター席のみ</li>
@@ -261,7 +419,55 @@ h2.vt{font-size:18px;margin:2px 0 10px;color:var(--green-dark)}
   </section>
 
   <!-- ③ ポイントカード -->
+  
+  <!-- ④ 夜の営業状況 -->
+  <section class="view" id="view-dinner">
+    <button class="backtop" type="button" data-go="home">← トップへ戻る</button>
+    <h2 class="vt">夜の営業状況</h2>
+    <div class="dinner-pre-banner" id="dinnerPreBanner" style="display:none"></div>
+    <div class="dinner-override-banner" id="dinnerOverrideBanner" style="display:none"></div>
+    <div class="card summary" id="dinnerSummary"></div>
+    <div class="floor">
+      <div class="orient"><span class="o-in">🚪 入口</span><span class="o-wc">トイレ 🚻</span></div>
+      <div class="tables" id="dinnerMapTables"></div>
+      <div class="counters" id="dinnerMapCounters"></div>
+      <div class="counterbar" aria-hidden="true"></div>
+      <div class="entrance"><span>← 入口</span><span>カウンター（入口から1〜6）</span><span>トイレ →</span></div>
+    </div>
+    <div class="legend"><span class="f"><i></i>空席</span><span class="b"><i></i>来店中</span><span class="r"><i></i>予約あり</span></div>
+    <div class="dinner-sync-meta">
+      <span class="dinner-sync-pill" id="dinnerSyncPill">待機中</span>
+      <span id="dinnerSyncTime"></span>
+    </div>
+    <button class="cta" type="button" data-go="dinner-reserve">夜のお席を予約する（ネット・お電話）</button>
+    <p class="note-box">※16:00以降に当日の夜の空席・予約状況を自動表示します。混雑時はお電話での確認が確実です（<a href="tel:0962004698">096-200-4698</a>）。</p>
+  </section>
+
+  <!-- ⑤ 夜の予約 -->
+  <section class="view" id="view-dinner-reserve">
+    <button class="backtop" type="button" data-go="home">← トップへ戻る</button>
+    <h2 class="vt">夜の予約</h2>
+    <div class="dres-card">
+      <h3>ネット予約・お電話でのご予約</h3>
+      <p>夜の営業（18:00〜01:00）のご予約は、ホットペッパーグルメ・食べログのネット予約、または店舗への直接お電話にて承っております。</p>
+      <a class="dres-btn hp" href="https://www.hotpepper.jp/strJ004542005/yoyaku/" target="_blank" rel="noopener">🍽 ホットペッパーで予約する</a>
+      <a class="dres-btn tb" href="https://tabelog.com/kumamoto/A4301/A430101/43013199/" target="_blank" rel="noopener">📝 食べログで予約する</a>
+      <a class="dres-btn tel" href="tel:0962004698">📞 電話で予約する（096-200-4698）</a>
+    </div>
+    <div class="dres-card">
+      <h3>夜の営業時間・ご案内</h3>
+      <div class="dres-hours">
+        <div><b>夜営業</b>：火〜土・祝日 18:00〜01:00</div>
+        <div><b>定休日</b>：月曜日・日曜日（日曜は予約で開ける場合あり）</div>
+        <div><b>喫煙</b>：全席喫煙可能（20歳未満入場不可）</div>
+        <div><b>貸切・コース</b>：10名様以上で貸切可／Bコース（5,500円・3時間飲み放題）10名様以上で幹事様1名無料（前日までの要予約）</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ ポイントカード -->
   <section class="view" id="view-point">
+    <button class="backtop" type="button" data-go="home">← トップへ戻る</button>
     <h2 class="vt">ポイントカード</h2>
     <div class="pc-wrap">
       <div class="pc">
@@ -321,13 +527,15 @@ h2.vt{font-size:18px;margin:2px 0 10px;color:var(--green-dark)}
       </div>
     </div>
   </section>
+
 </main>
 <div class="demobar" id="demoNote" style="display:none">デモモード：表示はサンプルです。本番のデータには書き込みません。</div>
 
 <nav class="tabs" aria-label="メニュー">
-  <button type="button" data-tab="seats"><span class="ic">🪑</span>ランチ空席</button>
-  <button type="button" data-tab="reserve"><span class="ic">📅</span>当日予約</button>
-  <button type="button" data-tab="point"><span class="ic">💳</span>ポイントカード</button>
+  <button type="button" data-tab="home"><span class="ic">🏠</span>トップ</button>
+  <button type="button" data-tab="seats"><span class="ic">☀️</span>昼空席</button>
+  <button type="button" data-tab="dinner"><span class="ic">🌙</span>夜空席</button>
+  <button type="button" data-tab="point"><span class="ic">💳</span>ポイント</button>
 </nav>
 
 <script>
@@ -348,6 +556,15 @@ const SEATS = [
   {id:"C1", label:"1", cap:"", max:1},{id:"C2", label:"2", cap:"", max:1},{id:"C3", label:"3", cap:"", max:1},
   {id:"C4", label:"4", cap:"", max:1},{id:"C5", label:"5", cap:"", max:1},{id:"C6", label:"6", cap:"", max:1}
 ];
+/* v9.1: 夜の席構成（T3なし。T1・T2 最大5名、BOX 最大7名、カウンター6席＝計9席）。昼は上の SEATS（10席）のまま */
+const DINNER_SEATS = [
+  {id:"T1", label:"テーブル1", cap:"最大5名"},
+  {id:"T2", label:"テーブル2", cap:"最大5名"},
+  {id:"BOX", label:"ボックス席", cap:"最大7名"},
+  {id:"C1", label:"1", cap:""},{id:"C2", label:"2", cap:""},{id:"C3", label:"3", cap:""},
+  {id:"C4", label:"4", cap:""},{id:"C5", label:"5", cap:""},{id:"C6", label:"6", cap:""}
+];
+const DINNER_TABLE_N = 3;
 const params = new URLSearchParams(location.search);
 const DEMO = params.get("demo") === "1";
 // 本番：通常アクセスでは予約登録・キャンセル・ポイント操作を本番 Firebase に保存する。?demo=1 のときだけデモ（書き込みなし）
@@ -437,7 +654,7 @@ function startData(){
   const ref = db.collection("lunchSeatStatus").doc(DAY);
   ref.onSnapshot(s => {
     store.statusMissing = !s.exists;
-    store.status = s.exists ? {seats: s.data().seats || {}, links: s.data().links || [], closed: !!s.data().closed, closedMessage: s.data().closedMessage || ""} : {seats:{}, links:[]};
+    store.status = s.exists ? {seats: s.data().seats || {}, links: s.data().links || [], closed: !!s.data().closed, closedMessage: s.data().closedMessage || "", dinner: s.data().dinner || null} : {seats:{}, links:[], dinner: null};
     badge.textContent = s.exists ? "リアルタイム" : "準備中";
     store.emit();
   }, () => { badge.textContent = "接続エラー"; });
@@ -941,7 +1158,7 @@ function fillProfile(){
 
 /* ===================== タブ ===================== */
 function showTab(name){
-  if (!["seats","reserve","point"].includes(name)) name = "seats";
+  if (!["home","news","seats","reserve","dinner","dinner-reserve","point"].includes(name)) name = "home";
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   try { history.replaceState(null, "", location.pathname + location.search + "#" + name); } catch(e){}
@@ -957,9 +1174,9 @@ function renderClosed(){
   const b = document.getElementById("closedBanner");
   b.style.display = closed ? "" : "none";
   if (closed) b.innerHTML = '<div class="cb-title">本日のランチは臨時休業いたします</div><div class="cb-msg">' + esc(closedMsg()) + '</div><div class="cb-sub">本日のランチ予約は受け付けておりません。ご迷惑をおかけして申し訳ございません。</div>';
-  const cta = document.querySelector('[data-go="reserve"]');
-  cta.disabled = closed;
-  cta.textContent = closed ? "本日のランチ予約は受付停止中です" : "当日ランチを予約する（1名様から）";
+  const cta = document.getElementById("lunchReserveCta");
+  if (cta) { cta.disabled = closed;
+  cta.textContent = closed ? "本日のランチ予約は受付停止中です" : "当日ランチを予約する（1名様から）"; }
   const stop = document.getElementById("closedStop");
   stop.style.display = closed ? "" : "none";
   if (closed) stop.innerHTML = '本日のランチは臨時休業のため、予約の受付を停止しています。<small>' + esc(closedMsg()) + '</small>';
@@ -1006,9 +1223,9 @@ function renderClosed(){
   const tmClosed = !!(tm && tm.closed);
   tb.style.display = tmClosed ? "" : "none";
   if (tmClosed) tb.innerHTML = '<div class="nb-title">お知らせ：明日 ' + esc(mdw(TOMORROW)) + ' のランチは<br>臨時休業します</div>' + (memoOf(tm) ? '<div class="nb-msg">' + esc(memoOf(tm)) + '</div>' : "");
-  const cta = document.querySelector('[data-go="reserve"]');
-  cta.disabled = closed;
-  cta.textContent = closed ? "本日のランチ予約は受付停止中です" : "当日ランチを予約する（1名様から）";
+  const cta = document.getElementById("lunchReserveCta");
+  if (cta) { cta.disabled = closed;
+  cta.textContent = closed ? "本日のランチ予約は受付停止中です" : "当日ランチを予約する（1名様から）"; }
   const stop = document.getElementById("closedStop");
   stop.style.display = closed ? "" : "none";
   if (closed) stop.innerHTML = '本日のランチは臨時休業のため、予約の受付を停止しています。' + (memoOf(store.status) ? '<small>' + esc(memoOf(store.status)) + '</small>' : "");
@@ -1098,15 +1315,346 @@ document.getElementById("pushBtn").onclick = async () => {
     refreshPushState(OneSignal);
   } catch(e) {}
 };
+
+/* ===================== v9: 共通お知らせ・夜の営業状況・トップページ ===================== */
+const TIME_OVERRIDE = params.get("time") || ""; // "lunch" | "dinner" (テスト・デモ用)
+function isDinnerTime(){
+  if (TIME_OVERRIDE === "dinner") return true;
+  if (TIME_OVERRIDE === "lunch") return false;
+  return nowMin() >= 16 * 60;
+}
+function fmtDateJp(ymd){
+  if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd || "";
+  const d = new Date(ymd + "T12:00:00+09:00");
+  const wd = new Intl.DateTimeFormat("ja-JP", {timeZone:"Asia/Tokyo", weekday:"short"}).format(d);
+  return ymd.replace(/-/g, ".") + "（" + wd + "）";
+}
+function fmtClockJp(ms){
+  if (!ms) return "";
+  return new Intl.DateTimeFormat("ja-JP", {timeZone:"Asia/Tokyo", hour:"2-digit", minute:"2-digit", hour12:false}).format(new Date(ms));
+}
+
+const DEFAULT_NEWS = [
+  {
+    id: "2026-12-19-kashikiri",
+    date: "2026-12-19",
+    tag: "貸切営業",
+    alert: true,
+    title: "本日12月19日（土）は21:00まで団体様貸切営業となります。",
+    body: "21:00以降は通常営業いたします。ご不便をおかけしますが、よろしくお願いいたします。"
+  }
+];
+const DEMO_DINNER_KEY = "area55-demo-dinner-" + DAY;
+const DEMO_NEWS_KEY = "area55-demo-news";
+
+store.news = DEFAULT_NEWS.slice();
+
+function demoDinnerData(){
+  return {
+    updatedAt: Date.now() - 120000,
+    source: "rb-ext",
+    rbStatus: "ok",
+    manualOverride: "",
+    manualOverrideAt: 0,
+    seats: {
+      T1: { status: "occupied" },
+      T2: { status: "reserved", nextResTime: "19:30" },
+      BOX: { status: "occupied", nextResTime: "21:00" },
+      C1: { status: "free" },
+      C2: { status: "occupied" },
+      C3: { status: "free" },
+      C4: { status: "free" },
+      C5: { status: "reserved", nextResTime: "20:00" },
+      C6: { status: "free" }
+    }
+  };
+}
+
+function applyDemoV9(){
+  if (!DEMO) return;
+  if (demoState.status) {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(DEMO_DINNER_KEY) || "null"); } catch(e){}
+    demoState.status.dinner = d || demoDinnerData();
+    store.status = demoState.status;
+  }
+  try {
+    const savedNews = JSON.parse(localStorage.getItem(DEMO_NEWS_KEY) || "null");
+    if (Array.isArray(savedNews) && savedNews.length) { store.news = savedNews; store._newsFromDb = true; }
+  } catch(e){}
+}
+
+function startNewsSync(){
+  // 1. news.json fallback
+  fetch("./news.json?t=" + Math.floor(Date.now()/60000))
+    .then(r => r.ok ? r.json() : null)
+    .then(j => {
+      if (j && Array.isArray(j.items) && j.items.length && !store._newsFromDb) {
+        store.news = j.items;
+        renderNews();
+        renderHome();
+      }
+    }).catch(() => {});
+  // 2. Firestore real-time override (lunchSeatStatus/site-news)
+  if (DEMO || !db) return;
+  db.collection("lunchSeatStatus").doc("site-news").onSnapshot(s => {
+    if (s.exists && Array.isArray(s.data().items)) {
+      store._newsFromDb = true;
+      store.news = s.data().items.length ? s.data().items : DEFAULT_NEWS.slice();
+      renderNews();
+      renderHome();
+    }
+  }, () => {});
+}
+
+function sortedNews(){
+  return (store.news || []).slice().sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
+}
+
+function renderNews(){
+  const list = document.getElementById("newsList");
+  if (!list) return;
+  const items = sortedNews();
+  if (!items.length) {
+    list.innerHTML = '<div class="news-card"><div class="nc-title">現在お知らせはありません。</div></div>';
+    return;
+  }
+  list.innerHTML = items.map(it =>
+    '<article class="news-card' + (it.alert ? ' is-alert' : '') + '">' +
+      '<div class="nc-meta">' +
+        '<time class="nc-date">' + esc(fmtDateJp(it.date)) + '</time>' +
+        (it.tag ? '<span class="nc-tag">' + esc(it.tag) + '</span>' : '') +
+      '</div>' +
+      '<div class="nc-title">' + esc(it.title || "") + '</div>' +
+      (it.body ? '<div class="nc-body">' + esc(it.body) + '</div>' : '') +
+    '</article>'
+  ).join("");
+}
+
+function normDinnerSeat(raw){
+  if (!raw || typeof raw !== "object") return { status: "free", nextResTime: "" };
+  const st = raw.status === "busy" ? "occupied" : (raw.status || "free");
+  return {
+    status: (st === "occupied" || st === "reserved") ? st : "free",
+    nextResTime: raw.nextResTime || ""
+  };
+}
+
+function getDinnerSummary(){
+  const dinner = (store.status && store.status.dinner) || null;
+  const seatsMap = (dinner && dinner.seats) || {};
+  let free = 0, occ = 0, res = 0, tablesFree = 0, countersFree = 0;
+  DINNER_SEATS.forEach((s, idx) => {
+    const info = normDinnerSeat(seatsMap[s.id]);
+    if (info.status === "occupied") occ++;
+    else if (info.status === "reserved") res++;
+    else {
+      free++;
+      if (idx < DINNER_TABLE_N) tablesFree++; else countersFree++;
+    }
+  });
+  const ov = (dinner && dinner.manualOverride) || "";
+  return { dinner, seatsMap, free, occ, res, tablesFree, countersFree, ov, hasData: !!dinner };
+}
+
+function renderDinner(){
+  const info = getDinnerSummary();
+  const dinner = info.dinner;
+  const pre = document.getElementById("dinnerPreBanner");
+  if (pre) {
+    if (!isDinnerTime()) {
+      pre.style.display = "";
+      pre.textContent = info.hasData
+        ? "16:00から夜の空き状況を表示します（本日の予約・席状況が入っているため参考表示しています）。"
+        : "16:00から夜の空き状況を表示します（予約状況が入り次第こちらに表示されます）。";
+    } else {
+      pre.style.display = "none";
+    }
+  }
+
+  const ovBox = document.getElementById("dinnerOverrideBanner");
+  if (ovBox) {
+    if (info.ov === "full") {
+      ovBox.style.display = "";
+      ovBox.className = "dinner-override-banner ov-full";
+      ovBox.innerHTML = '× ただいま満席です<small>お電話（096-200-4698）にて空き状況をご確認いただけます</small>';
+    } else if (info.ov === "counter_only") {
+      ovBox.style.display = "";
+      ovBox.className = "dinner-override-banner ov-counter";
+      ovBox.innerHTML = '△ カウンター席のみ空きがあります<small>テーブル席は満席です。おひとり様・少人数でのご来店歓迎！</small>';
+    } else if (info.ov === "open") {
+      ovBox.style.display = "";
+      ovBox.className = "dinner-override-banner ov-open";
+      ovBox.innerHTML = '◎ お席に余裕があります<small>飛び込みでのご来店も大歓迎です！</small>';
+    } else {
+      ovBox.style.display = "none";
+    }
+  }
+
+  // Render 10-seat map
+  const draw = (s, counter) => {
+    const x = normDinnerSeat(info.seatsMap[s.id]);
+    const cls = x.status === "occupied" ? "busy" : (x.status === "reserved" ? "reserved" : "free");
+    const el = document.createElement("div");
+    el.className = "seat " + cls;
+    el.dataset.seat = s.id;
+    let body = "";
+    if (x.status === "occupied") {
+      body = '<div class="st">来店中</div>';
+      if (x.nextResTime) body += '<span class="tag">予約 ' + esc(x.nextResTime) + '〜</span>';
+    } else if (x.status === "reserved") {
+      body = '<div class="st">予約あり</div>' + (x.nextResTime ? '<div class="sub">' + esc(x.nextResTime) + '〜</div>' : '');
+    } else {
+      body = '<div class="st">空席</div>';
+    }
+    el.innerHTML = '<div class="nm">' + esc(s.label) + '</div>' + (s.cap && !counter ? '<div class="cap">' + s.cap + '</div>' : "") + body;
+    return el;
+  };
+  const t = document.getElementById("dinnerMapTables");
+  const c = document.getElementById("dinnerMapCounters");
+  if (t && c) {
+    t.innerHTML = "";
+    t.classList.add("dinner3");
+    DINNER_SEATS.slice(0, DINNER_TABLE_N).forEach(s => t.appendChild(draw(s, false)));
+    c.innerHTML = "";
+    DINNER_SEATS.slice(DINNER_TABLE_N).forEach(s => c.appendChild(draw(s, true)));
+  }
+
+  // Summary card
+  const sum = document.getElementById("dinnerSummary");
+  if (sum) {
+    let cls, lv, lvs, big;
+    if (info.ov === "full") { cls = "lv-busy"; lv = "満席"; lvs = "スタッフ更新"; big = "ただいま満席です"; }
+    else if (info.ov === "counter_only") { cls = "lv-some"; lv = "カウンター"; lvs = "少し空き"; big = "カウンター席に空きがあります"; }
+    else if (info.ov === "open") { cls = "lv-free"; lv = "空きあり"; lvs = "ゆったり"; big = "お席に余裕があります"; }
+    else if (!info.hasData && !isDinnerTime()) { cls = "lv-closed"; lv = "16:00〜"; lvs = "夜営業"; big = "夜の空き状況は16:00から表示"; }
+    else if (!info.hasData) { cls = "lv-closed"; lv = "準備中"; lvs = "夜営業"; big = "本日の夜データを待機しています"; }
+    else if (info.free >= 6) { cls = "lv-free"; lv = "空きあり"; lvs = "ゆったり"; big = "お席に余裕があります"; }
+    else if (info.free >= 3) { cls = "lv-some"; lv = "やや混雑"; lvs = "まだ空きあり"; big = "少し混んできました"; }
+    else { cls = "lv-busy"; lv = info.free ? "残りわずか" : "満席"; lvs = info.free ? "お早めに" : "夜営業"; big = info.free ? "空席が残りわずかです" : "ただいま満席です"; }
+
+    sum.innerHTML =
+      '<div class="level ' + cls + '"><div class="lv">' + lv + '</div><div class="lvs">' + lvs + '</div></div>' +
+      '<div class="txt"><div class="big">' + big + '</div>' +
+      '<div class="row">空席 <b>' + info.free + '</b>／' + DINNER_SEATS.length + '席<br><span class="nowrap">テーブル席 ' + info.tablesFree + '</span>　<span class="nowrap">カウンター ' + info.countersFree + '</span></div>' +
+      '<div class="row">来店中 ' + info.occ + '席　予約あり ' + info.res + '席</div>' +
+      '<div class="upd">' + (dinner && dinner.updatedAt ? fmtClockJp(dinner.updatedAt) + ' 更新' : '18:00〜01:00 営業（火〜土・祝）') + '</div></div>';
+  }
+
+  // Sync status pill
+  const pill = document.getElementById("dinnerSyncPill");
+  const stime = document.getElementById("dinnerSyncTime");
+  if (pill && stime) {
+    if (!dinner) {
+      pill.className = "dinner-sync-pill";
+      pill.textContent = "同期待機中";
+      stime.textContent = "";
+    } else if (dinner.rbStatus === "auth_expired" && !info.ov) {
+      pill.className = "dinner-sync-pill warn";
+      pill.textContent = "自動連動一時停止中";
+      stime.textContent = dinner.updatedAt ? "最終更新 " + fmtClockJp(dinner.updatedAt) : "";
+    } else if (dinner.source === "staff" || info.ov) {
+      pill.className = "dinner-sync-pill live";
+      pill.textContent = "スタッフ更新";
+      stime.textContent = dinner.updatedAt ? fmtClockJp(dinner.updatedAt) + " 時点" : "";
+    } else {
+      pill.className = "dinner-sync-pill live";
+      pill.textContent = "レストランボード自動連動中";
+      stime.textContent = dinner.updatedAt ? fmtClockJp(dinner.updatedAt) + " 時点" : "";
+    }
+  }
+}
+
+function renderHome(){
+  const hero = document.getElementById("homeHero");
+  const badge = document.getElementById("homeHeroBadge");
+  const upd = document.getElementById("homeHeroUpd");
+  const main = document.getElementById("homeHeroMain");
+  const sub = document.getElementById("homeHeroSub");
+  const actions = document.getElementById("homeHeroActions");
+  if (!hero) return;
+
+  const dinnerMode = isDinnerTime();
+  hero.classList.toggle("is-dinner", dinnerMode);
+
+  if (dinnerMode) {
+    const info = getDinnerSummary();
+    badge.textContent = "🌙 夜の営業状況（18:00〜01:00）";
+    upd.textContent = info.dinner && info.dinner.updatedAt ? fmtClockJp(info.dinner.updatedAt) + " 更新" : min2hm(nowMin()) + " 時点";
+    if (info.ov === "full") {
+      main.textContent = "× ただいま満席です";
+      sub.textContent = "最新の空きはお電話（096-200-4698）でご確認ください。";
+    } else if (info.ov === "counter_only") {
+      main.textContent = "△ カウンター席のみ空きあり";
+      sub.textContent = "おひとり様・少人数でのご来店歓迎です！";
+    } else if (info.ov === "open") {
+      main.textContent = "◎ お席に余裕があります";
+      sub.textContent = "飛び込み来店も大歓迎です！";
+    } else if (info.hasData) {
+      main.textContent = info.free >= 6 ? "◎ お席に余裕があります" : (info.free >= 3 ? "△ 少し混んできました" : (info.free > 0 ? "△ 残りわずかです" : "× ただいま満席です"));
+      sub.textContent = "テーブル空き " + info.tablesFree + "席 ／ カウンター空き " + info.countersFree + "席（予約あり " + info.res + "席）";
+    } else {
+      main.textContent = "夜の営業状況を確認できます";
+      sub.textContent = "席マップまたはネット・お電話でご予約ください。";
+    }
+    actions.innerHTML =
+      '<button class="hh-btn" type="button" data-go="dinner">夜の席マップを見る</button>' +
+      '<button class="hh-btn ghost" type="button" data-go="dinner-reserve">夜を予約する</button>';
+  } else {
+    const states = seatStates();
+    const ids = SEATS.map(s => s.id);
+    const tablesFree = ids.slice(0,4).filter(id => states[id].state === "free").length;
+    const countersFree = ids.slice(4).filter(id => states[id].state === "free").length;
+    const free = tablesFree + countersFree;
+    badge.textContent = "☀️ 昼の営業状況（11:30〜14:00）";
+    upd.textContent = min2hm(nowMin()) + " 時点";
+    if (isClosed()) {
+      main.textContent = "⚠ 本日のランチは臨時休業です";
+      sub.textContent = memoOf(store.status) || "本日のランチ予約は受付を停止しております。";
+      actions.innerHTML = '<button class="hh-btn ghost" type="button" data-go="dinner-reserve">夜の予約を見る</button>';
+    } else {
+      main.textContent = free >= 6 ? "◎ お席に余裕があります" : (free >= 3 ? "△ 少し混んできました" : (free > 0 ? "△ 残りわずかです" : "× ただいま満席です"));
+      sub.textContent = "テーブル空き " + tablesFree + "席 ／ カウンター空き " + countersFree + "席";
+      actions.innerHTML =
+        '<button class="hh-btn" type="button" data-go="seats">昼の席マップ</button>' +
+        '<button class="hh-btn ghost" type="button" data-go="reserve">当日ランチ予約</button>';
+    }
+  }
+  actions.querySelectorAll("[data-go]").forEach(b => b.onclick = () => showTab(b.dataset.go));
+
+  // Top 1 news item
+  const pick = document.getElementById("homeNewsPick");
+  const topNews = sortedNews()[0];
+  if (pick && topNews) {
+    pick.style.display = "";
+    pick.classList.toggle("is-alert", !!topNews.alert);
+    document.getElementById("homeNewsTag").textContent = topNews.tag || "最新";
+    document.getElementById("homeNewsDate").textContent = fmtDateJp(topNews.date);
+    document.getElementById("homeNewsTitle").textContent = topNews.title || "";
+  } else if (pick) {
+    pick.style.display = "none";
+  }
+}
+
+store.onChange(() => { renderDinner(); renderHome(); renderNews(); });
+window.addEventListener("storage", e => {
+  if (DEMO && (e.key === DEMO_DINNER_KEY || e.key === DEMO_NEWS_KEY)) {
+    applyDemoV9();
+    store.emit();
+  }
+});
+
 startData();
 startTomorrowSync();
+startNewsSync();
 applyDemoClosed();
-renderSeats(); renderReserve(); renderClosed();
+applyDemoV9();
+renderSeats(); renderReserve(); renderClosed(); renderDinner(); renderNews(); renderHome();
 pcInit();
 fillProfile();
 initPush();
-showTab((location.hash || "#seats").slice(1));
-setInterval(() => { renderSeats(); renderReserve(); }, 30000);
+showTab((location.hash || "#home").slice(1));
+setInterval(() => { renderSeats(); renderReserve(); renderDinner(); renderHome(); }, 30000);
 // 試作の sw.js は登録しない（OneSignal の Service Worker と /area55/ スコープが重なるため）
 </script>
 </body>

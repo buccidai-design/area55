@@ -82,6 +82,79 @@
 /* カープファン仕様：描画前に保存された設定を反映（表示のちらつき防止） */
 (function(){try{if(localStorage.getItem('area55-theme')==='carp'){document.documentElement.classList.add('carp');}}catch(e){}})();
 </script>
+<style>
+/* ===== 今の混み具合（リアルタイムウィジェット） ===== */
+section.live-status{padding:36px 6vw 0;scroll-margin-top:20px}
+.ls-card{background:linear-gradient(155deg,#0f4634 0%,#071b13 100%);border:1.5px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:1.25rem 1.6rem;box-shadow:0 12px 32px rgba(0,0,0,.38);display:flex;align-items:center;justify-content:space-between;gap:18px 24px;flex-wrap:wrap}
+.ls-card.is-dinner{background:linear-gradient(155deg,#2a1215 0%,#0e0b0c 100%);border-color:#5b232a;border-left-color:#ef4444}
+.ls-card.is-closed{background:linear-gradient(155deg,#451215 0%,#1a0809 100%);border-color:#991b1b;border-left-color:#f5c518}
+.ls-left{display:flex;align-items:center;gap:16px;flex:1;min-width:260px}
+.ls-pill{flex:none;min-width:96px;padding:10px 12px;border-radius:8px;text-align:center;font-weight:900;line-height:1.2;border:2px solid rgba(255,255,255,.22)}
+.ls-pill .lp-main{font-size:1.25rem;letter-spacing:.04em}
+.ls-pill .lp-sub{font-size:.75rem;margin-top:3px;opacity:.92}
+.ls-pill.st-free{background:#15803d;color:#fff;border-color:#4ade80}
+.ls-pill.st-some{background:#b45309;color:#fff;border-color:#fbbf24}
+.ls-pill.st-busy{background:#b91c1c;color:#fff;border-color:#f87171}
+.ls-pill.st-off{background:#1f2937;color:#e5e7eb;border-color:#6b7280}
+.ls-info{flex:1;min-width:0}
+.ls-kicker{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:900;letter-spacing:.08em;color:var(--gold);margin-bottom:4px;flex-wrap:wrap}
+.ls-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block;box-shadow:0 0 8px #4ade80}
+.ls-card.is-dinner .ls-dot{background:#f87171;box-shadow:0 0 8px #f87171}
+.ls-title{font-size:clamp(18px,2.1vw,24px);font-weight:900;color:#fff;line-height:1.35}
+.ls-detail{font-size:.95rem;color:var(--ink);margin-top:4px;line-height:1.55}
+.ls-meta{font-size:.8rem;color:var(--sub);margin-top:4px}
+.ls-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ls-actions .btn{margin:0;padding:10px 18px;font-size:.92rem}
+@media(max-width:860px){
+ section.live-status{padding:24px 20px 0}
+ .ls-card{padding:1rem 1.1rem}
+ .ls-left{min-width:0;width:100%;flex-direction:column;align-items:flex-start;gap:10px}
+ .ls-pill{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;min-width:0}
+ .ls-pill .lp-main{font-size:1.05rem}
+ .ls-pill .lp-sub{margin-top:0;font-size:.82rem}
+ .ls-actions{width:100%}
+ .ls-actions .btn{flex:1;min-width:130px}
+}
+html.carp .ls-card{background:linear-gradient(155deg,#b30d28 0%,#630615 100%);border-color:rgba(255,255,255,.45);border-left-color:#fff}
+html.carp .ls-kicker{color:#fff}
+</style>
+<style>
+/* ===== スポーツ居酒屋＆貸切パーティー（特設セクション） ===== */
+section.party{padding:44px 6vw 0;scroll-margin-top:20px}
+.party-box{position:relative;overflow:hidden;text-align:center;padding:2.6rem 1.8rem 2.2rem;border:4px solid #d7263d;border-radius:12px;
+ background:radial-gradient(ellipse at 50% 0,rgba(215,38,61,.35),transparent 62%),linear-gradient(160deg,#1a0a0c,#070404 72%);
+ box-shadow:0 0 0 2px #000,0 0 44px rgba(215,38,61,.35),0 16px 40px rgba(0,0,0,.5)}
+.party-ribbon{display:inline-block;background:#d7263d;color:#fff;font-weight:900;letter-spacing:.12em;padding:.3rem 1.3rem;border-radius:3px;margin-bottom:1rem;font-size:1rem;transform:rotate(-2deg)}
+.party-title{display:block;border:0;padding:0;margin:0 0 .6rem;font-family:"Dela Gothic One","Noto Sans JP",sans-serif;font-weight:400;font-size:clamp(30px,5.4vw,64px);line-height:1.25;color:#fff;text-shadow:0 4px 0 #000,0 0 24px rgba(245,197,24,.4)}
+.party-title::before{display:none}
+.party-title em{font-style:normal;color:var(--gold)}
+.party-title .big{font-size:1.35em;color:var(--gold);padding:0 .06em}
+.party-title .nw{display:inline-block;white-space:nowrap}
+.party-cta .btn small,.party-cta .btn .nw{white-space:nowrap}
+.party-lead{font-size:clamp(16px,1.9vw,21px);font-weight:700;color:#fff;margin-bottom:1.5rem}
+.party-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;text-align:left;margin-bottom:1.6rem}
+.party-card{background:rgba(255,255,255,.05);border:1.5px solid rgba(245,197,24,.55);border-top:5px solid var(--gold);border-radius:10px;padding:1.1rem 1.1rem 1rem}
+.party-card .pc-ic{font-size:2.1rem;line-height:1;display:block;margin-bottom:.5rem}
+.party-card h3{font-size:1.15rem;font-weight:900;color:var(--gold);margin:0 0 .45rem;line-height:1.45}
+.party-card p{font-size:.98rem;color:#fff;line-height:1.7;margin:0}
+.party-uses{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;list-style:none;margin:0 0 1.5rem;padding:0}
+.party-uses li{background:#d7263d;color:#fff;font-weight:900;font-size:clamp(14px,1.5vw,17px);padding:.45rem 1rem;border-radius:999px;border:2px solid rgba(255,255,255,.35);line-height:1.4}
+.party-uses li small{font-weight:700;font-size:.85em}
+.party-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem .8rem}
+.party-cta .btn{margin:0}
+@media(max-width:860px){
+ section.party{padding:30px 20px 0}
+ .party-box{padding:2rem .9rem 1.6rem;border-width:3px}
+ .party-grid{grid-template-columns:1fr;gap:10px}
+ .party-cta .btn{width:100%}
+ .party-box{padding-bottom:4.2rem}
+}
+html.carp .party-box{border-color:#fff;background:radial-gradient(ellipse at 50% 0,rgba(255,255,255,.2),transparent 62%),linear-gradient(160deg,#a30d25,#6e0819 72%)}
+html.carp .party-ribbon{background:#fff;color:#c8102e}
+html.carp .party-card{border-color:rgba(255,255,255,.65);border-top-color:#fff;background:rgba(255,255,255,.1)}
+html.carp .party-card h3{color:#fff}
+html.carp .party-uses li{background:#fff;color:#c8102e;border-color:#fff}
+</style>
 </head>
 <body>
 <div class="carp-bar" id="top-carp">
@@ -124,9 +197,29 @@ function googleTranslateElementInit() {
  <div class="ticker" aria-hidden="true"><div>★ 慶徳校前駅 徒歩3分 ★ ハイボール450円〜 ★ 全席喫煙可 ★ 10名様以上で幹事様1名無料 ★ 複数モニターでプロ野球観戦 ★ マスターは懐メロからメロコアまで ★ 野球を知らなくても、ひとりでも大歓迎 ★ 飯と酒とスポーツ観戦の聖地　★ 慶徳校前駅 徒歩3分 ★ ハイボール450円〜 ★ 全席喫煙可 ★ 10名様以上で幹事様1名無料 ★ 複数モニターでプロ野球観戦 ★ マスターは懐メロからメロコアまで ★ 野球を知らなくても、ひとりでも大歓迎 ★ 飯と酒とスポーツ観戦の聖地　</div></div>
 </section>
 
+
+<section id="live-status" class="live-status" aria-labelledby="live-status-title">
+  <h2 id="live-status-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">今の混み具合</h2>
+  <div class="ls-card" id="lsCard">
+    <div class="ls-left">
+      <div class="ls-pill st-off" id="lsPill"><div class="lp-main">確認中</div><div class="lp-sub">リアルタイム</div></div>
+      <div class="ls-info">
+        <div class="ls-kicker"><span class="ls-dot" aria-hidden="true"></span><span id="lsKicker">今の混み具合（リアルタイム）</span></div>
+        <div class="ls-title" id="lsTitle">最新の空席状況を読み込んでいます...</div>
+        <div class="ls-detail" id="lsDetail">テーブル席・カウンター席の空き状況を自動更新しています。</div>
+        <div class="ls-meta" id="lsMeta"></div>
+      </div>
+    </div>
+    <div class="ls-actions" id="lsActions">
+      <a class="btn" href="app.html">📱 公式アプリで見る</a>
+      <a class="btn ghost" href="tel:0962004698">📞 096-200-4698</a>
+    </div>
+  </div>
+</section>
+
 <section id="latest" class="latest" aria-labelledby="latest-title">
   <h2 id="latest-title">最新情報</h2>
-  <ul class="news-list">
+  <ul class="news-list" id="latestNewsList">
     <!-- 新しいお知らせは、この下に <li class="news-item"> … </li> を追加してください（新しいものを上に） -->
     <li class="news-item news-item--alert">
       <div class="news-meta"><time datetime="2026-12-19">2026.12.19（土）</time><span class="news-tag">貸切営業</span></div>
@@ -136,6 +229,42 @@ function googleTranslateElementInit() {
       </div>
     </li>
   </ul>
+</section>
+
+
+<section id="party" class="party" aria-labelledby="party-title">
+  <div class="party-box">
+    <p class="party-ribbon">SPORTS IZAKAYA × PARTY</p>
+    <h2 id="party-title" class="party-title"><span class="nw">モニター<em class="big">全5台</em>の</span><br><span class="nw">スポーツ居酒屋で、</span><span class="nw"><em>貸切パーティー</em></span></h2>
+    <p class="party-lead">結婚式の2次会・忘新年会・コンペの打ち上げまで。映像もBGMも、その日の主役に合わせて。</p>
+    <div class="party-grid">
+      <div class="party-card">
+        <span class="pc-ic" aria-hidden="true">📺</span>
+        <h3>モニター全5台（プロジェクター・PCモニター含む）</h3>
+        <p>プロジェクター・PCモニターまで合わせて全5台のモニターを完備。全画面で好きな映像を流せます。</p>
+      </div>
+      <div class="party-card">
+        <span class="pc-ic" aria-hidden="true">⚾</span>
+        <h3>モニターごとに違う試合を同時放映</h3>
+        <p>プロ野球の試合がある日は、モニターごとに別々の試合を同時に流すこともできます。</p>
+      </div>
+      <div class="party-card">
+        <span class="pc-ic" aria-hidden="true">🎵</span>
+        <h3>BGMもその日の客層に合わせて</h3>
+        <p>BGMは、その日のお客様の客層に合わせて選曲しています。</p>
+      </div>
+    </div>
+    <ul class="party-uses" aria-label="対応できるシーン">
+      <li>結婚式の2次会 <small>（要事前予約）</small></li>
+      <li>忘年会・新年会</li>
+      <li>ゴルフコンペなどの打ち上げ</li>
+      <li>貸切パーティー <small>（最大30名）</small></li>
+    </ul>
+    <div class="party-cta">
+      <a class="btn big cut" href="tel:0962004698"><span class="nw">📞 電話で予約・相談</span> <small>096-200-4698</small></a>
+      <a class="btn big ghost" href="https://www.hotpepper.jp/strJ004542005/yoyaku/" target="_blank" rel="noopener">ホットペッパーで予約する</a>
+    </div>
+  </div>
 </section>
 
 <div class="carp-gallery" aria-label="カープファン仕様の店内写真">
@@ -404,5 +533,230 @@ try {
  sync();
 })();
 </script>
+
+<script>
+/* ===== 公式アプリ連動：今の混み具合＆最新情報（Firestore REST + news.json） ===== */
+(function(){
+  const PROJECT = "area55-points";
+  const BASE = "https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents/lunchSeatStatus";
+  const SEATS = ["T1","T2","T3","BOX","C1","C2","C3","C4","C5","C6"];
+  const DINNER_SEATS = ["T1","T2","BOX","C1","C2","C3","C4","C5","C6"]; // 夜はT3なし（計9席）
+  const params = new URLSearchParams(location.search);
+  const DEMO = params.get("demo") === "1";
+  const TIME_OVR = params.get("time") || ""; // "lunch" | "dinner"
+  const DAY = new Date().toLocaleDateString("sv-SE", {timeZone:"Asia/Tokyo"});
+
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function jstNowMin(){
+    const p = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
+    const h = +(p.find(x=>x.type==="hour").value) % 24;
+    const m = +(p.find(x=>x.type==="minute").value);
+    return h * 60 + m;
+  }
+  function fmtClock(ms){
+    if (!ms) return "";
+    return new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(ms));
+  }
+  function fmtDateJp(ymd){
+    if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd || "";
+    const d = new Date(ymd + "T12:00:00+09:00");
+    const wd = new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",weekday:"short"}).format(d);
+    return ymd.replace(/-/g, ".") + "（" + wd + "）";
+  }
+  // Firestore REST Value -> JS value decoder
+  function fromFsVal(v){
+    if (!v || typeof v !== "object") return null;
+    if ("stringValue" in v) return v.stringValue;
+    if ("integerValue" in v) return Number(v.integerValue);
+    if ("doubleValue" in v) return Number(v.doubleValue);
+    if ("booleanValue" in v) return !!v.booleanValue;
+    if ("nullValue" in v) return null;
+    if ("arrayValue" in v) return (v.arrayValue.values || []).map(fromFsVal);
+    if ("mapValue" in v) {
+      const out = {};
+      const f = v.mapValue.fields || {};
+      for (const k in f) out[k] = fromFsVal(f[k]);
+      return out;
+    }
+    return null;
+  }
+  function fromFsDoc(doc){
+    if (!doc || !doc.fields) return null;
+    const out = {};
+    for (const k in doc.fields) out[k] = fromFsVal(doc.fields[k]);
+    return out;
+  }
+
+  function renderNewsList(items){
+    const ul = document.getElementById("latestNewsList");
+    if (!ul || !Array.isArray(items) || !items.length) return;
+    const sorted = items.slice().sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
+    ul.innerHTML = sorted.map(it =>
+      '<li class="news-item' + (it.alert ? ' news-item--alert' : '') + '">' +
+        '<div class="news-meta"><time datetime="' + esc(it.date||"") + '">' + esc(fmtDateJp(it.date)) + '</time>' +
+        (it.tag ? '<span class="news-tag">' + esc(it.tag) + '</span>' : '') + '</div>' +
+        '<div class="news-body">' +
+          '<p class="news-main">' + esc(it.title||"") + '</p>' +
+          (it.body ? '<p class="news-sub">' + esc(it.body) + '</p>' : '') +
+        '</div>' +
+      '</li>'
+    ).join("");
+  }
+
+  function renderLiveStatus(data){
+    const card = document.getElementById("lsCard");
+    const pill = document.getElementById("lsPill");
+    const kicker = document.getElementById("lsKicker");
+    const title = document.getElementById("lsTitle");
+    const detail = document.getElementById("lsDetail");
+    const meta = document.getElementById("lsMeta");
+    const actions = document.getElementById("lsActions");
+    if (!card) return;
+
+    const nm = jstNowMin();
+    const mode = TIME_OVR === "dinner" ? "dinner"
+      : TIME_OVR === "lunch" ? "lunch"
+      : (nm >= 16 * 60 ? "dinner" : (nm >= 11 * 60 ? "lunch" : "morning"));
+
+    card.classList.remove("is-dinner", "is-closed");
+
+    if (mode === "dinner") {
+      card.classList.add("is-dinner");
+      const d = (data && data.dinner) || null;
+      const ov = (d && d.manualOverride) || "";
+      const seats = (d && d.seats) || {};
+      let free = 0, tFree = 0, cFree = 0, res = 0;
+      DINNER_SEATS.forEach((id, idx) => {
+        const st = seats[id] && seats[id].status ? (seats[id].status === "busy" ? "occupied" : seats[id].status) : "free";
+        if (st === "reserved") res++;
+        else if (st !== "occupied") { free++; if (idx < 3) tFree++; else cFree++; }
+      });
+      kicker.textContent = "🌙 夜のリアルタイム空席状況（18:00〜01:00）";
+      if (ov === "full") {
+        pill.className = "ls-pill st-busy"; pill.innerHTML = '<div class="lp-main">× 満席</div><div class="lp-sub">夜営業</div>';
+        title.textContent = "ただいま満席となっております";
+        detail.textContent = "空席が出次第ご案内できます。お電話にてお気軽にお問い合わせください。";
+      } else if (ov === "counter_only") {
+        pill.className = "ls-pill st-some"; pill.innerHTML = '<div class="lp-main">△ 少し</div><div class="lp-sub">カウンター</div>';
+        title.textContent = "カウンター席に空きがあります";
+        detail.textContent = "テーブル席は満席です。おひとり様・少人数でのご来店大歓迎！";
+      } else if (ov === "open") {
+        pill.className = "ls-pill st-free"; pill.innerHTML = '<div class="lp-main">◎ 余裕</div><div class="lp-sub">空席あり</div>';
+        title.textContent = "お席に余裕があります";
+        detail.textContent = "テーブル席・カウンター席ともにご案内可能です。飛び込み来店も歓迎！";
+      } else if (d) {
+        const stCls = free >= 6 ? "st-free" : (free >= 3 ? "st-some" : "st-busy");
+        const stTxt = free >= 6 ? "◎ 余裕" : (free >= 3 ? "△ やや混雑" : (free > 0 ? "△ 残りわずか" : "× 満席"));
+        pill.className = "ls-pill " + stCls;
+        pill.innerHTML = '<div class="lp-main">' + stTxt + '</div><div class="lp-sub">空席 ' + free + '/9</div>';
+        title.textContent = free >= 6 ? "お席に余裕があります" : (free >= 3 ? "少し混んできました（まだ空きあり）" : (free > 0 ? "空席が残りわずかです" : "ただいま満席です"));
+        detail.textContent = "テーブル空き " + tFree + "席 ／ カウンター空き " + cFree + "席" + (res ? "（予約あり " + res + "席）" : "");
+      } else {
+        pill.className = "ls-pill st-off"; pill.innerHTML = '<div class="lp-main">夜営業</div><div class="lp-sub">18:00〜</div>';
+        title.textContent = "夜の空席マップは公式アプリで確認できます";
+        detail.textContent = "ネット予約・お電話でのご予約も随時受け付けております。";
+      }
+      meta.textContent = d && d.updatedAt ? (fmtClock(d.updatedAt) + " 時点（自動更新）") : "※表示は目安です。確実なお席確保はご予約がおすすめです。";
+      actions.innerHTML =
+        '<a class="btn" href="app.html#dinner">🌙 夜の席マップを見る</a>' +
+        '<a class="btn ghost" href="https://www.hotpepper.jp/strJ004542005/yoyaku/" target="_blank" rel="noopener">ネット予約</a>' +
+        '<a class="btn ghost" href="tel:0962004698">📞 電話</a>';
+    } else if (mode === "lunch") {
+      kicker.textContent = "☀️ ランチのリアルタイム空席状況（11:30〜14:00）";
+      if (data && data.closed) {
+        card.classList.add("is-closed");
+        pill.className = "ls-pill st-busy"; pill.innerHTML = '<div class="lp-main">臨時休業</div><div class="lp-sub">ランチ</div>';
+        title.textContent = "本日のランチは臨時休業いたします";
+        detail.textContent = data.closedMessage || "本日のランチ予約は受付を停止しております。";
+        meta.textContent = "夜営業・別日のご予約は公式アプリまたはお電話でご確認ください。";
+        actions.innerHTML = '<a class="btn" href="app.html#dinner-reserve">🌙 夜の予約を見る</a>';
+      } else {
+        const occ = (data && data.seats) || {};
+        let tFree = 0, cFree = 0;
+        SEATS.forEach((id, idx) => { if (!occ[id]) { if (idx < 4) tFree++; else cFree++; } });
+        const free = tFree + cFree;
+        const stCls = free >= 6 ? "st-free" : (free >= 3 ? "st-some" : "st-busy");
+        const stTxt = free >= 6 ? "◎ 余裕" : (free >= 3 ? "△ やや混雑" : (free > 0 ? "△ 残りわずか" : "× 満席"));
+        pill.className = "ls-pill " + stCls;
+        pill.innerHTML = '<div class="lp-main">' + stTxt + '</div><div class="lp-sub">空席 ' + free + '/10</div>';
+        title.textContent = free >= 6 ? "ランチのお席に余裕があります" : (free >= 3 ? "少し混んできました（まだ空きあり）" : (free > 0 ? "空席が残りわずかです" : "ただいま満席です"));
+        detail.textContent = "テーブル空き " + tFree + "席 ／ カウンター空き " + cFree + "席";
+        meta.textContent = (data && data.updatedAt ? fmtClock(data.updatedAt) + " 時点" : "リアルタイム更新中") + "　※当日ランチは1名様からアプリで予約できます";
+        actions.innerHTML =
+          '<a class="btn" href="app.html#reserve">🗓️ 昼の予約（アプリ）</a>' +
+          '<a class="btn ghost" href="app.html#seats">席マップを見る</a>';
+      }
+    } else {
+      kicker.textContent = "⚾ リアルタイム空席・公式アプリのご案内";
+      pill.className = "ls-pill st-off"; pill.innerHTML = '<div class="lp-main">準備中</div><div class="lp-sub">11:30〜</div>';
+      title.textContent = "昼・夜の空席状況をリアルタイム配信中";
+      detail.textContent = "ランチ 11:30〜14:00（火〜金）／ 夜 18:00〜01:00（火〜土・祝）の空き状況をこちらと公式アプリでご覧いただけます。";
+      meta.textContent = "公式アプリから当日ランチ予約・ポイントカード確認もできます。";
+      actions.innerHTML =
+        '<a class="btn" href="app.html">📱 公式アプリを開く</a>' +
+        '<a class="btn ghost" href="#reserve">ご予約はこちら</a>';
+    }
+  }
+
+  async function refreshAll(){
+    if (DEMO) {
+      const demoStatus = {
+        updatedAt: Date.now() - 60000,
+        seats: { T1: { since: Date.now() - 1200000 }, C2: { since: Date.now() - 600000 } },
+        dinner: {
+          updatedAt: Date.now() - 90000,
+          source: "rb-ext",
+          rbStatus: "ok",
+          manualOverride: "",
+          seats: {
+            T1: { status: "occupied" }, T2: { status: "free" },
+            T3: { status: "reserved", nextResTime: "19:30" }, BOX: { status: "occupied" },
+            C1: { status: "free" }, C2: { status: "occupied" }, C3: { status: "free" },
+            C4: { status: "free" }, C5: { status: "reserved", nextResTime: "20:00" }, C6: { status: "free" }
+          }
+        }
+      };
+      renderLiveStatus(demoStatus);
+      fetch("./news.json").then(r => r.ok ? r.json() : null).then(j => { if (j && j.items) renderNewsList(j.items); }).catch(() => {});
+      return;
+    }
+
+    // 1. Live crowd status
+    try {
+      const r = await fetch(BASE + "/" + DAY);
+      const data = r.ok ? fromFsDoc(await r.json()) : null;
+      renderLiveStatus(data);
+    } catch(e) {
+      renderLiveStatus(null);
+    }
+
+    // 2. Shared news: news.json fallback -> Firestore site-news override
+    let newsLoadedFromDb = false;
+    try {
+      const r = await fetch(BASE + "/site-news");
+      if (r.ok) {
+        const doc = fromFsDoc(await r.json());
+        if (doc && Array.isArray(doc.items) && doc.items.length) {
+          renderNewsList(doc.items);
+          newsLoadedFromDb = true;
+        }
+      }
+    } catch(e) {}
+    if (!newsLoadedFromDb) {
+      try {
+        const r = await fetch("./news.json?t=" + Math.floor(Date.now()/60000));
+        if (r.ok) {
+          const j = await r.json();
+          if (j && Array.isArray(j.items) && j.items.length) renderNewsList(j.items);
+        }
+      } catch(e) {}
+    }
+  }
+
+  refreshAll();
+  setInterval(refreshAll, 60000);
+})();
+</script>
+
 </body>
 </html>
