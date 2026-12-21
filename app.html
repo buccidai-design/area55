@@ -587,6 +587,27 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
 .dn-charter-btn.on{background:linear-gradient(135deg,#f5c518,#d97706);border-color:#fde047;color:#07140f;box-shadow:0 0 18px rgba(245,197,24,.35)}
 .dn-charter-sub{font-size:11.5px;color:#fff6c9;font-weight:700;margin-top:6px;line-height:1.5}
 .dn-seat-mode-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+
+/* v20: 夜予約 席のみ／コース予約 */
+.dn-booktype-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dn-booktype-btn{padding:13px 8px;border-radius:12px;border:1.5px solid #1f5a40;background:#07140f;color:#b4cdbd;font-size:14px;font-weight:900;cursor:pointer;text-align:center;line-height:1.35}
+.dn-booktype-btn small{display:block;font-size:11px;font-weight:700;opacity:.85;margin-top:2px}
+.dn-booktype-btn.on{border-color:#f5c518;background:rgba(245,197,24,.16);color:#f5c518;box-shadow:0 0 0 1px #f5c518 inset}
+.dn-course-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.dn-course-head{font-size:12.5px;font-weight:900;color:#f5c518;margin-top:10px}
+.dn-course-card{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:12px;border:1.5px solid #1f5a40;background:#07140f;color:#e8f2ec;cursor:pointer;font:inherit;position:relative}
+.dn-course-card.on{border-color:#f5c518;background:rgba(245,197,24,.12);box-shadow:0 0 0 1px #f5c518 inset}
+.dn-course-card .cc-name{display:block;font-size:13.5px;font-weight:900;color:#fff;line-height:1.4;padding-right:26px}
+.dn-course-card.on .cc-name{color:#f5c518}
+.dn-course-card .cc-price{display:block;font-size:15px;font-weight:900;color:#f5c518;margin-top:3px}
+.dn-course-card .cc-meta{display:block;font-size:12px;font-weight:800;color:#b4cdbd;margin-top:3px}
+.dn-course-card .cc-desc{display:block;font-size:11.5px;color:#9fb8a8;margin-top:5px;line-height:1.55}
+.dn-course-card .cc-check{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;border:1.5px solid #1f5a40;display:flex;align-items:center;justify-content:center;font-size:12px;color:transparent}
+.dn-course-card.on .cc-check{background:#f5c518;border-color:#f5c518;color:#07140f}
+.dn-course-note{font-size:11px;color:#9fb8a8;margin-top:8px;line-height:1.5}
+.dn-course-err{display:none;margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(220,38,38,.15);border:1px solid #ef4444;color:#fecaca;font-size:12.5px;font-weight:800}
+.dn-course-sel{margin-top:8px;font-size:12.5px;font-weight:800;color:#b4cdbd}
+.dn-course-sel b{color:#f5c518}
 .dn-mode-btn{padding:10px 8px;border-radius:10px;border:1.5px solid #1f5a40;background:#07140f;color:#b4cdbd;font-size:12.5px;font-weight:900;cursor:pointer;text-align:center;line-height:1.3}
 .dn-mode-btn.on{border-color:#f5c518;background:rgba(245,197,24,.16);color:#f5c518}
 .dn-manual-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:6px}
@@ -925,20 +946,35 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
         <div class="dn-counter-warn" id="dnCounterWarn" role="alert" style="display:none"></div>
       </div>
       <div id="dnAssignResult" class="result info">日付・人数・来店時間を選んでください。</div>
+      <!-- v20: 席のみ／コース予約 -->
+      <div class="field" id="dnBookTypeField">
+        <label class="fl" id="dnBookTypeLabel">⑤ ご予約内容（必須）</label>
+        <div class="dn-booktype-row" role="radiogroup" aria-labelledby="dnBookTypeLabel">
+          <button type="button" class="dn-booktype-btn on" id="dnBookSeatBtn" role="radio" aria-checked="true">🪑 席のみ予約<small>お食事は当日ご注文</small></button>
+          <button type="button" class="dn-booktype-btn" id="dnBookCourseBtn" role="radio" aria-checked="false">🍻 コース予約<small>飲み放題付きコース</small></button>
+        </div>
+        <div id="dnCourseWrap" style="display:none">
+          <div class="dn-course-head">ご希望のコースを1つタップして選んでください</div>
+          <div class="dn-course-list" id="dnCourseList" role="radiogroup" aria-label="コース一覧"></div>
+          <div class="dn-course-note">※コース料金はお一人様あたりの税込価格です。内容・価格はGoogle掲載のコース情報に基づきます。<br>※「11品のコース料理と3時間飲み放題プラン」は4名様以上・前日まで要予約です。</div>
+          <div class="dn-course-err" id="dnCourseErr" role="alert"></div>
+        </div>
+        <div class="dn-course-sel" id="dnBookTypeSel"></div>
+      </div>
       <div class="field">
-        <label class="fl" for="dnResName">⑤ お名前（フルネーム・必須）</label>
+        <label class="fl" for="dnResName">⑥ お名前（フルネーム・必須）</label>
         <input class="inp" id="dnResName" type="text" autocomplete="name" placeholder="例：山田 太郎（フルネームでご入力ください）" maxlength="40" required>
       </div>
       <div class="field">
-        <label class="fl" for="dnResPhone">⑥ 電話番号（必須）</label>
+        <label class="fl" for="dnResPhone">⑦ 電話番号（必須）</label>
         <input class="inp" id="dnResPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="例：090-1234-5678" maxlength="20" required>
       </div>
       <div class="field">
-        <label class="fl" for="dnResEmail">⑦ メールアドレス（必須）</label>
+        <label class="fl" for="dnResEmail">⑧ メールアドレス（必須）</label>
         <input class="inp" id="dnResEmail" type="email" autocomplete="email" inputmode="email" placeholder="例：taro@example.com" maxlength="80" required>
       </div>
       <div class="field">
-        <label class="fl">⑧ ご要望・メモ（任意）</label>
+        <label class="fl">⑨ ご要望・メモ（任意）</label>
         <input class="inp" id="dnResNote" type="text" placeholder="例：Bコース希望・遅れる場合あり など" maxlength="60">
       </div>
       <!-- v19: 夜予約のみ 未成年入店禁止・キャンセルポリシー 必須同意 -->
@@ -2288,7 +2324,9 @@ const dnForm = {
   manualSeats: [],    // array of seat ids selected by user in manual mode
   charter: false,     // 貸切希望 (available for >=10, auto-ON for >=18, v17)
   submitting: false,
-  confirmCancelId: null
+  confirmCancelId: null,
+  bookingType: "seat_only", // v20: seat_only | course
+  courseId: null
 };
 /* v17: 席合体・カウンター制限ルール */
 const DN_CHARTER_AUTO_MIN = 18;   // 18名以上は T1+T2+BOX（最大17名）に収まらないため全9席貸切扱い（自動ON）
@@ -2366,7 +2404,8 @@ function loadDemoDinnerRes(date){
   // Seed initial demo reservation on today so map & staff list have realistic data
   if (date === DAY) {
     const seed = [
-      { id:"dn_demo_1", date:DAY, seat:"T2", seats:["T2"], time:"19:00", people:4, seatType:"table", name:"デモ 佐藤", phone:"090-1111-2222", note:"飲み放題希望", status:"booked", createdAt:Date.now()-3600000, source:"app" }
+      { id:"dn_demo_1", date:DAY, seat:"T2", seats:["T2"], time:"19:00", people:4, seatType:"table", name:"デモ 佐藤", phone:"090-1111-2222", note:"飲み放題希望", bookingType:"course", courseId:"pin11_3h", courseName:"11品のコース料理と3時間飲み放題プラン", coursePrice:5500, status:"booked", createdAt:Date.now()-3600000, source:"app" },
+      { id:"dn_demo_3", date:DAY, seat:"C1", seats:["C1","C2"], time:"19:30", people:2, seatType:"counter", name:"デモ 高橋", phone:"070-3333-4444", note:"", bookingType:"seat_only", courseName:"席のみ", coursePrice:0, status:"booked", createdAt:Date.now()-900000, source:"app" }
     ];
     try { localStorage.setItem(DEMO_DN_RES_PREFIX + date, JSON.stringify(seed)); } catch(e){}
     return seed;
@@ -2590,6 +2629,7 @@ function renderMyDinnerRes(){
       '<dl>' +
         '<dt>人数</dt><dd>' + esc(String(r.people)) + '名様</dd>' +
         '<dt>お席</dt><dd>' + esc(r.seatLabel || dnSeatsLabel(dnSeatIdsOf(r))) + '</dd>' +
+        '<dt>ご予約内容</dt><dd>' + (r.bookingType === 'course' ? '🍻 ' + esc(r.courseName || '') + (r.coursePrice ? '（' + dnYen(r.coursePrice) + '税込）' : '') : '🪑 席のみ') + '</dd>' +
         '<dt>お名前</dt><dd>' + esc(r.name || "") + ' 様</dd>' +
         (r.note ? '<dt>メモ</dt><dd>' + esc(r.note) + '</dd>' : '') +
       '</dl>' +
@@ -2702,6 +2742,7 @@ function renderDinnerReserve(){
   if (!dateInp || !pChips || !tChips || !stChips) return;
 
   renderMyDinnerRes();
+  renderDnBookingType();
 
   // Date input bounds
   dateInp.min = DAY;
@@ -2977,6 +3018,77 @@ function renderDinnerReserve(){
   }
 }
 
+
+// ===== v20: 夜予約 席のみ／コース予約（Google掲載コース情報より抜粋・税込価格） =====
+const DN_COURSES = [
+  { id: "food2x_2h", name: "当日受付可能! 選べるフード2品×人数と2時間飲み放題", price: 4400,
+    meta: "選べるフード2品×人数 ＋ 2時間飲み放題",
+    desc: "700円以下のフードから、人数×2品選べます。1〜4名様。飲み放題あり。" },
+  { id: "pin11_3h", name: "11品のコース料理と3時間飲み放題プラン", price: 5500,
+    meta: "全11品 ＋ 3時間飲み放題",
+    desc: "4名様以上 前日まで要予約!! 全11品：気まぐれなサラダ／うずらの燻製／トウモロコシの天ぷら／ツマミになるポテトサラダ／クリームチーズの醤油漬け／旬の魚を使ったカルパッチョ／炙りチャーシューネギまみれ／名物鶏の唐揚げ／雲仙ハムのソテー／牛ハラミの和風ソース仕立て／選べる麺orチャーハン（4〜25名様まで対応）★10名様以上で幹事様1名無料（前日までの要予約）" },
+  { id: "charter_pin11_3h", name: "10名様以上! 完全貸し切り! 11品のコース料理と3時間飲み放題プラン", price: 5500,
+    meta: "全11品 ＋ 3時間飲み放題 ＋ 完全貸切",
+    desc: "10名様以上で完全貸切が可能！ 要予約です！ 全11品：気まぐれなサラダ／うずらの燻製／トウモロコシの天ぷら／ツマミになるポテトサラダ／クリームチーズの醤油漬け／旬の魚を使ったカルパッチョ／炙りチャーシューネギまみれ／名物鶏の唐揚げ／雲仙ハムのソテー／牛ハラミの和風ソース仕立て／選べる麺orチャーハン ★10名様以上で幹事様1名無料（前日までの要予約）" }
+];
+function dnYen(n){ return "¥" + Number(n || 0).toLocaleString("ja-JP"); }
+function dnSelectedCourse(){
+  if (dnForm.bookingType !== "course" || !dnForm.courseId) return null;
+  return DN_COURSES.find(c => c.id === dnForm.courseId) || null;
+}
+function dnBookingInfo(){
+  const c = dnSelectedCourse();
+  if (dnForm.bookingType === "course" && c) return { bookingType: "course", courseId: c.id, courseName: c.name, coursePrice: c.price };
+  return { bookingType: "seat_only", courseId: null, courseName: "席のみ", coursePrice: 0 };
+}
+function dnBookingTag(info){
+  // ※GAS中継は seatLabel を60文字で切り詰めるため、通知用の表記には価格を含めない（価格は coursePrice フィールドで送る）
+  return info && info.bookingType === "course" ? "（" + info.courseName + "）" : "（席のみ）";
+}
+function dnNotifySeatLabelWithBooking(seatLabel, info){
+  const tag = dnBookingTag(info);
+  const base = String(seatLabel || "");
+  if ((base + tag).length <= 60) return base + tag;
+  // 60文字を超える場合は席名側を短縮（コース名は courseName フィールドにも入る）
+  return base.slice(0, Math.max(0, 60 - tag.length)) + tag;
+}
+function renderDnBookingType(){
+  const seatBtn = document.getElementById("dnBookSeatBtn"), courseBtn = document.getElementById("dnBookCourseBtn");
+  const wrap = document.getElementById("dnCourseWrap"), list = document.getElementById("dnCourseList");
+  const sel = document.getElementById("dnBookTypeSel"), err = document.getElementById("dnCourseErr");
+  if (!seatBtn || !courseBtn || !wrap || !list) return;
+  const isCourse = dnForm.bookingType === "course";
+  seatBtn.classList.toggle("on", !isCourse); seatBtn.setAttribute("aria-checked", String(!isCourse));
+  courseBtn.classList.toggle("on", isCourse); courseBtn.setAttribute("aria-checked", String(isCourse));
+  wrap.style.display = isCourse ? "" : "none";
+  if (!list.childElementCount) {
+    list.innerHTML = DN_COURSES.map(c =>
+      '<button type="button" class="dn-course-card" role="radio" aria-checked="false" data-course="' + esc(c.id) + '">' +
+        '<span class="cc-check">✓</span>' +
+        '<span class="cc-name">' + esc(c.name) + '</span>' +
+        '<span class="cc-price">' + dnYen(c.price) + '（税込）／お一人様</span>' +
+        '<span class="cc-meta">' + esc(c.meta) + '</span>' +
+        '<span class="cc-desc">' + esc(c.desc) + '</span>' +
+      '</button>').join("");
+    list.querySelectorAll("[data-course]").forEach(b => b.addEventListener("click", () => {
+      dnForm.bookingType = "course";
+      dnForm.courseId = b.getAttribute("data-course");
+      if (err) { err.textContent = ""; err.style.display = "none"; }
+      const e2 = document.getElementById("dnResErr");
+      if (e2 && /コース/.test(e2.textContent)) e2.textContent = "";
+      renderDnBookingType();
+    }));
+  }
+  list.querySelectorAll("[data-course]").forEach(b => {
+    const on = isCourse && b.getAttribute("data-course") === dnForm.courseId;
+    b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on));
+  });
+  if (sel) {
+    const c = dnSelectedCourse();
+    sel.innerHTML = !isCourse ? '選択中：<b>🪑 席のみ予約</b>' : (c ? '選択中：<b>🍻 ' + esc(c.name) + '（' + dnYen(c.price) + '税込）</b>' : '選択中：<b>🍻 コース予約</b>（コース未選択）');
+  }
+}
+
 function initDinnerReserve(){
   const dateInp = document.getElementById("dnResDate");
   if (dateInp) {
@@ -3040,6 +3152,12 @@ function initDinnerReserve(){
   });
   dnSyncPolicyUI();
 
+  // v20: 席のみ／コース予約の切り替え
+  const bkSeat = document.getElementById("dnBookSeatBtn"), bkCourse = document.getElementById("dnBookCourseBtn");
+  if (bkSeat) bkSeat.onclick = () => { dnForm.bookingType = "seat_only"; const ce = document.getElementById("dnCourseErr"); if (ce) { ce.textContent = ""; ce.style.display = "none"; } const e2 = document.getElementById("dnResErr"); if (e2 && /コース/.test(e2.textContent)) e2.textContent = ""; renderDnBookingType(); };
+  if (bkCourse) bkCourse.onclick = () => { dnForm.bookingType = "course"; renderDnBookingType(); };
+  renderDnBookingType();
+
   const submitBtn = document.getElementById("dnResSubmit");
   if (submitBtn) {
     submitBtn.onclick = async () => {
@@ -3048,6 +3166,17 @@ function initDinnerReserve(){
       if (dnForm.submitting) return;
       if (ymdWeekday(dnForm.date) === 1) { errEl.textContent = "月曜日は定休日です。別の日付を選んでください。"; return; }
       if (!dnForm.time) { errEl.textContent = "来店時間を選んでください。"; return; }
+      // v20: コース予約でコース未選択なら送信しない
+      if (dnForm.bookingType === "course" && !dnSelectedCourse()) {
+        const msg = "「コース予約」が選ばれています。ご希望のコースを一覧から1つタップして選んでください（コースを利用しない場合は「席のみ予約」を選んでください）。";
+        errEl.textContent = msg;
+        const ce = document.getElementById("dnCourseErr");
+        if (ce) { ce.textContent = "⚠️ " + msg; ce.style.display = "block"; }
+        const cw = document.getElementById("dnCourseWrap");
+        if (cw) cw.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      const booking = dnBookingInfo();
       const isCharter = dnIsCharterNow();
       if (!isCharter && dnForm.seatMode === "manual" && dnHasMix(dnForm.manualSeats)) {
         errEl.textContent = DN_MIX_ERR_MSG;
@@ -3100,12 +3229,14 @@ function initDinnerReserve(){
         charter: isCharter, name, phone, email, note,
         policyAgreed: true, policyAgreedAt, policyVersion: DN_POLICY_VERSION,
         status: "booked", createdAt: nowTs, cancelToken, source: "app",
+        bookingType: booking.bookingType, courseName: booking.courseName, coursePrice: booking.coursePrice, courseId: booking.courseId,
         ...alertFields
       };
       const pubRec = {
         id, date: dnForm.date, seat: assigned[0], seats: assigned, time: dnForm.time,
         people: dnForm.people, seatType: fullRec.seatType,
         charter: isCharter, status: "booked", createdAt: nowTs,
+        bookingType: booking.bookingType, courseName: booking.courseName, coursePrice: booking.coursePrice,
         ...alertFields
       };
 
@@ -3145,16 +3276,17 @@ function initDinnerReserve(){
         }
 
         const mine = loadMyDinnerRes();
-        mine.unshift({ id, date: dnForm.date, time: dnForm.time, people: dnForm.people, seat: assigned[0], seats: assigned, seatLabel, charter: isCharter, name, phone, note, cancelToken, status:"booked" });
+        mine.unshift({ id, date: dnForm.date, time: dnForm.time, people: dnForm.people, seat: assigned[0], seats: assigned, seatLabel, charter: isCharter, name, phone, note, cancelToken, status:"booked", bookingType: booking.bookingType, courseName: booking.courseName, coursePrice: booking.coursePrice });
         saveMyDinnerRes(mine);
         document.getElementById("dnResNote").value = "";
         // v19: 次回の予約のためにポリシー同意チェックは毎回リセットする
         ["dnAgreeMinor","dnAgreeCancel"].forEach(cid => { const c = document.getElementById(cid); if (c) c.checked = false; });
         dnSyncPolicyUI();
         dnForm.time = null;
+        dnForm.bookingType = "seat_only"; dnForm.courseId = null; renderDnBookingType();
         dnForm.manualSeats = [];
         dnManualNotice = "";
-        notifyOwnerNewReservation({ kind: "dinner", resId: id, date: dnForm.date, time: fullRec.time, people: dnForm.people, seats: assigned, seatLabel, charter: isCharter, counterOver2Alert: counterOver2, demo: DEMO || !ALLOW_WRITE || !db });
+        notifyOwnerNewReservation({ kind: "dinner", resId: id, date: dnForm.date, time: fullRec.time, people: dnForm.people, seats: assigned, seatLabel: dnNotifySeatLabelWithBooking(seatLabel, booking), bookingType: booking.bookingType, courseName: booking.courseName, coursePrice: booking.coursePrice, charter: isCharter, counterOver2Alert: counterOver2, demo: DEMO || !ALLOW_WRITE || !db });
         loadDinnerCalendarMonth(dnCalState.year, dnCalState.month, true);
         store.emit();
         renderDinnerReserve();
@@ -3649,6 +3781,7 @@ function notifyOwnerNewReservation(ev){
       seatLabel,
       charter: !!ev.charter,
       counterOver2Alert: alert,
+      ...(ev.kind === "dinner" ? { bookingType: ev.bookingType === "course" ? "course" : "seat_only", courseName: ev.bookingType === "course" ? String(ev.courseName || "") : "席のみ", coursePrice: ev.bookingType === "course" ? (Number(ev.coursePrice) || 0) : 0 } : {}),
       alertReasons: alert ? ["3名以上でカウンター選択"] : [],
       title, body,
       createdAt: Date.now(),

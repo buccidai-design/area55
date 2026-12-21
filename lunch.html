@@ -860,6 +860,8 @@ body:not(.staff-home-mode){
 /* v19: 予約メール表示・ポリシー同意バッジ */
 .v19-mail{color:#1d4ed8;font-weight:800;word-break:break-all}
 .dn-staff-cust .v19-mail{margin-left:8px}
+.dn-book-seat-pill{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#1f2937;color:#e5e7eb;border:1px solid #6b7280;font-size:11px;font-weight:900;white-space:nowrap}
+.dn-book-course-pill{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#f5c518;color:#1a1200;border:1px solid #d4a90f;font-size:11px;font-weight:900}
 .dn-policy-ok-pill{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#dcfce7;color:#166534;border:1px solid #22c55e;font-size:11px;font-weight:900;white-space:nowrap}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -5272,8 +5274,9 @@ function dnStaffLoadDemo(date){
   } catch(e){}
   if (date === DAY) {
     const seed = [
-      { id:"dn_demo_1", date:DAY, seat:"T1", seats:["T1","T2","BOX"], time:"18:30", people:12, seatType:"auto", charter:false, name:"デモ 佐藤（複数席）", phone:"090-1111-2222", email:"demo-sato@example.com", policyAgreed:true, policyAgreedAt:"2026-12-22T00:00:00.000Z", policyVersion:"2026-12-22", note:"Bコース飲み放題希望", status:"booked", createdAt:Date.now()-3600000, source:"app" },
-      { id:"dn_demo_2", date:DAY, seat:"T1", seats:["T1","T2","BOX","C1","C2","C3","C4","C5","C6"], time:"21:00", people:20, seatType:"charter", charter:true, name:"デモ 鈴木（貸切）", phone:"080-5555-6666", note:"忘年会貸切希望", status:"booked", createdAt:Date.now()-1800000, source:"app" }
+      { id:"dn_demo_1", date:DAY, seat:"T1", seats:["T1","T2","BOX"], time:"18:30", people:12, seatType:"auto", charter:false, name:"デモ 佐藤（複数席）", phone:"090-1111-2222", email:"demo-sato@example.com", bookingType:"course", courseId:"pin11_3h", courseName:"11品のコース料理と3時間飲み放題プラン", coursePrice:5500, policyAgreed:true, policyAgreedAt:"2026-12-22T00:00:00.000Z", policyVersion:"2026-12-22", note:"Bコース飲み放題希望", status:"booked", createdAt:Date.now()-3600000, source:"app" },
+      { id:"dn_demo_2", date:DAY, seat:"T1", seats:["T1","T2","BOX","C1","C2","C3","C4","C5","C6"], time:"21:00", people:20, seatType:"charter", charter:true, name:"デモ 鈴木（貸切）", phone:"080-5555-6666", note:"忘年会貸切希望", bookingType:"course", courseId:"charter_pin11_3h", courseName:"10名様以上! 完全貸し切り! 11品のコース料理と3時間飲み放題プラン", coursePrice:5500, status:"booked", createdAt:Date.now()-1800000, source:"app" }
+      ,{ id:"dn_demo_3", date:DAY, seat:"C1", seats:["C1","C2"], time:"19:30", people:2, seatType:"counter", charter:false, name:"デモ 高橋（席のみ）", phone:"070-3333-4444", bookingType:"seat_only", courseName:"席のみ", coursePrice:0, policyAgreed:true, note:"", status:"booked", createdAt:Date.now()-900000, source:"app" }
     ];
     try { localStorage.setItem(DEMO_DN_RES_PREFIX + date, JSON.stringify(seed)); } catch(e){}
     return seed;
@@ -5282,6 +5285,15 @@ function dnStaffLoadDemo(date){
 }
 function dnStaffSaveDemo(date, arr){
   try { localStorage.setItem(DEMO_DN_RES_PREFIX + date, JSON.stringify(arr)); } catch(e){}
+}
+
+// v20: 夜予約の予約内容バッジ（席のみ／コース）
+function dnStaffBookingBadge(r){
+  if (r && r.bookingType === "course") {
+    const price = Number(r.coursePrice) || 0;
+    return '<span class="dn-book-course-pill">🍻 ' + escL(r.courseName || "コース") + (price ? '（¥' + price.toLocaleString("ja-JP") + '税込）' : '') + '</span>';
+  }
+  return '<span class="dn-book-seat-pill">🪑 席のみ</span>';
 }
 
 function renderStaffDinnerReservations(){
@@ -5311,7 +5323,7 @@ function renderStaffDinnerReservations(){
     const div = document.createElement("div");
     div.className = "dn-staff-item st-" + st + (r.charter ? " is-charter" : "") + (r.counterOver2Alert ? " is-counter-alert" : "");
     const phoneDigits = String(r.phone || "").replace(/[^0-9+]/g, "");
-    const charterBadge = (r.charter ? '<span class="dn-charter-pill">🎉 貸切希望</span>' : '') + (r.counterOver2Alert ? '<span class="dn-counter-alert-pill">⚠️ 3名以上カウンター希望</span>' : '') + (r.policyAgreed ? '<span class="dn-policy-ok-pill" title="' + escL(r.policyAgreedAt || "") + '">✅ ポリシー同意済</span>' : '');
+    const charterBadge = (r.charter ? '<span class="dn-charter-pill">🎉 貸切希望</span>' : '') + (r.counterOver2Alert ? '<span class="dn-counter-alert-pill">⚠️ 3名以上カウンター希望</span>' : '') + (r.policyAgreed ? '<span class="dn-policy-ok-pill" title="' + escL(r.policyAgreedAt || "") + '">✅ ポリシー同意済</span>' : '') + dnStaffBookingBadge(r);
     div.innerHTML =
       '<div class="dn-staff-head">' +
         '<div><span class="dn-staff-time">' + escL(r.time || "--:--") + '</span>' + charterBadge + '　<span class="dn-staff-meta">' + escL(String(r.people || 0)) + '名 ／ ' + escL(dnStaffSeatText(r)) + '</span></div>' +
