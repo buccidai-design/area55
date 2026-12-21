@@ -165,6 +165,14 @@ h2.vt{font-size:18px;margin:2px 0 10px;color:var(--green-dark)}
 .pc .footer-sub{font-size:11px;font-weight:500;color:var(--green)}
 .pc .note{font-size:10px;color:#888;margin-top:10px;text-align:center}
 .pc .sync-status{text-align:center;font-size:11px;color:#888;margin-top:6px}
+.pc .pcnote{font-size:13px;line-height:1.7;color:#374151;background:#f3f4f6;border-radius:8px;padding:10px;margin:0 0 12px;text-align:left}
+.pc .pcpin{width:150px;padding:10px;font-size:22px;text-align:center;letter-spacing:4px;border:2px solid var(--green-dark);border-radius:8px;margin-bottom:10px}
+.pc .pcerr{color:#b91c1c;font-weight:700;font-size:13px;min-height:18px;margin-bottom:6px}
+.pc .pclabel{display:block;text-align:left;font-weight:700;font-size:13px;margin:10px 0 4px;color:var(--green-dark)}
+.pc .pcfilter{width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #ddd;border-radius:8px;font-size:16px;margin-bottom:8px}
+.pc .pcnew{border-top:1px dashed #d1d5db;margin-top:14px;padding-top:10px}
+.pc .pcnew input[type=text],.pc .pcnew input[type=number]{width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #ddd;border-radius:8px;font-size:16px;margin-bottom:8px}
+.pc .pcstafflink{display:block;margin:12px auto 0;background:none;border:none;color:#6b7280;font-size:12px;text-decoration:underline;cursor:pointer}
 .pc .remember{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--green-dark);margin:0 0 10px}
 
 /* tabs */
@@ -260,12 +268,31 @@ h2.vt{font-size:18px;margin:2px 0 10px;color:var(--green-dark)}
         <div class="card-body">
           <div class="logo-area"><img class="logo-img" src="pointcard-logo.png" alt="AREA 55"></div>
           <div class="divider"></div>
-          <div id="pcSelectScreen" class="screen active">
+          <div id="pcLockScreen" class="screen active">
             <div class="select-screen">
-              <h2>お客様を選択</h2>
-              <select id="pcSelect"><option value="">読み込み中...</option></select>
-              <label class="remember"><input type="checkbox" id="pcRemember" checked>この端末で次回から自分のカードを開く</label>
-              <button class="btn" id="pcSelectBtn" type="button">ポイントカードを表示</button>
+              <h2>ポイントカード</h2>
+              <p class="pcnote">ポイントカードの初回登録は店舗スタッフが行います。ご来店時にスタッフへスマホをお渡しください。</p>
+              <div class="pclabel" style="text-align:center">スタッフ用 暗証番号</div>
+              <input class="pcpin" type="password" id="pcPin" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="スタッフ用暗証番号"><br>
+              <div class="pcerr" id="pcPinErr"></div>
+              <button class="btn" id="pcPinBtn" type="button">スタッフ認証</button>
+            </div>
+          </div>
+          <div id="pcStaffScreen" class="screen">
+            <div class="select-screen">
+              <h2>スタッフ設定：このスマホに登録する会員</h2>
+              <input class="pcfilter" type="search" id="pcFilter" placeholder="名前で絞り込む" autocomplete="off">
+              <select id="pcSelect" size="6"><option value="">読み込み中...</option></select>
+              <div class="pcerr" id="pcStaffErr"></div>
+              <button class="btn" id="pcSelectBtn" type="button">このスマホに登録する</button>
+              <div class="pcnew">
+                <div class="pclabel">新しい会員を登録する場合</div>
+                <input type="text" id="pcNewName" placeholder="お名前" maxlength="30" autocomplete="off">
+                <input type="number" id="pcNewPoints" placeholder="初期ポイント（例：130）" min="0" inputmode="numeric">
+                <button class="btn btn-secondary" id="pcNewBtn" type="button">新規登録してこのスマホに登録する</button>
+              </div>
+              <button class="btn btn-secondary" id="pcUnlinkBtn" type="button" style="display:none">このスマホの登録を解除する</button>
+              <button class="btn btn-secondary" id="pcStaffClose" type="button">閉じる</button>
             </div>
           </div>
           <div id="pcCardScreen" class="screen">
@@ -283,7 +310,7 @@ h2.vt{font-size:18px;margin:2px 0 10px;color:var(--green-dark)}
                 <button type="submit" class="btn">ポイントを使う</button>
               </form>
               <ul class="history-list" id="pcHistory"></ul>
-              <button class="btn btn-secondary" id="pcBack" type="button">別のお客様を選択</button>
+              <button class="pcstafflink" id="pcSwitch" type="button">別の会員に切り替え／解除（スタッフ用）</button>
             </div>
           </div>
           <div class="footer-text">AREA 55<div class="footer-sub">メシと酒とスポーツ観戦</div></div>
@@ -673,6 +700,7 @@ document.getElementById("resSubmit").onclick = async () => {
   if (!pickTime) return showErr("来店時間を選んでください。");
   if (!name) return showErr("お名前を入力してください。");
   if (!/^[0-9０-９+\-ー() ]{10,}$/.test(phone)) return showErr("電話番号を正しく入力してください。");
+  saveProfile(name, phone);   // 入力が正しければ、この端末に記憶して次回の初期値にする
   if (isClosed()) return showErr("本日のランチは臨時休業のため、予約を受け付けておりません。");
   if (!slotOpen(pickTime)) return showErr("この時間は受付を終了しました。");
   const btn = document.getElementById("resSubmit"); btn.disabled = true;
@@ -718,7 +746,7 @@ document.getElementById("resSubmit").onclick = async () => {
       seat = unitKey(seatsSel);
     }
     localStorage.setItem(myResKey(), JSON.stringify({id, seat, seats: seatsSel.slice(), time:pickTime, people:pickPeople, name, token, status:"booked"}));
-    document.getElementById("resName").value = ""; document.getElementById("resPhone").value = "";
+    fillProfile();   // 送信後も記憶した名前・電話番号を入れておく
     pickPeople = null; pickTime = null; pickUnit = null;
     store.emit();
   } catch (e) {
@@ -727,8 +755,11 @@ document.getElementById("resSubmit").onclick = async () => {
 };
 
 /* ===================== ③ ポイントカード（既存仕様を統合） ===================== */
-const PC_KEY = "area55-app-pointcard-id";
+const PC_KEY = DEMO ? "area55-demo-pointcard-id" : "area55-app-pointcard-id";
+const STAFF_PIN = "5555";   // 既存のスタッフ用ポイントカード（area55_pointcard_staff_firebase.html）と同じ暗証番号
 let pcId = null, pcUnsub = null;
+let pcStaffList = [];       // スタッフ認証中だけ保持する会員一覧（閉じたら破棄）
+let pcStaffUnsub = null;
 const demoCustomers = [
   {id:"demo-c1", name:"デモ 太郎", points:87, initialPoints:130, history:[{date:"2026-12-12", amount:2000, deduct:2, remaining:87},{date:"2026-11-28", amount:1000, deduct:1, remaining:89}]},
   {id:"demo-c2", name:"デモ 花子", points:120, initialPoints:130, history:[]}
@@ -736,11 +767,7 @@ const demoCustomers = [
 function pcFmt(n){ return Number(n).toLocaleString("ja-JP"); }
 function pcScreen(id){ document.querySelectorAll(".pc .screen").forEach(s => s.classList.remove("active")); document.getElementById(id).classList.add("active"); }
 function pcSync(t){ document.getElementById("pcSync").textContent = t; }
-function pcFillSelect(list){
-  const sel = document.getElementById("pcSelect");
-  sel.innerHTML = '<option value="">お客様を選択</option>';
-  list.forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = (c.name || "名前なし") + " (" + (c.points||0) + "pt)"; sel.appendChild(o); });
-}
+function pcSavedId(){ try { return localStorage.getItem(PC_KEY) || ""; } catch(e) { return ""; } }
 function pcRender(c){
   document.getElementById("pcName").textContent = c.name || "名前なし";
   document.getElementById("pcPoints").textContent = c.points || 0;
@@ -754,42 +781,114 @@ function pcRender(c){
     list.appendChild(li);
   });
 }
-function pcLoadCustomers(){
-  if (DEMO) { pcFillSelect(demoCustomers); pcSync("デモ表示"); return Promise.resolve(demoCustomers.map(c=>c.id)); }
-  if (!db) { pcSync("接続エラー"); return Promise.resolve([]); }
-  return new Promise(resolve => {
-    db.collection("customers").orderBy("name").onSnapshot(snap => {
-      const list = []; snap.forEach(d => list.push({id:d.id, ...d.data()}));
-      pcFillSelect(list); pcSync("同期中 ✓"); resolve(list.map(c=>c.id));
-    }, err => { pcSync("接続エラー"); console.error(err); resolve([]); });
-  });
+function pcStopOwn(){ if (pcUnsub) { pcUnsub(); pcUnsub = null; } }
+function pcShowLock(){
+  pcStopOwn(); pcId = null;
+  pcClearStaff();
+  document.getElementById("pcName").textContent = "";
+  document.getElementById("pcHistory").innerHTML = "";
+  document.getElementById("pcPin").value = "";
+  document.getElementById("pcPinErr").textContent = "";
+  pcScreen("pcLockScreen");
+  pcSync(DEMO ? "デモ表示" : "");
 }
+/* 本人の会員ドキュメントだけを読む（一覧は読まない） */
 function pcOpen(id){
   pcId = id;
-  if (pcUnsub) { pcUnsub(); pcUnsub = null; }
+  pcStopOwn();
   if (DEMO) {
     const c = demoCustomers.find(x => x.id === id);
-    if (!c) { pcScreen("pcSelectScreen"); return; }
-    pcRender(c);
+    if (!c) { try { localStorage.removeItem(PC_KEY); } catch(e){} pcShowLock(); return; }
+    pcRender(c); pcSync("デモ表示");
   } else {
-    pcUnsub = db.collection("customers").doc(id).onSnapshot(doc => {
-      if (!doc.exists) { alert("データが見つかりません"); pcScreen("pcSelectScreen"); return; }
-      pcRender(doc.data());
-    });
+    if (!db) { pcSync("接続エラー"); }
+    else pcUnsub = db.collection("customers").doc(id).onSnapshot(doc => {
+      if (!doc.exists) { try { localStorage.removeItem(PC_KEY); } catch(e){} pcShowLock(); return; }
+      pcRender(doc.data()); pcSync("同期中 ✓");
+    }, () => pcSync("接続エラー"));
   }
   pcScreen("pcCardScreen");
 }
+/* ---- スタッフ認証 ---- */
+function pcCheckPin(){
+  const v = document.getElementById("pcPin").value.trim();
+  if (v !== STAFF_PIN) { document.getElementById("pcPinErr").textContent = "暗証番号が違います"; document.getElementById("pcPin").value = ""; return; }
+  document.getElementById("pcPinErr").textContent = "";
+  document.getElementById("pcPin").value = "";
+  pcOpenStaff();
+}
+document.getElementById("pcPinBtn").onclick = pcCheckPin;
+document.getElementById("pcPin").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); pcCheckPin(); } });
+function pcFillStaffSelect(){
+  const sel = document.getElementById("pcSelect");
+  const q = document.getElementById("pcFilter").value.trim();
+  const cur = pcSavedId();
+  sel.innerHTML = "";
+  const list = pcStaffList.filter(c => !q || String(c.name || "").includes(q));
+  if (!list.length) { sel.innerHTML = '<option value="">該当する会員がいません</option>'; return; }
+  list.forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = (c.name || "名前なし") + " (" + (c.points||0) + "pt)" + (c.id === cur ? "　★このスマホに登録中" : ""); sel.appendChild(o); });
+  if (cur && list.some(c => c.id === cur)) sel.value = cur;
+}
+document.getElementById("pcFilter").oninput = pcFillStaffSelect;
+function pcOpenStaff(){
+  pcStopOwn();
+  document.getElementById("pcFilter").value = "";
+  document.getElementById("pcStaffErr").textContent = "";
+  document.getElementById("pcNewName").value = "";
+  document.getElementById("pcNewPoints").value = "";
+  document.getElementById("pcUnlinkBtn").style.display = pcSavedId() ? "" : "none";
+  document.getElementById("pcSelect").innerHTML = '<option value="">読み込み中...</option>';
+  pcScreen("pcStaffScreen");
+  if (DEMO) { pcStaffList = demoCustomers.map(c => ({...c})); pcFillStaffSelect(); pcSync("デモ表示"); return; }
+  if (!db) { pcSync("接続エラー"); return; }
+  if (pcStaffUnsub) pcStaffUnsub();
+  pcStaffUnsub = db.collection("customers").orderBy("name").onSnapshot(snap => {
+    pcStaffList = []; snap.forEach(d => pcStaffList.push({id:d.id, ...d.data()}));
+    pcFillStaffSelect(); pcSync("同期中 ✓");
+  }, err => { pcSync("接続エラー"); console.error(err); });
+}
+/* スタッフ画面を閉じ、一覧データと購読を破棄する */
+function pcClearStaff(){
+  if (pcStaffUnsub) { pcStaffUnsub(); pcStaffUnsub = null; }
+  pcStaffList = [];
+  const sel = document.getElementById("pcSelect"); if (sel) sel.innerHTML = "";
+  const f = document.getElementById("pcFilter"); if (f) f.value = "";
+}
+function pcLeaveStaff(){
+  pcClearStaff();
+  const saved = pcSavedId();
+  if (saved) pcOpen(saved); else pcShowLock();
+}
+function pcBind(id){
+  try { localStorage.setItem(PC_KEY, id); } catch(e){}
+  pcClearStaff();
+  pcOpen(id);
+}
 document.getElementById("pcSelectBtn").onclick = () => {
   const id = document.getElementById("pcSelect").value;
-  if (!id) { alert("お客様を選択してください"); return; }
-  if (document.getElementById("pcRemember").checked) localStorage.setItem(PC_KEY, id); else localStorage.removeItem(PC_KEY);
-  pcOpen(id);
+  if (!id) { document.getElementById("pcStaffErr").textContent = "会員を選択してください"; return; }
+  pcBind(id);
 };
-document.getElementById("pcBack").onclick = () => {
-  if (pcUnsub) pcUnsub(); pcUnsub = null; pcId = null;
-  localStorage.removeItem(PC_KEY);
-  pcScreen("pcSelectScreen"); pcLoadCustomers();
+document.getElementById("pcNewBtn").onclick = async () => {
+  const err = document.getElementById("pcStaffErr");
+  const name = document.getElementById("pcNewName").value.trim();
+  const pts = parseInt(document.getElementById("pcNewPoints").value, 10);
+  if (!name) { err.textContent = "お名前を入力してください"; return; }
+  const points = isNaN(pts) ? 0 : Math.max(0, pts);
+  if (DEMO) { const id = "demo-new-" + Date.now(); demoCustomers.push({id, name, points, initialPoints: points || 130, history: []}); pcBind(id); return; }
+  if (!ALLOW_WRITE || !db) { err.textContent = "試作版のため、新しい会員の登録はできません。既存の会員から選んでください。"; return; }
+  try {
+    const ref = await db.collection("customers").add({ name, points, initialPoints: points || 130, history: [] });
+    pcBind(ref.id);
+  } catch(e) { err.textContent = "登録できませんでした。通信を確認してください。"; }
 };
+document.getElementById("pcUnlinkBtn").onclick = () => {
+  try { localStorage.removeItem(PC_KEY); } catch(e){}
+  pcClearStaff();
+  pcShowLock();
+};
+document.getElementById("pcStaffClose").onclick = pcLeaveStaff;
+document.getElementById("pcSwitch").onclick = () => { pcShowLock(); document.getElementById("pcPin").focus(); };
 document.getElementById("pcUseForm").onsubmit = async e => {
   e.preventDefault();
   if (!pcId) return;
@@ -817,12 +916,26 @@ document.getElementById("pcUseForm").onsubmit = async e => {
   await ref.update({ points: newPoints, history: history.slice(0, 50) });
   document.getElementById("pcUseAmount").value = "";
 };
-async function pcInit(){
+function pcInit(){
   document.getElementById("pcUseDate").value = new Date().toLocaleDateString("sv-SE", {timeZone:"Asia/Tokyo"});
-  if (DEMO) { pcLoadCustomers(); pcOpen("demo-c1"); return; }
-  const ids = await pcLoadCustomers();
-  const saved = localStorage.getItem(PC_KEY);
-  if (saved && ids.includes(saved)) pcOpen(saved);
+  const saved = pcSavedId();
+  if (saved) pcOpen(saved); else pcShowLock();
+}
+
+/* ===================== v6: 予約フォームの名前・電話番号を端末に記憶 ===================== */
+const PROFILE_KEY = DEMO ? "area55-demo-reserve-profile" : "area55-reserve-profile";
+function saveProfile(name, phone){ try { localStorage.setItem(PROFILE_KEY, JSON.stringify({name, phone})); } catch(e){} }
+["resName","resPhone"].forEach(id => document.getElementById(id).addEventListener("change", () => {
+  const name = document.getElementById("resName").value.trim(), phone = document.getElementById("resPhone").value.trim();
+  if (name && /^[0-9０-９+\-ー() ]{10,}$/.test(phone)) saveProfile(name, phone);
+}));
+function fillProfile(){
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null"); } catch(e){}
+  if (!p) return;
+  const n = document.getElementById("resName"), t = document.getElementById("resPhone");
+  if (p.name) n.value = p.name;
+  if (p.phone) t.value = p.phone;
 }
 
 /* ===================== タブ ===================== */
@@ -989,6 +1102,7 @@ startTomorrowSync();
 applyDemoClosed();
 renderSeats(); renderReserve(); renderClosed();
 pcInit();
+fillProfile();
 initPush();
 showTab((location.hash || "#seats").slice(1));
 setInterval(() => { renderSeats(); renderReserve(); }, 30000);
