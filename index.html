@@ -221,13 +221,7 @@ function googleTranslateElementInit() {
   <h2 id="latest-title">最新情報</h2>
   <ul class="news-list" id="latestNewsList">
     <!-- 新しいお知らせは、この下に <li class="news-item"> … </li> を追加してください（新しいものを上に） -->
-    <li class="news-item news-item--alert">
-      <div class="news-meta"><time datetime="2026-12-19">2026.12.19（土）</time><span class="news-tag">貸切営業</span></div>
-      <div class="news-body">
-        <p class="news-main">本日12月19日（土）は21:00まで団体様貸切営業となります。</p>
-        <p class="news-sub">21:00以降は通常営業いたします。ご不便をおかけしますが、よろしくお願いいたします。</p>
-      </div>
-    </li>
+    <li class="news-item news-item--empty"><div class="news-body"><p class="news-main" style="text-align:center;opacity:.85">現在、特別なお知らせはありません。</p></div></li>
   </ul>
 </section>
 
@@ -587,10 +581,26 @@ try {
     return out;
   }
 
+  // 当日限定のお知らせ（貸切営業・臨時休業・営業時間変更）は、日付が今日（JST）より前なら自動で非表示
+  const DAY_ONLY_TAGS = ["貸切営業", "臨時休業", "営業時間変更"];
+  function todayJstYmd(){
+    return new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Tokyo", year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date());
+  }
+  function isExpiredDayNews(it){
+    if (!it) return false;
+    const tag = String(it.tag || "");
+    if (!DAY_ONLY_TAGS.some(t => tag.indexOf(t) !== -1)) return false;
+    const d = String(it.date || "");
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) && d < todayJstYmd();
+  }
   function renderNewsList(items){
     const ul = document.getElementById("latestNewsList");
-    if (!ul || !Array.isArray(items) || !items.length) return;
-    const sorted = items.slice().sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
+    if (!ul || !Array.isArray(items)) return;
+    const sorted = items.filter(it => !isExpiredDayNews(it)).sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
+    if (!sorted.length) {
+      ul.innerHTML = '<li class="news-item news-item--empty"><div class="news-body"><p class="news-main" style="text-align:center;opacity:.85">現在、特別なお知らせはありません。</p></div></li>';
+      return;
+    }
     ul.innerHTML = sorted.map(it =>
       '<li class="news-item' + (it.alert ? ' news-item--alert' : '') + '">' +
         '<div class="news-meta"><time datetime="' + esc(it.date||"") + '">' + esc(fmtDateJp(it.date)) + '</time>' +
@@ -717,7 +727,7 @@ try {
         }
       };
       renderLiveStatus(demoStatus);
-      fetch("./news.json").then(r => r.ok ? r.json() : null).then(j => { if (j && j.items) renderNewsList(j.items); }).catch(() => {});
+      fetch("./news.json").then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.items)) renderNewsList(j.items); }).catch(() => {});
       return;
     }
 
@@ -736,7 +746,7 @@ try {
       const r = await fetch(BASE + "/site-news");
       if (r.ok) {
         const doc = fromFsDoc(await r.json());
-        if (doc && Array.isArray(doc.items) && doc.items.length) {
+        if (doc && Array.isArray(doc.items)) {
           renderNewsList(doc.items);
           newsLoadedFromDb = true;
         }
@@ -747,7 +757,7 @@ try {
         const r = await fetch("./news.json?t=" + Math.floor(Date.now()/60000));
         if (r.ok) {
           const j = await r.json();
-          if (j && Array.isArray(j.items) && j.items.length) renderNewsList(j.items);
+          if (j && Array.isArray(j.items)) renderNewsList(j.items);
         }
       } catch(e) {}
     }

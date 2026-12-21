@@ -2002,16 +2002,7 @@ function fmtClockJp(ms){
   return new Intl.DateTimeFormat("ja-JP", {timeZone:"Asia/Tokyo", hour:"2-digit", minute:"2-digit", hour12:false}).format(new Date(ms));
 }
 
-const DEFAULT_NEWS = [
-  {
-    id: "2026-12-19-kashikiri",
-    date: "2026-12-19",
-    tag: "貸切営業",
-    alert: true,
-    title: "本日12月19日（土）は21:00まで団体様貸切営業となります。",
-    body: "21:00以降は通常営業いたします。ご不便をおかけしますが、よろしくお願いいたします。"
-  }
-];
+const DEFAULT_NEWS = [];
 const DEMO_DINNER_KEY = "area55-demo-dinner-" + DAY;
 const DEMO_NEWS_KEY = "area55-demo-news";
 
@@ -2068,15 +2059,27 @@ function startNewsSync(){
   db.collection("lunchSeatStatus").doc("site-news").onSnapshot(s => {
     if (s.exists && Array.isArray(s.data().items)) {
       store._newsFromDb = true;
-      store.news = s.data().items.length ? s.data().items : DEFAULT_NEWS.slice();
+      store.news = s.data().items;
       renderNews();
       renderHome();
     }
   }, () => {});
 }
 
+// 当日限定のお知らせ（貸切営業・臨時休業・営業時間変更）は、日付が今日（JST）より前なら自動で非表示
+const DAY_ONLY_TAGS = ["貸切営業", "臨時休業", "営業時間変更"];
+function todayJstYmd(){
+  return new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Tokyo", year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date());
+}
+function isExpiredDayNews(it){
+  if (!it) return false;
+  const tag = String(it.tag || "");
+  if (!DAY_ONLY_TAGS.some(t => tag.indexOf(t) !== -1)) return false;
+  const d = String(it.date || "");
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) && d < todayJstYmd();
+}
 function sortedNews(){
-  return (store.news || []).slice().sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
+  return (store.news || []).filter(it => it && !isExpiredDayNews(it)).slice().sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
 }
 
 function renderNews(){
@@ -2084,7 +2087,7 @@ function renderNews(){
   if (!list) return;
   const items = sortedNews();
   if (!items.length) {
-    list.innerHTML = '<div class="news-card"><div class="nc-title">現在お知らせはありません。</div></div>';
+    list.innerHTML = '<div class="news-card"><div class="nc-title">現在、特別なお知らせはありません。</div></div>';
     return;
   }
   list.innerHTML = items.map(it =>

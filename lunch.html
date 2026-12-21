@@ -3143,16 +3143,7 @@ const DINNER_SEAT_IDS = ["T1","T2","BOX","C1","C2","C3","C4","C5","C6"]; // 夜�
 const DINNER_LABELS = { T1:"T1<small class=\"dcap\">最大5名</small>", T2:"T2<small class=\"dcap\">最大5名</small>", BOX:"BOX<small class=\"dcap\">最大7名</small>", C1:"C1", C2:"C2", C3:"C3", C4:"C4", C5:"C5", C6:"C6" };
 const DEMO_DINNER_KEY = "area55-demo-dinner-" + DAY;
 const DEMO_NEWS_KEY = "area55-demo-news";
-const DEFAULT_SITE_NEWS = [
-  {
-    id: "2026-12-19-kashikiri",
-    date: "2026-12-19",
-    tag: "貸切営業",
-    alert: true,
-    title: "本日12月19日（土）は21:00まで団体様貸切営業となります。",
-    body: "21:00以降は通常営業いたします。ご不便をおかけしますが、よろしくお願いいたします。"
-  }
-];
+const DEFAULT_SITE_NEWS = [];
 
 function emptyDinnerObj(){
   const s = {};
@@ -3370,7 +3361,7 @@ function startV9StaffSync(){
   }, () => {});
   db.collection("lunchSeatStatus").doc("site-news").onSnapshot(s => {
     if (s.exists && Array.isArray(s.data().items)) {
-      siteNewsItems = s.data().items.length ? s.data().items : DEFAULT_SITE_NEWS.slice();
+      siteNewsItems = s.data().items;
       renderNewsModal();
     }
   }, () => {});
