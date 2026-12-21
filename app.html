@@ -574,6 +574,32 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
 .bc-actions{display:flex;flex-direction:column;gap:8px}
 .bc-cta{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px 14px;border-radius:10px;border:2px solid #f5c518;background:#f5c518;color:#0a3d2c;font-size:14.5px;font-weight:900;text-decoration:none;cursor:pointer;box-sizing:border-box}
 .bc-close{width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #357056;background:rgba(255,255,255,.08);color:#e6f1ea;font-size:14px;font-weight:900;cursor:pointer}
+
+/* ===== v14: 夜予約 最大30名・貸切希望・複数席選択 ===== */
+.dn-people-stepper{display:flex;align-items:center;gap:8px;margin-top:8px}
+.dn-step-btn{width:42px;height:42px;border-radius:10px;border:1.5px solid #f5c518;background:rgba(245,197,24,.14);color:#f5c518;font-size:20px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+.dn-step-btn:disabled{opacity:.38;cursor:not-allowed}
+.dn-people-sel{flex:1;height:42px;padding:0 12px;border-radius:10px;border:1.5px solid #1f5a40;background:#07140f;color:#fff;font-size:15px;font-weight:900;font-family:inherit;color-scheme:dark}
+.dn-people-sel:focus{outline:none;border-color:#f5c518}
+.dn-charter-box{margin-top:10px;padding:11px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(245,197,24,.14),rgba(215,38,61,.14));border:1.5px solid rgba(245,197,24,.6)}
+.dn-charter-btn{width:100%;padding:12px 14px;border-radius:10px;border:2px solid #f5c518;background:rgba(7,20,15,.85);color:#fff6c9;font-size:14.5px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,background .15s}
+.dn-charter-btn:active{transform:scale(.98)}
+.dn-charter-btn.on{background:linear-gradient(135deg,#f5c518,#d97706);border-color:#fde047;color:#07140f;box-shadow:0 0 18px rgba(245,197,24,.35)}
+.dn-charter-sub{font-size:11.5px;color:#fff6c9;font-weight:700;margin-top:6px;line-height:1.5}
+.dn-seat-mode-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.dn-mode-btn{padding:10px 8px;border-radius:10px;border:1.5px solid #1f5a40;background:#07140f;color:#b4cdbd;font-size:12.5px;font-weight:900;cursor:pointer;text-align:center;line-height:1.3}
+.dn-mode-btn.on{border-color:#f5c518;background:rgba(245,197,24,.16);color:#f5c518}
+.dn-manual-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:6px}
+.dn-mseat{padding:9px 6px;border-radius:9px;border:1.5px solid #2b6e50;background:#07140f;color:#e6f1ea;font-size:12px;font-weight:900;cursor:pointer;text-align:center;line-height:1.3;display:flex;flex-direction:column;align-items:center;gap:2px}
+.dn-mseat small{font-size:10.5px;color:#9cc2ad;font-weight:700}
+.dn-mseat.on{background:#f5c518;border-color:#fde047;color:#07140f;box-shadow:0 0 12px rgba(245,197,24,.3)}
+.dn-mseat.on small{color:#0a3d2c}
+.dn-mseat:disabled{background:rgba(255,255,255,.05);border-color:#374151;color:#6b7280;cursor:not-allowed;opacity:.65}
+.dn-mseat:disabled small{color:#6b7280}
+.dn-manual-cap{margin-top:8px;padding:8px 11px;border-radius:8px;font-size:12.5px;font-weight:800;line-height:1.5;background:rgba(0,0,0,.28);border:1px solid #1f5a40;color:#e6f1ea}
+.dn-manual-cap.ok{border-color:#10b981;color:#a7f3d0}
+.dn-manual-cap.short{border-color:#f59e0b;color:#fde68a}
+.dn-charter-tag{display:inline-block;background:#d7263d;color:#fff;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -771,10 +797,11 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
       <span class="sd-badge">夜営業</span>
     </div>
 
-    <div class="rule"><b>1〜7名様</b>の夜の直接予約をアプリ内で受け付けます（17:00〜22:00・30分刻み）。
+    <div class="rule"><b>1〜30名様</b>の夜の直接予約をアプリ内で受け付けます（17:00〜22:00・30分刻み）。
       <ul class="rules">
         <li><b>夜のお席（全9席）</b>：カウンター6席・テーブル1（最大5名）・テーブル2（最大5名）・ボックス席（最大7名）</li>
-        <li><b>8名様以上・貸切（最大30名様）</b>：<a href="tel:0962004698" style="color:#f5c518;font-weight:900">096-200-4698</a> までお電話ください</li>
+        <li><b>複数席・貸切対応</b>：大人数は複数席の自動組み合わせ／手動での複数席選択が可能。<b>10名様以上は「貸切を希望」</b>も選べます（最大30名様）</li>
+        <li><b>31名様以上のご相談</b>：<a href="tel:0962004698" style="color:#f5c518;font-weight:900">096-200-4698</a> までお電話ください</li>
         <li><b>定休日</b>：月曜定休（日曜は予約営業・要相談）／全席喫煙可能（20歳未満入場不可）</li>
       </ul>
     </div>
@@ -791,8 +818,17 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
         <div id="dnDayNote" class="dn-day-note" style="display:none"></div>
       </div>
       <div class="field">
-        <label class="fl">② 人数</label>
+        <label class="fl">② 人数（1〜30名様）</label>
         <div class="chips" id="dnPeopleChips"></div>
+        <div class="dn-people-stepper">
+          <button type="button" class="dn-step-btn" id="dnPeopleMinus" aria-label="人数を1名減らす">−</button>
+          <select class="dn-people-sel" id="dnPeopleSelect" aria-label="人数を選ぶ"></select>
+          <button type="button" class="dn-step-btn" id="dnPeoplePlus" aria-label="人数を1名増やす">＋</button>
+        </div>
+        <div class="dn-charter-box" id="dnCharterBox" style="display:none">
+          <button type="button" class="dn-charter-btn" id="dnCharterBtn">🎉 貸切を希望する（全9席・最大30名様）</button>
+          <div class="dn-charter-sub" id="dnCharterSub">10名様以上から貸切のご希望を承ります（全9席が空いている時間帯のみ選択可能）。</div>
+        </div>
       </div>
       <div class="field">
         <label class="fl">③ 来店時間（17:00〜22:00）</label>
@@ -800,8 +836,19 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
         <div class="muted" style="margin-top:6px">灰色の時間は満席または受付終了です。</div>
       </div>
       <div class="field">
-        <label class="fl">④ ご希望のお席</label>
-        <div class="chips" id="dnSeatTypeChips"></div>
+        <label class="fl">④ ご希望のお席（複数選択可）</label>
+        <div class="dn-seat-mode-row" id="dnSeatModeRow">
+          <button type="button" class="dn-mode-btn on" id="dnModeAutoBtn">✨ おまかせ<br><small style="font-weight:700">自動で組み合わせ</small></button>
+          <button type="button" class="dn-mode-btn" id="dnModeManualBtn">👆 空き席を自分で選ぶ<br><small style="font-weight:700">複数席タップOK</small></button>
+        </div>
+        <div id="dnAutoTypeWrap">
+          <div class="chips" id="dnSeatTypeChips"></div>
+        </div>
+        <div id="dnManualSeatWrap" style="display:none">
+          <div class="dn-manual-grid" id="dnManualSeatsGrid"></div>
+          <div class="dn-manual-cap" id="dnManualCapInfo">時間を選ぶと空き席をタップして複数選択できます。</div>
+        </div>
+        <div id="dnCharterSeatNote" class="dn-manual-cap ok" style="display:none">🎉 貸切希望ONのため、全9席（テーブル1・テーブル2・ボックス・カウンター1〜6）を一括確保します。</div>
       </div>
       <div id="dnAssignResult" class="result info">日付・人数・来店時間を選んでください。</div>
       <div class="field">
@@ -2080,11 +2127,16 @@ const MY_DN_RES_KEY = DEMO ? "area55-demo-my-dinner-res-v1" : "area55-my-dinner-
 const DEMO_DN_RES_PREFIX = "area55-demo-dinner-resv-";
 const DN_OVERLAP_MIN = 120; // 2時間枠で重複防止
 
+const ALL_DINNER_SEAT_IDS = ["T1","T2","BOX","C1","C2","C3","C4","C5","C6"];
+const DN_SEAT_SHORT = { T1:"テーブル1", T2:"テーブル2", BOX:"ボックス", C1:"C1", C2:"C2", C3:"C3", C4:"C4", C5:"C5", C6:"C6" };
 const dnForm = {
   date: DAY,
   people: 2,
   time: null,
-  seatType: "any", // any | counter | table | box
+  seatType: "any",    // any | counter | table | box (used in auto mode for <=7)
+  seatMode: "auto",   // auto | manual
+  manualSeats: [],    // array of seat ids selected by user in manual mode
+  charter: false,     // 貸切希望 (available for >=10, auto-ON for >=24)
   submitting: false,
   confirmCancelId: null
 };
@@ -2114,11 +2166,21 @@ function dnSeatIdsOf(r){
   if (Array.isArray(r.seats) && r.seats.length) return r.seats;
   return r.seat ? [r.seat] : [];
 }
-function dnSeatsLabel(ids){
+function dnSeatsLabel(ids, isCharter){
   if (!ids || !ids.length) return "";
+  if (isCharter || ids.length >= ALL_DINNER_SEAT_IDS.length) return "全9席（貸切・最大30名）";
   if (ids.length === 1) return DN_SEAT_LABEL[ids[0]] || ids[0];
   if (ids.every(x => x.startsWith("C"))) return "カウンター " + ids.map(x => x.slice(1) + "番").join("・");
-  return ids.map(x => DN_SEAT_LABEL[x] || x).join("＋");
+  const nonC = ids.filter(x => !x.startsWith("C")).map(x => DN_SEAT_SHORT[x] || x);
+  const cs = ids.filter(x => x.startsWith("C")).map(x => x.slice(1) + "番");
+  const parts = nonC.slice();
+  if (cs.length) parts.push("カウンター" + cs.join("・"));
+  return parts.join("＋");
+}
+function dnSeatsCapacity(ids){
+  if (!ids || !ids.length) return 0;
+  if (ids.length >= ALL_DINNER_SEAT_IDS.length) return 30;
+  return ids.reduce((s, id) => s + (DN_SEAT_CAP[id] || 0), 0);
 }
 function loadMyDinnerRes(){
   try {
@@ -2244,13 +2306,27 @@ function dnAllowedSeatTypes(people){
   if (people <= 1) return ["any","counter","table"];
   if (people === 2) return ["any","table","counter","box"];
   if (people <= 5) return ["any","table","box"];
-  return ["any","box"];
+  if (people <= 7) return ["any","box","table"];
+  return ["any"];
 }
 
-function dnAssignSeats(date, people, timeStr, seatType){
+function dnFreeSeatsAt(date, timeStr){
+  return ALL_DINNER_SEAT_IDS.filter(id => dnIsSeatFree(id, date, timeStr));
+}
+
+function dnAll9FreeAt(date, timeStr){
+  return ALL_DINNER_SEAT_IDS.every(id => dnIsSeatFree(id, date, timeStr));
+}
+
+function dnAssignSeats(date, people, timeStr, seatType, wantCharter){
   if (!date || !people || !timeStr) return null;
   if (ymdWeekday(date) === 1) return null; // 月曜定休
   if (date === DAY && hm2min(timeStr) < nowMin()) return null;
+
+  const isCharter = !!(wantCharter && people >= 10) || people >= 24;
+  if (isCharter) {
+    return dnAll9FreeAt(date, timeStr) ? ALL_DINNER_SEAT_IDS.slice() : null;
+  }
 
   const freeCounters = ["C1","C2","C3","C4","C5","C6"].filter(id => dnIsSeatFree(id, date, timeStr));
   const freeAdj2 = [];
@@ -2264,10 +2340,12 @@ function dnAssignSeats(date, people, timeStr, seatType){
   const tryCounter = () => {
     if (people === 1 && freeCounters.length) return [freeCounters[0]];
     if (people === 2 && freeAdj2.length) return freeAdj2[0];
+    if (people <= freeCounters.length) return freeCounters.slice(0, people);
     return null;
   };
   const tryTable = () => {
     if (people <= 5 && freeTables.length) return [freeTables[0]];
+    if (people <= 10 && freeTables.length >= 2) return ["T1","T2"];
     return null;
   };
   const tryBox = () => {
@@ -2275,15 +2353,51 @@ function dnAssignSeats(date, people, timeStr, seatType){
     return null;
   };
 
-  if (seatType === "counter") return tryCounter();
-  if (seatType === "table") return tryTable();
-  if (seatType === "box") return tryBox();
+  if (people <= 7) {
+    if (seatType === "counter") return tryCounter();
+    if (seatType === "table") return tryTable();
+    if (seatType === "box") return tryBox();
+    if (people === 1) return tryCounter() || tryTable();
+    if (people === 2) return tryTable() || tryCounter() || tryBox();
+    if (people <= 5) return tryTable() || tryBox();
+    return tryBox() || tryTable();
+  }
 
-  // any (おまかせ)
-  if (people === 1) return tryCounter() || tryTable();
-  if (people === 2) return tryTable() || tryCounter() || tryBox();
-  if (people <= 5) return tryTable() || tryBox();
-  return tryBox();
+  // 8〜23名: 複数席の最適自動組み合わせ（テーブル・BOX優先＋必要最小限のカウンター）
+  const bigSeats = [];
+  if (freeBox.length) bigSeats.push("BOX");
+  freeTables.forEach(t => bigSeats.push(t));
+
+  // Enumerate all subsets of bigSeats (at most 8 subsets), add minimum freeCounters if needed
+  let best = null;
+  const nBig = bigSeats.length;
+  for (let mask = 0; mask < (1 << nBig); mask++) {
+    const picked = [];
+    let cap = 0;
+    for (let i = 0; i < nBig; i++) {
+      if (mask & (1 << i)) { picked.push(bigSeats[i]); cap += DN_SEAT_CAP[bigSeats[i]]; }
+    }
+    const needC = Math.max(0, people - cap);
+    if (needC > freeCounters.length) continue;
+    const combo = picked.concat(freeCounters.slice(0, needC));
+    const totalCap = cap + needC;
+    const score = needC * 100 + combo.length * 10 + (totalCap - people);
+    if (!best || score < best.score) best = { combo, score };
+  }
+  return best ? best.combo : null;
+}
+
+function dnGetSelectedSeats(){
+  if (!dnForm.time) return null;
+  if (dnForm.charter || dnForm.people >= 24) {
+    return dnAssignSeats(dnForm.date, dnForm.people, dnForm.time, "any", true);
+  }
+  if (dnForm.seatMode === "manual") {
+    const valid = dnForm.manualSeats.filter(id => dnIsSeatFree(id, dnForm.date, dnForm.time));
+    const cap = dnSeatsCapacity(valid);
+    return (valid.length && cap >= dnForm.people) ? valid : null;
+  }
+  return dnAssignSeats(dnForm.date, dnForm.people, dnForm.time, dnForm.seatType, false);
 }
 
 function syncDemoDinnerMapFromRes(){
@@ -2312,7 +2426,7 @@ function renderMyDinnerRes(){
   box.innerHTML = '<div class="dn-res-list">' + list.map(r => {
     const isConf = dnForm.confirmCancelId === r.id;
     return '<div class="dn-res-card">' +
-      '<h4><span>✅ ご予約中（夜）</span><span>' + esc(fmtYmdJp(r.date)) + ' ' + esc(r.time) + '</span></h4>' +
+      '<h4><span>✅ ご予約中（夜）' + (r.charter ? '<span class="dn-charter-tag">貸切希望</span>' : '') + '</span><span>' + esc(fmtYmdJp(r.date)) + ' ' + esc(r.time) + '</span></h4>' +
       '<dl>' +
         '<dt>人数</dt><dd>' + esc(String(r.people)) + '名様</dd>' +
         '<dt>お席</dt><dd>' + esc(r.seatLabel || dnSeatsLabel(dnSeatIdsOf(r))) + '</dd>' +
@@ -2387,13 +2501,40 @@ async function cancelMyDinnerRes(id){
   }
 }
 
+function setDnPeople(n){
+  const clamped = Math.max(1, Math.min(30, Number(n) || 1));
+  dnForm.people = clamped;
+  if (clamped < 10) {
+    dnForm.charter = false;
+  } else if (clamped >= 24) {
+    dnForm.charter = true;
+  }
+  const allowed = dnAllowedSeatTypes(clamped);
+  if (!allowed.includes(dnForm.seatType)) dnForm.seatType = "any";
+  renderDinnerReserve();
+}
+
 function renderDinnerReserve(){
   const dateInp = document.getElementById("dnResDate");
   const dateChips = document.getElementById("dnDateChips");
   const dayNote = document.getElementById("dnDayNote");
   const pChips = document.getElementById("dnPeopleChips");
+  const pSel = document.getElementById("dnPeopleSelect");
+  const pMinus = document.getElementById("dnPeopleMinus");
+  const pPlus = document.getElementById("dnPeoplePlus");
+  const charterBox = document.getElementById("dnCharterBox");
+  const charterBtn = document.getElementById("dnCharterBtn");
+  const charterSub = document.getElementById("dnCharterSub");
   const tChips = document.getElementById("dnTimeChips");
+  const modeRow = document.getElementById("dnSeatModeRow");
+  const modeAutoBtn = document.getElementById("dnModeAutoBtn");
+  const modeManualBtn = document.getElementById("dnModeManualBtn");
+  const autoWrap = document.getElementById("dnAutoTypeWrap");
+  const manualWrap = document.getElementById("dnManualSeatWrap");
+  const charterSeatNote = document.getElementById("dnCharterSeatNote");
   const stChips = document.getElementById("dnSeatTypeChips");
+  const manualGrid = document.getElementById("dnManualSeatsGrid");
+  const manualCap = document.getElementById("dnManualCapInfo");
   const resBox = document.getElementById("dnAssignResult");
   const submitBtn = document.getElementById("dnResSubmit");
   if (!dateInp || !pChips || !tChips || !stChips) return;
@@ -2418,6 +2559,7 @@ function renderDinnerReserve(){
     b.onclick = () => {
       dnForm.date = b.dataset.dndate;
       dnForm.time = null;
+      dnForm.manualSeats = [];
       subscribeDinnerDateRes(dnForm.date);
       renderDinnerReserve();
     };
@@ -2439,50 +2581,75 @@ function renderDinnerReserve(){
     dayNote.style.display = "none";
   }
 
-  // People chips (1-7)
+  // People preset chips + 1..30 dropdown + stepper
+  const presets = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20];
   pChips.innerHTML = "";
-  for (let n = 1; n <= 7; n++) {
+  presets.forEach(n => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "chip" + (dnForm.people === n ? " on" : "");
     b.textContent = n + "名";
-    b.onclick = () => {
-      dnForm.people = n;
-      const allowed = dnAllowedSeatTypes(n);
-      if (!allowed.includes(dnForm.seatType)) dnForm.seatType = "any";
-      renderDinnerReserve();
-    };
+    b.onclick = () => setDnPeople(n);
     pChips.appendChild(b);
-  }
-
-  // Seat type chips
-  const allowedTypes = dnAllowedSeatTypes(dnForm.people);
-  if (!allowedTypes.includes(dnForm.seatType)) dnForm.seatType = "any";
-  const typeMeta = [
-    { id:"any", label:"おまかせ" },
-    { id:"counter", label:"カウンター" },
-    { id:"table", label:"テーブル" },
-    { id:"box", label:"ボックス" }
-  ];
-  stChips.innerHTML = "";
-  typeMeta.forEach(tm => {
-    const ok = allowedTypes.includes(tm.id);
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "chip" + (dnForm.seatType === tm.id ? " on" : "");
-    b.textContent = tm.label;
-    b.disabled = !ok || isMon;
-    b.onclick = () => { dnForm.seatType = tm.id; renderDinnerReserve(); };
-    stChips.appendChild(b);
   });
+  if (pSel) {
+    if (!pSel.options.length) {
+      for (let n = 1; n <= 30; n++) {
+        const opt = document.createElement("option");
+        opt.value = String(n);
+        opt.textContent = n + "名様" + (n >= 24 ? "（全席貸切）" : (n >= 10 ? "（貸切相談可）" : ""));
+        pSel.appendChild(opt);
+      }
+    }
+    pSel.value = String(dnForm.people);
+  }
+  if (pMinus) pMinus.disabled = dnForm.people <= 1;
+  if (pPlus) pPlus.disabled = dnForm.people >= 30;
+
+  // Charter button (shown ONLY for >=10 people)
+  if (charterBox && charterBtn) {
+    if (dnForm.people >= 10) {
+      charterBox.style.display = "";
+      const forcedCharter = dnForm.people >= 24;
+      if (forcedCharter) dnForm.charter = true;
+      charterBtn.classList.toggle("on", !!dnForm.charter);
+      charterBtn.textContent = dnForm.charter
+        ? "✅ 貸切を希望中（全9席・最大30名様）"
+        : "🎉 貸切を希望する（全9席・最大30名様）";
+      if (charterSub) {
+        charterSub.textContent = forcedCharter
+          ? "※24〜30名様は通常座席合計（23席）を超えるため、全9席の貸切予約でのご案内となります。"
+          : (dnForm.charter
+              ? "貸切希望ON：全9席が空いている時間帯のみ予約できます。通常予約に戻す場合はもう一度タップしてください。"
+              : "10名様以上で貸切をご希望の場合はタップしてください（全9席が空いている時間帯で受付可能）。");
+      }
+    } else {
+      charterBox.style.display = "none";
+      dnForm.charter = false;
+    }
+  }
 
   // Time chips (17:00 - 22:00, 30 min steps)
   tChips.innerHTML = "";
   let firstAvail = null;
+  let anyFreeWithoutCharter = false;
   DN_SLOTS.forEach(slot => {
     const isPast = dnForm.date === DAY && hm2min(slot) < nowMin();
-    const assigned = (!isMon && !isPast) ? dnAssignSeats(dnForm.date, dnForm.people, slot, dnForm.seatType) : null;
-    const avail = !!(assigned && assigned.length);
+    let avail = false;
+    if (!isMon && !isPast) {
+      if (dnForm.charter || dnForm.people >= 24) {
+        avail = dnAll9FreeAt(dnForm.date, slot);
+        if (!avail && dnForm.people <= 23 && dnAssignSeats(dnForm.date, dnForm.people, slot, "any", false)) {
+          anyFreeWithoutCharter = true;
+        }
+      } else if (dnForm.seatMode === "manual") {
+        const freeIds = dnFreeSeatsAt(dnForm.date, slot);
+        avail = dnSeatsCapacity(freeIds) >= dnForm.people;
+      } else {
+        const assigned = dnAssignSeats(dnForm.date, dnForm.people, slot, dnForm.seatType, false);
+        avail = !!(assigned && assigned.length);
+      }
+    }
     if (avail && !firstAvail) firstAvail = slot;
     if (dnForm.time === slot && !avail) dnForm.time = null;
     const b = document.createElement("button");
@@ -2490,9 +2657,91 @@ function renderDinnerReserve(){
     b.className = "chip" + (dnForm.time === slot ? " on" : "");
     b.textContent = slot;
     b.disabled = !avail;
-    b.onclick = () => { dnForm.time = slot; renderDinnerReserve(); };
+    b.onclick = () => {
+      dnForm.time = slot;
+      dnForm.manualSeats = dnForm.manualSeats.filter(id => dnIsSeatFree(id, dnForm.date, slot));
+      renderDinnerReserve();
+    };
     tChips.appendChild(b);
   });
+
+  // Seat mode UI (Auto vs Manual Multi-Select vs Charter)
+  const isCharterNow = !!(dnForm.charter || dnForm.people >= 24);
+  if (modeRow) modeRow.style.display = isCharterNow ? "none" : "";
+  if (charterSeatNote) charterSeatNote.style.display = isCharterNow ? "" : "none";
+  if (modeAutoBtn) modeAutoBtn.classList.toggle("on", dnForm.seatMode === "auto");
+  if (modeManualBtn) modeManualBtn.classList.toggle("on", dnForm.seatMode === "manual");
+
+  if (isCharterNow) {
+    if (autoWrap) autoWrap.style.display = "none";
+    if (manualWrap) manualWrap.style.display = "none";
+  } else if (dnForm.seatMode === "auto") {
+    if (autoWrap) autoWrap.style.display = "";
+    if (manualWrap) manualWrap.style.display = "none";
+    // Seat type preference chips (for <=7 people; for 8+, auto-combines multiple seats)
+    const allowedTypes = dnAllowedSeatTypes(dnForm.people);
+    if (!allowedTypes.includes(dnForm.seatType)) dnForm.seatType = "any";
+    const typeMeta = dnForm.people >= 8
+      ? [{ id:"any", label:"おまかせ（複数席を自動組み合わせ）" }]
+      : [
+          { id:"any", label:"おまかせ" },
+          { id:"counter", label:"カウンター" },
+          { id:"table", label:"テーブル" },
+          { id:"box", label:"ボックス" }
+        ];
+    stChips.innerHTML = "";
+    typeMeta.forEach(tm => {
+      const ok = allowedTypes.includes(tm.id);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (dnForm.seatType === tm.id ? " on" : "");
+      b.textContent = tm.label;
+      b.disabled = !ok || isMon;
+      b.onclick = () => { dnForm.seatType = tm.id; renderDinnerReserve(); };
+      stChips.appendChild(b);
+    });
+  } else {
+    if (autoWrap) autoWrap.style.display = "none";
+    if (manualWrap) manualWrap.style.display = "";
+    // Render 9 tappable seat chips for manual multi-select
+    manualGrid.innerHTML = "";
+    if (!dnForm.time || isMon) {
+      manualCap.className = "dn-manual-cap";
+      manualCap.textContent = isMon ? "月曜日は定休日です。" : "先に ③ 来店時間 を選ぶと、空いているお席を複数タップして選べます。";
+    } else {
+      dnForm.manualSeats = dnForm.manualSeats.filter(id => dnIsSeatFree(id, dnForm.date, dnForm.time));
+      ALL_DINNER_SEAT_IDS.forEach(id => {
+        const free = dnIsSeatFree(id, dnForm.date, dnForm.time);
+        const on = dnForm.manualSeats.includes(id);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "dn-mseat" + (on ? " on" : "");
+        b.disabled = !free;
+        b.dataset.mseat = id;
+        b.innerHTML = '<span>' + esc(DN_SEAT_SHORT[id]) + '</span><small>' + (free ? (DN_SEAT_CAP[id] + '名') : '予約済') + '</small>';
+        b.onclick = () => {
+          if (dnForm.manualSeats.includes(id)) {
+            dnForm.manualSeats = dnForm.manualSeats.filter(x => x !== id);
+          } else {
+            dnForm.manualSeats = dnForm.manualSeats.concat([id]);
+          }
+          renderDinnerReserve();
+        };
+        manualGrid.appendChild(b);
+      });
+      const selCap = dnSeatsCapacity(dnForm.manualSeats);
+      if (!dnForm.manualSeats.length) {
+        manualCap.className = "dn-manual-cap short";
+        manualCap.textContent = "空いているお席をタップして選んでください（" + dnForm.people + "名様分以上・複数選択OK）";
+      } else if (selCap >= dnForm.people) {
+        manualCap.className = "dn-manual-cap ok";
+        manualCap.textContent = "✅ 選択中：" + dnSeatsLabel(dnForm.manualSeats, false) + "（合計" + selCap + "名まで対応）";
+      } else {
+        manualCap.className = "dn-manual-cap short";
+        manualCap.textContent = "選択中：" + dnSeatsLabel(dnForm.manualSeats, false) + "（合計" + selCap + "名まで） — あと" + (dnForm.people - selCap) + "名分の席を追加してください";
+      }
+    }
+  }
 
   // Assign result display
   if (isMon) {
@@ -2501,21 +2750,37 @@ function renderDinnerReserve(){
     submitBtn.disabled = true;
   } else if (!firstAvail) {
     resBox.className = "result ng";
-    resBox.textContent = "選択中の条件で空いているお席がありません。時間・席タイプを変えるか、096-200-4698 までお電話ください。";
+    if (isCharterNow) {
+      resBox.textContent = anyFreeWithoutCharter
+        ? "この時間帯は他の予約が入っているため貸切できません。通常予約（貸切OFF）または別時間・お電話（096-200-4698）でご相談ください。"
+        : "選択中の日付は他の予約が入っているため貸切できる時間帯がありません。別の日付またはお電話（096-200-4698）でご相談ください。";
+    } else {
+      resBox.textContent = "選択中の条件で空いているお席がありません。時間・人数を変えるか、096-200-4698 までお電話ください。";
+    }
     submitBtn.disabled = true;
   } else if (!dnForm.time) {
     resBox.className = "result info";
-    resBox.textContent = fmtYmdJp(dnForm.date) + "・" + dnForm.people + "名様 — 来店時間を選んでください。";
+    resBox.textContent = fmtYmdJp(dnForm.date) + "・" + dnForm.people + "名様" + (isCharterNow ? "（貸切希望）" : "") + " — 来店時間を選んでください。";
     submitBtn.disabled = true;
   } else {
-    const assigned = dnAssignSeats(dnForm.date, dnForm.people, dnForm.time, dnForm.seatType);
+    const assigned = dnGetSelectedSeats();
     if (assigned && assigned.length) {
       resBox.className = "result ok";
-      resBox.textContent = "✅ ご案内予定：" + dnSeatsLabel(assigned) + "（" + fmtYmdJp(dnForm.date) + " " + dnForm.time + "・" + dnForm.people + "名様）";
+      const cap = dnSeatsCapacity(assigned);
+      resBox.textContent = (isCharterNow ? "✅ 貸切希望でご案内予定：" : "✅ ご案内予定：") + dnSeatsLabel(assigned, isCharterNow) + "（合計" + cap + "名まで／" + fmtYmdJp(dnForm.date) + " " + dnForm.time + "・" + dnForm.people + "名様）";
       submitBtn.disabled = dnForm.submitting;
+    } else if (dnForm.seatMode === "manual" && !isCharterNow) {
+      const selCap = dnSeatsCapacity(dnForm.manualSeats);
+      resBox.className = "result info";
+      resBox.textContent = selCap > 0
+        ? "あと" + (dnForm.people - selCap) + "名分の席を追加タップしてください。"
+        : "上の空き席一覧から" + dnForm.people + "名様分のお席をタップして選んでください。";
+      submitBtn.disabled = true;
     } else {
       resBox.className = "result ng";
-      resBox.textContent = "この時間は満席になりました。別の時間をお選びください。";
+      resBox.textContent = isCharterNow
+        ? "この時間帯は他の予約が入っているため貸切できません。通常予約または別時間・お電話でご相談ください。"
+        : "この時間は満席になりました。別の時間をお選びください。";
       submitBtn.disabled = true;
     }
   }
@@ -2529,10 +2794,40 @@ function initDinnerReserve(){
       if (!v || v < DAY) { dateInp.value = DAY; dnForm.date = DAY; }
       else dnForm.date = v;
       dnForm.time = null;
+      dnForm.manualSeats = [];
       subscribeDinnerDateRes(dnForm.date);
       renderDinnerReserve();
     });
   }
+  const pSel = document.getElementById("dnPeopleSelect");
+  if (pSel) pSel.addEventListener("change", () => setDnPeople(pSel.value));
+  const pMinus = document.getElementById("dnPeopleMinus");
+  if (pMinus) pMinus.onclick = () => setDnPeople(dnForm.people - 1);
+  const pPlus = document.getElementById("dnPeoplePlus");
+  if (pPlus) pPlus.onclick = () => setDnPeople(dnForm.people + 1);
+
+  const charterBtn = document.getElementById("dnCharterBtn");
+  if (charterBtn) charterBtn.onclick = () => {
+    if (dnForm.people < 10) return;
+    if (dnForm.people >= 24) { dnForm.charter = true; renderDinnerReserve(); return; }
+    dnForm.charter = !dnForm.charter;
+    dnForm.time = null;
+    renderDinnerReserve();
+  };
+
+  const modeAutoBtn = document.getElementById("dnModeAutoBtn");
+  const modeManualBtn = document.getElementById("dnModeManualBtn");
+  if (modeAutoBtn) modeAutoBtn.onclick = () => { dnForm.seatMode = "auto"; renderDinnerReserve(); };
+  if (modeManualBtn) modeManualBtn.onclick = () => {
+    dnForm.seatMode = "manual";
+    // Pre-populate manual selection with current auto suggestion if valid
+    if (dnForm.time && !dnForm.manualSeats.length) {
+      const auto = dnAssignSeats(dnForm.date, dnForm.people, dnForm.time, dnForm.seatType, false);
+      if (auto && auto.length) dnForm.manualSeats = auto.slice();
+    }
+    renderDinnerReserve();
+  };
+
   ["dnResName","dnResPhone"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener("change", () => {
@@ -2550,8 +2845,15 @@ function initDinnerReserve(){
       if (dnForm.submitting) return;
       if (ymdWeekday(dnForm.date) === 1) { errEl.textContent = "月曜日は定休日です。別の日付を選んでください。"; return; }
       if (!dnForm.time) { errEl.textContent = "来店時間を選んでください。"; return; }
-      const assigned = dnAssignSeats(dnForm.date, dnForm.people, dnForm.time, dnForm.seatType);
-      if (!assigned || !assigned.length) { errEl.textContent = "満席のためご案内できません。別の時間をお選びください。"; renderDinnerReserve(); return; }
+      const isCharter = !!(dnForm.charter && dnForm.people >= 10) || dnForm.people >= 24;
+      const assigned = dnGetSelectedSeats();
+      if (!assigned || !assigned.length) {
+        errEl.textContent = isCharter
+          ? "この時間帯は他の予約が入っているため貸切できません。別の時間をお選びください。"
+          : "満席または選択席の定員が不足しています。";
+        renderDinnerReserve();
+        return;
+      }
       const name = document.getElementById("dnResName").value.trim();
       const phone = document.getElementById("dnResPhone").value.trim();
       const note = (document.getElementById("dnResNote").value || "").trim();
@@ -2566,16 +2868,17 @@ function initDinnerReserve(){
       const id = "dn_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
       const cancelToken = Math.random().toString(36).slice(2, 10);
       const nowTs = Date.now();
-      const seatLabel = dnSeatsLabel(assigned);
+      const seatLabel = dnSeatsLabel(assigned, isCharter);
       const fullRec = {
         id, date: dnForm.date, seat: assigned[0], seats: assigned, time: dnForm.time,
-        people: dnForm.people, seatType: dnForm.seatType, name, phone, note,
+        people: dnForm.people, seatType: isCharter ? "charter" : (dnForm.seatMode === "manual" ? "manual" : dnForm.seatType),
+        charter: isCharter, name, phone, note,
         status: "booked", createdAt: nowTs, cancelToken, source: "app"
       };
       const pubRec = {
         id, date: dnForm.date, seat: assigned[0], seats: assigned, time: dnForm.time,
-        people: dnForm.people, seatType: dnForm.seatType,
-        status: "booked", createdAt: nowTs
+        people: dnForm.people, seatType: fullRec.seatType,
+        charter: isCharter, status: "booked", createdAt: nowTs
       };
 
       try {
@@ -2614,10 +2917,11 @@ function initDinnerReserve(){
         }
 
         const mine = loadMyDinnerRes();
-        mine.unshift({ id, date: dnForm.date, time: dnForm.time, people: dnForm.people, seat: assigned[0], seats: assigned, seatLabel, name, phone, note, cancelToken, status:"booked" });
+        mine.unshift({ id, date: dnForm.date, time: dnForm.time, people: dnForm.people, seat: assigned[0], seats: assigned, seatLabel, charter: isCharter, name, phone, note, cancelToken, status:"booked" });
         saveMyDinnerRes(mine);
         document.getElementById("dnResNote").value = "";
         dnForm.time = null;
+        dnForm.manualSeats = [];
         store.emit();
         renderDinnerReserve();
         const myBox = document.getElementById("myDinnerResBox");

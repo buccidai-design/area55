@@ -786,6 +786,10 @@ body:not(.staff-home-mode){
 .an-rank-bar.rv-g{background:linear-gradient(90deg,#60a5fa,#2563eb)}
 .an-rank-bar.rv-t{background:linear-gradient(90deg,#fbbf24,#d97706)}
 .an-rank-bar.rv-h{background:linear-gradient(90deg,#f87171,#dc2626)}
+
+/* ===== v14: スタッフ夜予約 貸切希望バッジ＆複数席表示 ===== */
+.dn-staff-item.is-charter{border:2px solid #f5c518;border-left:5px solid #d7263d;background:linear-gradient(160deg,rgba(215,38,61,.18),rgba(7,20,15,.85))}
+.dn-charter-pill{display:inline-block;background:#d7263d;color:#fff;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -5085,9 +5089,14 @@ function dnStaffSeatIds(r){
 function dnStaffSeatText(r){
   const ids = dnStaffSeatIds(r);
   if (!ids.length) return "-";
+  if (r.charter || ids.length >= 9) return "全9席（貸切）";
   if (ids.length === 1) return DN_STAFF_SEAT_LABEL[ids[0]] || ids[0];
   if (ids.every(x => x.startsWith("C"))) return "カウンター " + ids.map(x => x.slice(1) + "番").join("・");
-  return ids.map(x => DN_STAFF_SEAT_LABEL[x] || x).join("＋");
+  const nonC = ids.filter(x => !x.startsWith("C")).map(x => DN_STAFF_SEAT_LABEL[x] || x);
+  const cs = ids.filter(x => x.startsWith("C")).map(x => x.slice(1) + "番");
+  const parts = nonC.slice();
+  if (cs.length) parts.push("カウンター" + cs.join("・"));
+  return parts.join("＋");
 }
 function dnStaffLoadDemo(date){
   try {
@@ -5099,8 +5108,8 @@ function dnStaffLoadDemo(date){
   } catch(e){}
   if (date === DAY) {
     const seed = [
-      { id:"dn_demo_1", date:DAY, seat:"T2", seats:["T2"], time:"19:00", people:4, seatType:"table", name:"デモ 佐藤", phone:"090-1111-2222", note:"飲み放題希望", status:"booked", createdAt:Date.now()-3600000, source:"app" },
-      { id:"dn_demo_2", date:DAY, seat:"C1", seats:["C1","C2"], time:"20:00", people:2, seatType:"counter", name:"デモ 田中", phone:"080-3333-4444", note:"", status:"booked", createdAt:Date.now()-1800000, source:"app" }
+      { id:"dn_demo_1", date:DAY, seat:"T1", seats:["T1","T2","BOX"], time:"18:30", people:12, seatType:"auto", charter:false, name:"デモ 佐藤（複数席）", phone:"090-1111-2222", note:"Bコース飲み放題希望", status:"booked", createdAt:Date.now()-3600000, source:"app" },
+      { id:"dn_demo_2", date:DAY, seat:"T1", seats:["T1","T2","BOX","C1","C2","C3","C4","C5","C6"], time:"21:00", people:20, seatType:"charter", charter:true, name:"デモ 鈴木（貸切）", phone:"080-5555-6666", note:"忘年会貸切希望", status:"booked", createdAt:Date.now()-1800000, source:"app" }
     ];
     try { localStorage.setItem(DEMO_DN_RES_PREFIX + date, JSON.stringify(seed)); } catch(e){}
     return seed;
@@ -5135,11 +5144,12 @@ function renderStaffDinnerReservations(){
     const st = r.status || "booked";
     const stLabel = st === "seated" ? "来店済" : (st === "cancelled" ? "キャンセル" : "予約中");
     const div = document.createElement("div");
-    div.className = "dn-staff-item st-" + st;
+    div.className = "dn-staff-item st-" + st + (r.charter ? " is-charter" : "");
     const phoneDigits = String(r.phone || "").replace(/[^0-9+]/g, "");
+    const charterBadge = r.charter ? '<span class="dn-charter-pill">🎉 貸切希望</span>' : '';
     div.innerHTML =
       '<div class="dn-staff-head">' +
-        '<div><span class="dn-staff-time">' + escL(r.time || "--:--") + '</span>　<span class="dn-staff-meta">' + escL(String(r.people || 0)) + '名 ／ ' + escL(dnStaffSeatText(r)) + '</span></div>' +
+        '<div><span class="dn-staff-time">' + escL(r.time || "--:--") + '</span>' + charterBadge + '　<span class="dn-staff-meta">' + escL(String(r.people || 0)) + '名 ／ ' + escL(dnStaffSeatText(r)) + '</span></div>' +
         '<span class="dn-staff-st">' + stLabel + '</span>' +
       '</div>' +
       '<div class="dn-staff-cust">' +
