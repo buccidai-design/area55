@@ -1,21 +1,21 @@
 {
   "name": "大衆酒場エリア55",
   "short_name": "エリア55",
-  "start_url": "./app.html",
-  "scope": "./",
+  "start_url": "/area55/app.html",
+  "scope": "/area55/",
   "display": "standalone",
-  "background_color": "#f4f5f3",
+  "background_color": "#ac0000",
   "theme_color": "#1a5c3a",
   "lang": "ja",
   "icons": [
     {
-      "src": "app-icon-192.png",
+      "src": "/area55/home-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "app-icon-512.png",
+      "src": "/area55/home-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
