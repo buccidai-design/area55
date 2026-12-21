@@ -37,7 +37,13 @@ h1{font-size:1.15rem;margin:0}
 .right-body{padding:12px}
 .right-body h2:first-child{margin-top:0}
 .right-body{padding-top:6px}
-.queuehint{margin:0 0 6px}
+.queuehint{margin:0 0 2px}
+.lphint{margin:0 0 6px;font-size:12px;color:#6b7280}
+#cartList{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#cartList .cartchip{border:1.5px solid #9ca3af;background:#fff;border-radius:8px;padding:5px 9px;font-size:14px;font-weight:700}
+.lp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.lp.holding{background:#fee2e2 !important;transform:scale(.97);transition:transform .15s, background .15s}
+.ticket li.lp, .subrow.lp{transition:transform .15s, background .15s}
 .ticket .top{align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap}
 .qnum{display:inline-flex;align-items:center;justify-content:center;min-width:2.1em;height:2.1em;padding:0 .3em;border-radius:999px;background:#0b5d3b;color:#ffffff;font-weight:900;font-size:1.35rem;line-height:1;border:3px solid #0b5d3b;flex-shrink:0}
 .qnext{font-size:.85rem;font-weight:900;color:#c2410c;border:2px solid #c2410c;border-radius:6px;padding:1px 6px;background:#fff7ed}
@@ -231,6 +237,8 @@ button{font:inherit;cursor:pointer}
     </details>
     <div class="total">会計 <span id="total">0</span>円</div>
     <div class="muted" id="cartText">まだ選んでいません</div>
+    <div id="cartList"></div>
+    <p class="lphint" id="cartLpHint" style="display:none">※間違えたメニューは長押しで削除できます</p>
     <div id="cartDisc"></div>
     <p><button class="act" id="orderBtn" type="button">この注文を受ける</button></p>
   </section>
@@ -245,9 +253,11 @@ button{font:inherit;cursor:pointer}
     </div>
     <div class="right-body" id="rightBody">
     <p class="muted queuehint">料理名を一回タップすると、横にレ点が付きます。もう一回タップすると外れます。</p>
+    <p class="lphint">※間違えたメニューは長押しで削除できます</p>
     <div id="queue"></div>
     <h2>会計（席ごと）</h2>
     <p class="muted">席を押すと、その席をまとめて会計します。別々に払うときは、下の注文か品を押してください。</p>
+    <p class="lphint">※間違えたメニューは長押しで削除できます</p>
     <div id="bills"></div>
     <h2>今日の集計</h2>
     <button class="act" id="sumBtn" type="button">今日の来店人数と注文を出す</button>
@@ -547,14 +557,8 @@ function renderMenu(id, list){
       cart[item.name].qty += 1;
       renderAll();
     };
-    b.oncontextmenu = (e) => {
-      e.preventDefault();
-      if (cart[item.name]) {
-        cart[item.name].qty -= 1;
-        if (cart[item.name].qty <= 0) delete cart[item.name];
-        renderAll();
-      }
-    };
+    b.oncontextmenu = (e) => { e.preventDefault(); };
+    if (qty) attachLongPress(b, () => askDeleteCartItem(item.name));
     box.appendChild(b);
   });
   if (id === "drink") {
@@ -608,9 +612,11 @@ function renderQueue(){
     time.textContent = o.time;
     top.appendChild(time);
     const ul = document.createElement("ul");
+    if (!o.items.length) { const li = document.createElement("li"); li.className = "muted"; li.textContent = "（品なし）"; ul.appendChild(li); }
     o.items.forEach((item, idx) => {
       const li = document.createElement("li");
       li.className = item.served ? "served" : "";
+      attachLongPress(li, () => askDeleteOrderItem(o.id, idx));
       const mark = document.createElement("span");
       mark.className = "mark";
       mark.textContent = item.served ? "✓" : "";
@@ -620,6 +626,7 @@ function renderQueue(){
       li.appendChild(mark);
       li.onclick = (e) => {
         e.stopPropagation();
+        if (lpSuppressClick) { lpSuppressClick = false; return; }
         const orderId = o.id;
         const itemIndex = idx;
         commit(next => {
@@ -728,8 +735,9 @@ function renderBills(){
           renderBills();
           updatePaySel();
         };
-        irow.onclick = pickItem;
+        irow.onclick = (e) => { if (lpSuppressClick) { lpSuppressClick = false; e.stopPropagation(); return; } pickItem(e); };
         ibtn.onclick = pickItem;
+        if (!o.paid) attachLongPress(irow, () => askDeleteOrderItem(o.id, idx));
         irow.appendChild(iname);
         irow.appendChild(ibtn);
         el.appendChild(irow);
@@ -869,6 +877,7 @@ function renderCart(){
   }
   const lines = Object.values(cart).map(i => `${i.name}×${i.qty}`);
   document.getElementById("cartText").textContent = lines.length ? lines.join("、") : "まだ選んでいません";
+  renderCartList();
   document.getElementById("orderBtn").disabled = !seat || !lines.length || togetherMode;
 }
 function summaryText(){
@@ -1589,6 +1598,78 @@ document.getElementById("closedConfirm").onclick = async () => {
   closedAction = null;
   setClosedPick(closedPick);
 };
+
+/* ===================== v7: 長押しで間違えたメニューを削除 =====================
+ 対象: 追加中のメニュー（左の選択中リスト・メニューボタン）と、注文済みの品（注文順・会計の品の行）
+ 約600ms 長押し → 確認 → その品目（×n なら n 個まとめて）を削除
+============================================================================= */
+const LP_MS = 600, LP_MOVE = 10;
+let lpSuppressClick = false;
+function attachLongPress(el, onLong){
+  el.classList.add("lp");
+  let timer = null, sx = 0, sy = 0, fired = false, active = false, touchHold = false, lastTouch = 0;
+  const clear = () => { touchHold = false; if (timer) { clearTimeout(timer); timer = null; } el.classList.remove("holding"); active = false; };
+  const start = (x, y, isTouch) => {
+    clear(); fired = false; active = true; touchHold = !!isTouch; sx = x; sy = y;
+    el.classList.add("holding");
+    timer = setTimeout(() => {
+      timer = null; fired = true; el.classList.remove("holding");
+      lpSuppressClick = true;
+      setTimeout(() => { lpSuppressClick = false; }, 700);
+      if (navigator.vibrate) { try { navigator.vibrate(30); } catch(e){} }
+      onLong();
+    }, LP_MS);
+  };
+  const move = (x, y) => { if (active && (Math.abs(x - sx) >= LP_MOVE || Math.abs(y - sy) >= LP_MOVE)) clear(); };
+  el.addEventListener("touchstart", e => { if (e.touches.length !== 1) { clear(); return; } lastTouch = Date.now(); start(e.touches[0].clientX, e.touches[0].clientY, true); }, {passive:true});
+  el.addEventListener("touchmove", e => { if (e.touches.length) move(e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
+  el.addEventListener("touchend", () => { lastTouch = Date.now(); clear(); });
+  el.addEventListener("touchcancel", () => { clear(); });
+  const compatMouse = () => touchHold || Date.now() - lastTouch < 1200;
+  el.addEventListener("mousedown", e => { if (e.button !== 0 || compatMouse()) return; if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return; start(e.clientX, e.clientY, false); });
+  el.addEventListener("mousemove", e => { if (!compatMouse()) move(e.clientX, e.clientY); });
+  el.addEventListener("mouseup", () => { if (!compatMouse()) clear(); });
+  el.addEventListener("mouseleave", () => { if (!compatMouse()) clear(); });
+  el.addEventListener("contextmenu", e => { e.preventDefault(); });
+  el.addEventListener("click", e => {
+    if (fired || lpSuppressClick) { fired = false; lpSuppressClick = false; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
+  }, true);
+}
+function renderCartList(){
+  const box = document.getElementById("cartList");
+  if (!box) return;
+  box.innerHTML = "";
+  const items = Object.values(cart);
+  document.getElementById("cartLpHint").style.display = items.length ? "" : "none";
+  items.forEach(i => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "cartchip";
+    b.textContent = i.name + " ×" + i.qty;
+    attachLongPress(b, () => askDeleteCartItem(i.name));
+    box.appendChild(b);
+  });
+}
+function askDeleteCartItem(name){
+  const it = cart[name];
+  if (!it) return;
+  if (!confirm("「" + name + (it.qty > 1 ? " ×" + it.qty : "") + "」を削除しますか？")) return;
+  delete cart[name];
+  renderAll();
+}
+function askDeleteOrderItem(orderId, idx){
+  const o = state.orders.find(x => x.id === orderId);
+  if (!o || o.paid || !o.items[idx]) return;
+  const it = o.items[idx];
+  if (!confirm("「" + it.name + (it.qty > 1 ? " ×" + it.qty : "") + "」を削除しますか？")) return;
+  commit(next => {
+    const target = next.orders.find(x => x.id === orderId);
+    if (!target || target.paid || !target.items[idx] || target.items[idx].name !== it.name) return;
+    target.items.splice(idx, 1);
+    target.total = orderAmount(target, next.orders);
+    if (selectedBill && selectedBill.id === orderId) selectedBill = null;
+  });
+}
 document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
 startClosureSync();
 tick(); setInterval(tick, 30000);
