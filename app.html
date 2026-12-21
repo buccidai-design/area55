@@ -3493,7 +3493,7 @@ setInterval(() => { renderSeats(); renderReserve(); renderDinner(); renderDinner
 // 予約が成立した瞬間に、氏名・電話番号を含まない通知イベントを Firestore に記録する。
 // スタッフ用アプリ（オーナー端末）がこれをリアルタイム監視して通知する。
 // 将来サーバー側中継（GAS等）を用意した場合は OWNER_NOTIFY_RELAY_URL に URL を入れるだけで即時プッシュに接続できる。
-const OWNER_NOTIFY_RELAY_URL = "";
+const OWNER_NOTIFY_RELAY_URL = "https://script.google.com/macros/s/AKfycbwliknKvw6isxLlHuQCVwFqrkkjzG5qJJNMB73eoWA5vUe1IM6wkmrYBw5hpSOoCdn0/exec"; // v18: GAS 中継（オーナー専用通知）
 const OWNER_NOTIFY_DOC = "owner-notify-latest";
 const DEMO_OWNER_NOTIFY_KEY = "area55-demo-owner-notify-v1";
 function ownerNotifySeatLabel(kind, seats, fallback){
@@ -3546,7 +3546,7 @@ function notifyOwnerNewReservation(ev){
     }
     if (OWNER_NOTIFY_RELAY_URL) {
       try {
-        fetch(OWNER_NOTIFY_RELAY_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body: JSON.stringify(rec) }).catch(() => {});
+        fetch(OWNER_NOTIFY_RELAY_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({}, rec, { token: "area55-owner-notify-2026" })) }).catch(() => {});
       } catch(e){}
     }
   } catch(e) { console.warn("notifyOwnerNewReservation error", e); }

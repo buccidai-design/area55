@@ -6435,13 +6435,13 @@ function renderOwnerNotifyView(){
   const mode = document.getElementById("onModeStatus");
   const relay = document.getElementById("onRelayStatus");
   if (relay) {
-    relay.className = "on-status warn";
-    relay.textContent = "📴 アプリを閉じている間のプッシュ通知：現在は未接続です。お客様アプリから直接プッシュを送るには OneSignal の秘密鍵が必要で、公開ページには置けません。将来 Google Apps Script などの中継を用意したら、お客様アプリの OWNER_NOTIFY_RELAY_URL に中継URLを設定すると、閉じている間もオーナー端末（role=owner）へプッシュできます。それまでは、オーナーのスマホでスタッフ用アプリを開いたまま（ホーム画面に追加したアプリを起動したまま）にしておくと、予約の瞬間に通知されます。";
+    relay.className = "on-status ok";
+    relay.textContent = "✅ Google連携（無料）接続済み：アプリを閉じていても新規予約時にオーナーへ即時通知（Gmail＋オーナー登録端末プッシュ）が届きます";
   }
   const regBtnEl = document.getElementById("onRegisterBtn"); if (regBtnEl) regBtnEl.textContent = reg ? "🔕 この端末のオーナー通知を OFF にする" : "🔔 この端末をオーナー通知に登録（ON にする）";
   if (mode) {
     const src = ownerNotify.status === "events" ? "通知イベント（lunchSeatStatus/owner-notify-latest）と予約データをリアルタイム監視中" : (ownerNotify.status === "fallback" ? "予約データを直接リアルタイム監視中" : (ownerNotify.status === "demo" ? "デモモード" : "接続中..."));
-    mode.textContent = "📡 " + src + "。スタッフ用アプリを開いている間（画面表示中・バックグラウンドのタブ含む）は、予約が入った瞬間に通知音と画面通知が出ます。アプリを完全に閉じている間のスマホへのプッシュは、サーバー側の中継（GAS等）を追加すると対応できます。";
+    mode.textContent = "📡 " + src + "。スタッフ用アプリを開いている間（画面表示中・バックグラウンドのタブ含む）は、予約が入った瞬間に通知音と画面通知が出ます。アプリを完全に閉じている間も、Google連携（無料）によりオーナーへ即時通知が届きます。";
   }
   renderOwnerNotifyFeed();
 }
