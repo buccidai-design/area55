@@ -42,6 +42,12 @@ h1{font-size:1.15rem;margin:0}
 #cartList{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 #cartList .cartchip{border:1.5px solid #9ca3af;background:#fff;border-radius:8px;padding:5px 9px;font-size:14px;font-weight:700}
 .lp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#delModal{z-index:90}
+#delModal .delmodal{max-width:420px;border-top-color:#b91c1c;text-align:center}
+#delModalText{font-size:20px;font-weight:900;margin:10px 0 18px;line-height:1.5}
+.delbtns{display:flex;gap:12px}
+.delbtns button{flex:1;padding:16px 10px;border-radius:10px;font-size:18px;font-weight:900;border:2px solid #6b7280;background:#fff}
+#delModalOk{background:#b91c1c;border-color:#b91c1c;color:#fff}
 .lp.holding{background:#fee2e2 !important;transform:scale(.97);transition:transform .15s, background .15s}
 .ticket li.lp, .subrow.lp{transition:transform .15s, background .15s}
 .ticket .top{align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap}
@@ -306,6 +312,12 @@ button{font:inherit;cursor:pointer}
       <p id="closedStep2Text" style="font-weight:900"></p>
       <div class="cmbtns"><button type="button" id="closedBack">戻る</button><button type="button" class="danger" id="closedConfirm">本当に臨時休業にする</button></div>
     </div>
+  </div>
+</div>
+<div class="modalbg" id="delModal">
+  <div class="modal delmodal" role="dialog" aria-modal="true">
+    <p id="delModalText"></p>
+    <div class="delbtns"><button type="button" id="delModalCancel">キャンセル</button><button type="button" id="delModalOk">削除する</button></div>
   </div>
 </div>
 <script>
@@ -1603,7 +1615,7 @@ document.getElementById("closedConfirm").onclick = async () => {
  対象: 追加中のメニュー（左の選択中リスト・メニューボタン）と、注文済みの品（注文順・会計の品の行）
  約600ms 長押し → 確認 → その品目（×n なら n 個まとめて）を削除
 ============================================================================= */
-const LP_MS = 600, LP_MOVE = 10;
+const LP_MS = 500, LP_MOVE = 24;
 let lpSuppressClick = false;
 function attachLongPress(el, onLong){
   el.classList.add("lp");
@@ -1615,7 +1627,8 @@ function attachLongPress(el, onLong){
     timer = setTimeout(() => {
       timer = null; fired = true; el.classList.remove("holding");
       lpSuppressClick = true;
-      setTimeout(() => { lpSuppressClick = false; }, 700);
+      lpBlockNextTap();
+      setTimeout(() => { lpSuppressClick = false; }, 1500);
       if (navigator.vibrate) { try { navigator.vibrate(30); } catch(e){} }
       onLong();
     }, LP_MS);
@@ -1635,6 +1648,27 @@ function attachLongPress(el, onLong){
     if (fired || lpSuppressClick) { fired = false; lpSuppressClick = false; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
   }, true);
 }
+/* 長押し成立後、指を離したときの touchend / それに続く click を画面全体で一度だけ抑止する */
+let lpBlockUntil = 0, lpReleased = false;
+function lpBlockNextTap(){ lpBlockUntil = Date.now() + 1200; lpSuppressClick = true; lpReleased = false; }
+// 長押しの指を離した後に新しく触れたら、それは次の操作なので抑止を解除する
+["touchstart", "mousedown"].forEach(type => document.addEventListener(type, () => {
+  if (lpReleased) { lpBlockUntil = 0; lpSuppressClick = false; lpReleased = false; }
+}, {capture: true, passive: true}));
+function lpBlocking(){ return Date.now() < lpBlockUntil; }
+["touchend", "mouseup"].forEach(type => document.addEventListener(type, e => {
+  if (lpBlocking() && !(e.target && e.target.closest && e.target.closest("#delModal"))) {
+    lpReleased = true;
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+  }
+}, {capture: true, passive: false}));
+document.addEventListener("click", e => {
+  if ((lpBlocking() || lpSuppressClick) && !(e.target && e.target.closest && e.target.closest("#delModal"))) {
+    lpSuppressClick = false; lpBlockUntil = 0;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+  }
+}, true);
 function renderCartList(){
   const box = document.getElementById("cartList");
   if (!box) return;
@@ -1653,23 +1687,42 @@ function renderCartList(){
 function askDeleteCartItem(name){
   const it = cart[name];
   if (!it) return;
-  if (!confirm("「" + name + (it.qty > 1 ? " ×" + it.qty : "") + "」を削除しますか？")) return;
-  delete cart[name];
-  renderAll();
+  openDeleteModal("「" + name + (it.qty > 1 ? " ×" + it.qty : "") + "」を削除しますか？", () => {
+    delete cart[name];
+    renderAll();
+  });
 }
 function askDeleteOrderItem(orderId, idx){
   const o = state.orders.find(x => x.id === orderId);
   if (!o || o.paid || !o.items[idx]) return;
   const it = o.items[idx];
-  if (!confirm("「" + it.name + (it.qty > 1 ? " ×" + it.qty : "") + "」を削除しますか？")) return;
-  commit(next => {
+  const label = "「" + it.name + (it.qty > 1 ? " ×" + it.qty : "") + "」を削除しますか？";
+  openDeleteModal(label, () => commit(next => {
     const target = next.orders.find(x => x.id === orderId);
     if (!target || target.paid || !target.items[idx] || target.items[idx].name !== it.name) return;
     target.items.splice(idx, 1);
     target.total = orderAmount(target, next.orders);
     if (selectedBill && selectedBill.id === orderId) selectedBill = null;
-  });
+  }));
 }
+/* アプリ内の削除確認モーダル（body 直下に固定。renderAll で作り直される要素の外にある） */
+let delModalAction = null;
+function openDeleteModal(text, action){
+  delModalAction = action;
+  document.getElementById("delModalText").textContent = text;
+  document.getElementById("delModal").classList.add("show");
+}
+function closeDeleteModal(){
+  delModalAction = null;
+  document.getElementById("delModal").classList.remove("show");
+}
+document.getElementById("delModalOk").onclick = () => {
+  const fn = delModalAction;
+  closeDeleteModal();
+  if (fn) fn();
+};
+document.getElementById("delModalCancel").onclick = closeDeleteModal;
+document.getElementById("delModal").onclick = e => { if (e.target.id === "delModal") closeDeleteModal(); };
 document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
 startClosureSync();
 tick(); setInterval(tick, 30000);
