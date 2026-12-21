@@ -600,6 +600,33 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
 .dn-manual-cap.ok{border-color:#10b981;color:#a7f3d0}
 .dn-manual-cap.short{border-color:#f59e0b;color:#fde68a}
 .dn-charter-tag{display:inline-block;background:#d7263d;color:#fff;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+
+/* ===== v15: 1ヶ月予約状況カレンダー ===== */
+.dn-cal-card{background:linear-gradient(160deg,#0d4130,#07140f);border:1.5px solid #1f5a40;border-top:3px solid #f5c518;border-radius:12px;padding:12px 10px;margin:12px 0;color:#e6f1ea;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.dn-cal-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.dn-cal-title{font-size:15px;font-weight:900;color:#f5c518;letter-spacing:.02em;text-align:center;flex:1}
+.dn-cal-nav{padding:6px 10px;border-radius:8px;border:1.5px solid #2b6e50;background:rgba(7,20,15,.85);color:#e6f1ea;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap}
+.dn-cal-nav:disabled{opacity:.35;cursor:not-allowed}
+.dn-cal-legend{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:10.5px;color:#b4cdbd;font-weight:700;margin-bottom:8px;padding:0 2px}
+.dn-cal-legend .lg-pill{display:inline-block;background:#f5c518;color:#07140f;font-weight:900;padding:1px 6px;border-radius:4px;font-size:10px;margin-right:3px}
+.dn-cal-wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:4px;text-align:center;font-size:11px;font-weight:900;color:#b4cdbd}
+.dn-cal-wd .wd-sun{color:#fca5a5}
+.dn-cal-wd .wd-sat{color:#93c5fd}
+.dn-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.dn-cal-cell{min-height:50px;padding:4px 1px;border-radius:8px;border:1px solid #1f5a40;background:rgba(7,20,15,.72);color:#e6f1ea;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;cursor:pointer;box-sizing:border-box;font-family:inherit;transition:transform .08s,border-color .15s}
+.dn-cal-cell:active:not(:disabled){transform:scale(.95)}
+.dn-cal-cell.is-empty{border:none;background:transparent;cursor:default;pointer-events:none}
+.dn-cal-cell.is-past{opacity:.35;cursor:not-allowed}
+.dn-cal-cell.is-mon{background:rgba(255,255,255,.04);border-color:#263830;color:#7d9488}
+.dn-cal-cell.is-sun .dc-day{color:#fca5a5}
+.dn-cal-cell.is-sat .dc-day{color:#93c5fd}
+.dn-cal-cell.is-today{border:1.5px solid #7ee0a2;box-shadow:inset 0 0 0 1px rgba(126,224,162,.3)}
+.dn-cal-cell.has-res{background:linear-gradient(180deg,rgba(245,197,24,.18),rgba(13,65,48,.75));border-color:rgba(245,197,24,.65)}
+.dn-cal-cell.is-selected{border:2px solid #f5c518;background:rgba(245,197,24,.24);box-shadow:0 0 12px rgba(245,197,24,.35)}
+.dc-day{font-size:12.5px;font-weight:900;line-height:1.15}
+.dc-res{background:#f5c518;color:#07140f;font-size:9px;font-weight:900;line-height:1.15;padding:2px 2px;border-radius:4px;white-space:nowrap;letter-spacing:-.03em;max-width:100%;overflow:hidden}
+.dc-off{font-size:9.5px;font-weight:800;color:#8fa69a;line-height:1.1}
+.dc-sun-note{font-size:8.5px;font-weight:800;color:#fde68a;line-height:1.1;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -653,7 +680,7 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
         <span class="mc-ic">🌙</span>
         <div class="mc-text">
           <div class="mc-title">リアルタイム空席情報と予約はこちら（夜）</div>
-          <div class="mc-sub">夜9席の空席マップ・アプリから直接お席を予約</div>
+          <div class="mc-sub">18:00より夜営業・夜9席空席マップ＆直接予約</div>
         </div>
         <span class="mc-ar" aria-hidden="true">→</span>
       </button>
@@ -794,16 +821,33 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
         <h3>🍻 夜の直接予約（アプリ限定）</h3>
         <small>食べログ・ホットペッパー不要でそのまま空席予約</small>
       </div>
-      <span class="sd-badge">夜営業</span>
+      <span class="sd-badge">18:00より夜営業</span>
     </div>
 
-    <div class="rule"><b>1〜30名様</b>の夜の直接予約をアプリ内で受け付けます（17:00〜22:00・30分刻み）。
+    <div class="rule"><b>18:00より夜営業</b>いたします。<b>1〜30名様</b>の夜の直接予約をアプリ内で受け付けます（18:00〜22:00・30分刻み）。
       <ul class="rules">
         <li><b>夜のお席（全9席）</b>：カウンター6席・テーブル1（最大5名）・テーブル2（最大5名）・ボックス席（最大7名）</li>
         <li><b>複数席・貸切対応</b>：大人数は複数席の自動組み合わせ／手動での複数席選択が可能。<b>10名様以上は「貸切を希望」</b>も選べます（最大30名様）</li>
         <li><b>31名様以上のご相談</b>：<a href="tel:0962004698" style="color:#f5c518;font-weight:900">096-200-4698</a> までお電話ください</li>
         <li><b>定休日</b>：月曜定休（日曜は予約営業・要相談）／全席喫煙可能（20歳未満入場不可）</li>
       </ul>
+    </div>
+
+    <!-- v15: 1ヶ月分の予約状況カレンダー -->
+    <div class="dn-cal-card" id="dinnerCalendarCard" aria-label="1ヶ月分の夜予約状況カレンダー">
+      <div class="dn-cal-head">
+        <button type="button" class="dn-cal-nav" id="dnCalPrev">◀ 前月</button>
+        <div class="dn-cal-title" id="dnCalTitle">📅 予約状況カレンダー</div>
+        <button type="button" class="dn-cal-nav" id="dnCalNext">翌月 ▶</button>
+      </div>
+      <div class="dn-cal-legend">
+        <span><span class="lg-pill">予約○件</span>予約あり　休＝月曜定休</span>
+        <span>日付タップで予約日を選択</span>
+      </div>
+      <div class="dn-cal-wd">
+        <span class="wd-sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="wd-sat">土</span>
+      </div>
+      <div class="dn-cal-grid" id="dnCalGrid"></div>
     </div>
 
     <div id="myDinnerResBox"></div>
@@ -831,7 +875,7 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
         </div>
       </div>
       <div class="field">
-        <label class="fl">③ 来店時間（17:00〜22:00）</label>
+        <label class="fl">③ 来店時間（18:00〜22:00）</label>
         <div class="chips" id="dnTimeChips"></div>
         <div class="muted" style="margin-top:6px">灰色の時間は満席または受付終了です。</div>
       </div>
@@ -872,7 +916,7 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
       <h3>お電話・コース・営業時間のご案内</h3>
       <a class="dres-btn tel" href="tel:0962004698">📞 電話で相談・予約する（096-200-4698）</a>
       <div class="dres-hours">
-        <div><b>夜営業</b>：火〜土・祝日 18:00〜01:00（予約枠 17:00〜22:00）</div>
+        <div><b>夜営業</b>：18:00より夜営業（火〜土・祝日 18:00〜01:00／予約枠 18:00〜22:00）</div>
         <div><b>定休日</b>：月曜日（日曜日は予約営業・要相談）</div>
         <div><b>喫煙</b>：全席喫煙可能（20歳未満入場不可）</div>
         <div><b>8名様以上・貸切</b>：10名様以上で貸切可（最大30名様）／Bコース（5,500円・3時間飲み放題）10名様以上で幹事様1名無料（前日までの要予約）</div>
@@ -1947,8 +1991,8 @@ function renderDinner(){
     if (!isDinnerTime()) {
       pre.style.display = "";
       pre.textContent = info.hasData
-        ? "16:00から夜の空き状況を表示します（本日の予約・席状況が入っているため参考表示しています）。"
-        : "16:00から夜の空き状況を表示します（予約状況が入り次第こちらに表示されます）。";
+        ? "18:00より夜営業いたします（本日の予約・席状況を参考表示しています）。"
+        : "18:00より夜営業いたします（16:00以降に本日の空き状況をリアルタイム表示）。";
     } else {
       pre.style.display = "none";
     }
@@ -2009,7 +2053,7 @@ function renderDinner(){
     if (info.ov === "full") { cls = "lv-busy"; lv = "満席"; lvs = "スタッフ更新"; big = "ただいま満席です"; }
     else if (info.ov === "counter_only") { cls = "lv-some"; lv = "カウンター"; lvs = "少し空き"; big = "カウンター席に空きがあります"; }
     else if (info.ov === "open") { cls = "lv-free"; lv = "空きあり"; lvs = "ゆったり"; big = "お席に余裕があります"; }
-    else if (!info.hasData && !isDinnerTime()) { cls = "lv-closed"; lv = "16:00〜"; lvs = "夜営業"; big = "夜の空き状況は16:00から表示"; }
+    else if (!info.hasData && !isDinnerTime()) { cls = "lv-closed"; lv = "18:00〜"; lvs = "夜営業"; big = "18:00より夜営業いたします"; }
     else if (!info.hasData) { cls = "lv-closed"; lv = "準備中"; lvs = "夜営業"; big = "本日の夜データを待機しています"; }
     else if (info.free >= 6) { cls = "lv-free"; lv = "空きあり"; lvs = "ゆったり"; big = "お席に余裕があります"; }
     else if (info.free >= 3) { cls = "lv-some"; lv = "やや混雑"; lvs = "まだ空きあり"; big = "少し混んできました"; }
@@ -2020,7 +2064,7 @@ function renderDinner(){
       '<div class="txt"><div class="big">' + big + '</div>' +
       '<div class="row">空席 <b>' + info.free + '</b>／' + DINNER_SEATS.length + '席<br><span class="nowrap">テーブル席 ' + info.tablesFree + '</span>　<span class="nowrap">カウンター ' + info.countersFree + '</span></div>' +
       '<div class="row">来店中 ' + info.occ + '席　予約あり ' + info.res + '席</div>' +
-      '<div class="upd">' + (dinner && dinner.updatedAt ? fmtClockJp(dinner.updatedAt) + ' 更新' : '18:00〜01:00 営業（火〜土・祝）') + '</div></div>';
+      '<div class="upd">' + (dinner && dinner.updatedAt ? fmtClockJp(dinner.updatedAt) + ' 更新' : '18:00より夜営業（火〜土・祝）') + '</div></div>';
   }
 
   // Sync status pill
@@ -2061,7 +2105,7 @@ function renderHome(){
 
   if (dinnerMode) {
     const info = getDinnerSummary();
-    badge.textContent = "🌙 夜の営業状況（18:00〜01:00）";
+    badge.textContent = "🌙 18:00より夜営業";
     upd.textContent = info.dinner && info.dinner.updatedAt ? fmtClockJp(info.dinner.updatedAt) + " 更新" : min2hm(nowMin()) + " 時点";
     if (info.ov === "full") {
       main.textContent = "× ただいま満席です";
@@ -2120,7 +2164,7 @@ function renderHome(){
 
 
 /* ===================== v11: 夜の直接予約（アプリ内完結・プライバシー厳守） ===================== */
-const DN_SLOTS = ["17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00"];
+const DN_SLOTS = ["18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00"];
 const DN_SEAT_CAP = { T1:5, T2:5, BOX:7, C1:1, C2:1, C3:1, C4:1, C5:1, C6:1 };
 const DN_SEAT_LABEL = { T1:"テーブル1（最大5名）", T2:"テーブル2（最大5名）", BOX:"ボックス席（最大7名）", C1:"カウンター1", C2:"カウンター2", C3:"カウンター3", C4:"カウンター4", C5:"カウンター5", C6:"カウンター6" };
 const MY_DN_RES_KEY = DEMO ? "area55-demo-my-dinner-res-v1" : "area55-my-dinner-res-v1";
@@ -2495,6 +2539,7 @@ async function cancelMyDinnerRes(id){
       await db.collection("lunchSeatStatus").doc(DAY).set({ dinner: curDinner, updatedAt: Date.now() }, { merge:true });
     }
     saveMyDinnerRes(list.filter(x => x.id !== id));
+    loadDinnerCalendarMonth(dnCalState.year, dnCalState.month, true);
     renderMyDinnerRes();
   } catch(e) {
     alert("キャンセル処理に失敗しました。お急ぎの場合はお電話（096-200-4698）ください。");
@@ -2922,6 +2967,7 @@ function initDinnerReserve(){
         document.getElementById("dnResNote").value = "";
         dnForm.time = null;
         dnForm.manualSeats = [];
+        loadDinnerCalendarMonth(dnCalState.year, dnCalState.month, true);
         store.emit();
         renderDinnerReserve();
         const myBox = document.getElementById("myDinnerResBox");
@@ -2939,7 +2985,204 @@ function initDinnerReserve(){
   subscribeDinnerDateRes(dnForm.date);
 }
 
-store.onChange(() => { renderDinner(); renderDinnerReserve(); renderHome(); renderNews(); });
+
+/* ===================== v15: 1ヶ月分の夜予約状況カレンダー ===================== */
+const dnCalState = {
+  year: Number(DAY.slice(0, 4)),
+  month: Number(DAY.slice(5, 7)), // 1..12
+  counts: {},      // { "YYYY-MM-DD": number }
+  loadedKey: "",
+  loading: false
+};
+
+function dnCalYmKey(y, m){ return y + "-" + String(m).padStart(2, "0"); }
+function dnCalDaysInMonth(y, m){ return new Date(y, m, 0).getDate(); }
+function dnCalYmd(y, m, d){ return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"); }
+
+function dnCalBuildDemoCounts(y, m){
+  const map = {};
+  // Seed realistic sample counts relative to DAY so demo always shows multiple 予約○件 cells
+  const offsets = [
+    [1, 2], [2, 1], [4, 4], [5, 3], [7, 2], [10, 1], [12, 3], [14, 2], [18, 5], [21, 2], [25, 1]
+  ];
+  offsets.forEach(([diff, cnt]) => {
+    const ymd = addDaysYmd(DAY, diff);
+    if (ymdWeekday(ymd) === 1) return; // skip Monday
+    map[ymd] = cnt;
+  });
+  // Overlay any demo bookings stored in localStorage for this month
+  const days = dnCalDaysInMonth(y, m);
+  for (let d = 1; d <= days; d++) {
+    const ymd = dnCalYmd(y, m, d);
+    try {
+      const raw = localStorage.getItem(DEMO_DN_RES_PREFIX + ymd);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          const active = arr.filter(r => (r.status || "booked") === "booked").length;
+          if (active > 0) map[ymd] = Math.max(map[ymd] || 0, active);
+        }
+      }
+    } catch(e){}
+  }
+  return map;
+}
+
+async function loadDinnerCalendarMonth(y, m, force){
+  const key = dnCalYmKey(y, m);
+  if (!force && dnCalState.loadedKey === key) {
+    renderDinnerCalendar();
+    return;
+  }
+  dnCalState.loadedKey = key;
+
+  if (DEMO || !ALLOW_WRITE || !db) {
+    dnCalState.counts = dnCalBuildDemoCounts(y, m);
+    renderDinnerCalendar();
+    return;
+  }
+
+  dnCalState.loading = true;
+  renderDinnerCalendar();
+
+  const days = dnCalDaysInMonth(y, m);
+  const startYmd = dnCalYmd(y, m, 1);
+  const endYmd = dnCalYmd(y, m, days);
+  const counts = {};
+
+  try {
+    // 1. Single range query for lunchSeatStatus/{YYYY-MM-DD} to get RB synced rbSlots counts
+    const snap = await db.collection("lunchSeatStatus")
+      .where(firebase.firestore.FieldPath.documentId(), ">=", startYmd)
+      .where(firebase.firestore.FieldPath.documentId(), "<=", endYmd)
+      .get();
+    snap.forEach(doc => {
+      const data = doc.data() || {};
+      const dn = data.dinner || null;
+      if (dn && Array.isArray(dn.rbSlots) && dn.rbSlots.length) {
+        counts[doc.id] = (counts[doc.id] || 0) + dn.rbSlots.length;
+      }
+    });
+
+    // 2. Also count active app direct reservations (public subcollection, NO PII) for dates >= DAY
+    const futureDates = [];
+    for (let d = 1; d <= days; d++) {
+      const ymd = dnCalYmd(y, m, d);
+      if (ymd >= DAY) futureDates.push(ymd);
+    }
+    const subSnaps = await Promise.all(
+      futureDates.map(ymd =>
+        db.collection("lunchSeatStatus").doc(ymd).collection("dinnerReservations").get().catch(() => null)
+      )
+    );
+    subSnaps.forEach((qs, idx) => {
+      if (!qs || !qs.forEach) return;
+      let active = 0;
+      qs.forEach(doc => { if (((doc.data() || {}).status || "booked") === "booked") active++; });
+      if (active > 0) {
+        const ymd = futureDates[idx];
+        counts[ymd] = (counts[ymd] || 0) + active;
+      }
+    });
+  } catch(e) {
+    console.warn("dinner calendar load error:", e);
+  } finally {
+    dnCalState.counts = counts;
+    dnCalState.loading = false;
+    renderDinnerCalendar();
+  }
+}
+
+function renderDinnerCalendar(){
+  const grid = document.getElementById("dnCalGrid");
+  const title = document.getElementById("dnCalTitle");
+  const prevBtn = document.getElementById("dnCalPrev");
+  const nextBtn = document.getElementById("dnCalNext");
+  if (!grid || !title) return;
+
+  const y = dnCalState.year, m = dnCalState.month;
+  title.textContent = "📅 " + y + "年" + m + "月の予約状況" + (dnCalState.loading ? "（読込中...）" : "");
+
+  // Allow browsing from current month up to +2 months
+  const curY = Number(DAY.slice(0, 4)), curM = Number(DAY.slice(5, 7));
+  const diffMonths = (y - curY) * 12 + (m - curM);
+  if (prevBtn) prevBtn.disabled = diffMonths <= 0;
+  if (nextBtn) nextBtn.disabled = diffMonths >= 2;
+
+  const firstWd = ymdWeekday(dnCalYmd(y, m, 1)); // 0=Sun..6=Sat
+  const days = dnCalDaysInMonth(y, m);
+  grid.innerHTML = "";
+
+  for (let i = 0; i < firstWd; i++) {
+    const empty = document.createElement("div");
+    empty.className = "dn-cal-cell is-empty";
+    grid.appendChild(empty);
+  }
+
+  for (let d = 1; d <= days; d++) {
+    const ymd = dnCalYmd(y, m, d);
+    const wd = (firstWd + d - 1) % 7;
+    const isPast = ymd < DAY;
+    const isToday = ymd === DAY;
+    const isSel = ymd === dnForm.date;
+    const isMon = wd === 1;
+    const isSun = wd === 0;
+    const cnt = dnCalState.counts[ymd] || 0;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dn-cal-cell" +
+      (isPast ? " is-past" : "") +
+      (isToday ? " is-today" : "") +
+      (isSel ? " is-selected" : "") +
+      (isMon ? " is-mon" : "") +
+      (isSun ? " is-sun" : "") +
+      (wd === 6 ? " is-sat" : "") +
+      (!isPast && cnt > 0 ? " has-res" : "");
+    btn.dataset.caldate = ymd;
+    btn.disabled = isPast;
+
+    let sub = "";
+    if (isMon) {
+      sub = '<span class="dc-off">休</span>';
+    } else if (!isPast && cnt > 0) {
+      sub = '<span class="dc-res">予約' + cnt + '件</span>';
+    } else if (!isPast && isSun) {
+      sub = '<span class="dc-sun-note">要相談</span>';
+    }
+    btn.innerHTML = '<span class="dc-day">' + d + '</span>' + sub;
+    btn.onclick = () => {
+      if (isPast) return;
+      dnForm.date = ymd;
+      dnForm.time = null;
+      dnForm.manualSeats = [];
+      subscribeDinnerDateRes(ymd);
+      renderDinnerReserve();
+      renderDinnerCalendar();
+      const formEl = document.getElementById("dinnerResForm");
+      if (formEl) formEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    grid.appendChild(btn);
+  }
+}
+
+function initDinnerCalendar(){
+  const prevBtn = document.getElementById("dnCalPrev");
+  const nextBtn = document.getElementById("dnCalNext");
+  if (prevBtn) prevBtn.onclick = () => {
+    dnCalState.month--;
+    if (dnCalState.month < 1) { dnCalState.month = 12; dnCalState.year--; }
+    loadDinnerCalendarMonth(dnCalState.year, dnCalState.month, false);
+  };
+  if (nextBtn) nextBtn.onclick = () => {
+    dnCalState.month++;
+    if (dnCalState.month > 12) { dnCalState.month = 1; dnCalState.year++; }
+    loadDinnerCalendarMonth(dnCalState.year, dnCalState.month, false);
+  };
+  loadDinnerCalendarMonth(dnCalState.year, dnCalState.month, true);
+}
+
+store.onChange(() => { renderDinner(); renderDinnerReserve(); renderDinnerCalendar(); renderHome(); renderNews(); });
 window.addEventListener("storage", e => {
   if (DEMO && (e.key === DEMO_DINNER_KEY || e.key === DEMO_NEWS_KEY)) {
     applyDemoV9();
@@ -3180,6 +3423,7 @@ bindReviewClickTracking();
 applyDemoClosed();
 applyDemoV9();
 initDinnerReserve();
+initDinnerCalendar();
 renderSeats(); renderReserve(); renderClosed(); renderDinner(); renderDinnerReserve(); renderNews(); renderHome();
 pcInit();
 fillProfile();
