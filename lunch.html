@@ -857,6 +857,10 @@ body:not(.staff-home-mode){
 .dn-sel-seat.st-occupied{background:#fee2e2;border-color:#dc2626;color:#991b1b}
 .dn-sel-seat.st-reserved{background:#dbeafe;border-color:#2563eb;color:#1e40af}
 .dn-sel-seat.st-unknown{background:#f3f4f6;border-color:#d1d5db;color:#6b7280}
+/* v19: 予約メール表示・ポリシー同意バッジ */
+.v19-mail{color:#1d4ed8;font-weight:800;word-break:break-all}
+.dn-staff-cust .v19-mail{margin-left:8px}
+.dn-policy-ok-pill{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#dcfce7;color:#166534;border:1px solid #22c55e;font-size:11px;font-weight:900;white-space:nowrap}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -2596,6 +2600,13 @@ renderSeatButton = function(s, small){
   return b;
 };
 
+/* v19: 予約者メールアドレス表示（スタッフ専用データのみ） */
+function v19EmailHtml(email){
+  const e = String(email || "").trim();
+  if (!e) return "";
+  const safe = /^[^\s@<>"'&]+@[^\s@<>"'&]+$/.test(e);
+  return '<br>メール：' + (safe ? '<a class="v19-mail" href="mailto:' + encodeURIComponent(e).replace(/%40/g, "@") + '">✉️ ' + escL(e) + '</a>' : escL(e));
+}
 function escL(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 let pendingResCancel = null;
 function renderReservations(){
@@ -2616,6 +2627,7 @@ function renderReservations(){
     const stText = {booked:"予約", seated:"来店済み", cancelled:"キャンセル"}[st] || st;
     el.innerHTML = '<div class="rtop"><span>' + escL(r.time) + '　' + escL(resSeatLabelL(r)) + '　' + escL(r.people) + '名</span><span class="rstatus">' + stText + '</span></div>' +
       '<div class="rdetail">お名前：' + escL(r.name || "（なし）") + ' 様<br>電話：' + (r.phone ? '<a href="tel:' + escL(String(r.phone).replace(/[^0-9+]/g,"")) + '">' + escL(r.phone) + '</a>' : "（なし）") +
+      v19EmailHtml(r.email) +
       (r.source === "app" ? '<br><span class="muted">エリア55アプリからの予約</span>' : '') + '</div>';
     if (st === "booked") {
       const btns = document.createElement("div");
@@ -2853,7 +2865,7 @@ function loadDemo(){
     mk(4, "C5", 1, [{name:"辛みそ", price:800}], 33)
   ], seq: 5, links: []};
   reservations = [
-    {id:"demo-r1", seat:"BOX", seats:["BOX"], time:"12:30", people:6, name:"デモ予約 山田", phone:"090-0000-0000", status:"booked", source:"app"},
+    {id:"demo-r1", seat:"BOX", seats:["BOX"], time:"12:30", people:6, name:"デモ予約 山田 太郎", phone:"090-0000-0000", email:"demo-yamada@example.com", status:"booked", source:"app"},
     {id:"demo-r2", seat:"T1+T2", seats:["T1","T2"], time:"13:30", people:4, name:"デモ予約 佐藤", phone:"080-0000-0000", status:"booked", source:"app"},
     {id:"demo-r3", seat:"C3+C4", seats:["C3","C4"], time:"13:15", people:2, name:"デモ予約 鈴木", phone:"070-0000-0000", status:"booked", source:"app"}
   ];
@@ -5260,7 +5272,7 @@ function dnStaffLoadDemo(date){
   } catch(e){}
   if (date === DAY) {
     const seed = [
-      { id:"dn_demo_1", date:DAY, seat:"T1", seats:["T1","T2","BOX"], time:"18:30", people:12, seatType:"auto", charter:false, name:"デモ 佐藤（複数席）", phone:"090-1111-2222", note:"Bコース飲み放題希望", status:"booked", createdAt:Date.now()-3600000, source:"app" },
+      { id:"dn_demo_1", date:DAY, seat:"T1", seats:["T1","T2","BOX"], time:"18:30", people:12, seatType:"auto", charter:false, name:"デモ 佐藤（複数席）", phone:"090-1111-2222", email:"demo-sato@example.com", policyAgreed:true, policyAgreedAt:"2026-12-22T00:00:00.000Z", policyVersion:"2026-12-22", note:"Bコース飲み放題希望", status:"booked", createdAt:Date.now()-3600000, source:"app" },
       { id:"dn_demo_2", date:DAY, seat:"T1", seats:["T1","T2","BOX","C1","C2","C3","C4","C5","C6"], time:"21:00", people:20, seatType:"charter", charter:true, name:"デモ 鈴木（貸切）", phone:"080-5555-6666", note:"忘年会貸切希望", status:"booked", createdAt:Date.now()-1800000, source:"app" }
     ];
     try { localStorage.setItem(DEMO_DN_RES_PREFIX + date, JSON.stringify(seed)); } catch(e){}
@@ -5299,7 +5311,7 @@ function renderStaffDinnerReservations(){
     const div = document.createElement("div");
     div.className = "dn-staff-item st-" + st + (r.charter ? " is-charter" : "") + (r.counterOver2Alert ? " is-counter-alert" : "");
     const phoneDigits = String(r.phone || "").replace(/[^0-9+]/g, "");
-    const charterBadge = (r.charter ? '<span class="dn-charter-pill">🎉 貸切希望</span>' : '') + (r.counterOver2Alert ? '<span class="dn-counter-alert-pill">⚠️ 3名以上カウンター希望</span>' : '');
+    const charterBadge = (r.charter ? '<span class="dn-charter-pill">🎉 貸切希望</span>' : '') + (r.counterOver2Alert ? '<span class="dn-counter-alert-pill">⚠️ 3名以上カウンター希望</span>' : '') + (r.policyAgreed ? '<span class="dn-policy-ok-pill" title="' + escL(r.policyAgreedAt || "") + '">✅ ポリシー同意済</span>' : '');
     div.innerHTML =
       '<div class="dn-staff-head">' +
         '<div><span class="dn-staff-time">' + escL(r.time || "--:--") + '</span>' + charterBadge + '　<span class="dn-staff-meta">' + escL(String(r.people || 0)) + '名 ／ ' + escL(dnStaffSeatText(r)) + '</span></div>' +
@@ -5308,6 +5320,7 @@ function renderStaffDinnerReservations(){
       '<div class="dn-staff-cust">' +
         '<span><b>' + escL(r.name || "お名前なし") + '</b> 様</span>' +
         (r.phone ? '<a href="tel:' + escL(phoneDigits) + '">📞 ' + escL(r.phone) + '</a>' : '') +
+        (r.email ? v19EmailHtml(r.email).replace(/^<br>/, "") : '') +
       '</div>' +
       (r.note ? '<div class="dn-staff-note">メモ：' + escL(r.note) + '</div>' : '');
 
@@ -5641,7 +5654,7 @@ function renderStaffDinnerAllRoutes(){
   const ymd = dnStaffDate;
   const loaded = dnStaffDateLoaded === ymd;
   const rbSlots = (loaded && dnStaffDateDinner && Array.isArray(dnStaffDateDinner.rbSlots)) ? dnStaffDateDinner.rbSlots : [];
-  const rbN = loaded ? rbSlots.length : ((dnStaffCal.rb[ymd] || {}).n || 0);
+  const rbN = loaded ? rbSlots.length : ((((dnStaffCal && dnStaffCal.rb) || {})[ymd] || {}).n || 0); // v19: 初期化前の呼び出しでもエラーにしない
   const appN = dnStaffAppCountFor(ymd);
   const total = rbN + appN;
   const rows = dnStaffReservations || [];

@@ -630,6 +630,26 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
 .dc-res{background:#f5c518;color:#07140f;font-size:9px;font-weight:900;line-height:1.15;padding:2px 2px;border-radius:4px;white-space:nowrap;letter-spacing:-.03em;max-width:100%;overflow:hidden}
 .dc-off{font-size:9.5px;font-weight:800;color:#8fa69a;line-height:1.1}
 .dc-sun-note{font-size:8.5px;font-weight:800;color:#fde68a;line-height:1.1;white-space:nowrap}
+/* v19: 夜予約 未成年入店禁止・キャンセルポリシー同意ボックス */
+.dn-policy-box{border:3px solid #ef4444;background:linear-gradient(180deg,#3a0b0b,#1f0707);border-radius:14px;padding:14px 14px 12px;margin:6px 0 12px;box-shadow:0 0 0 2px rgba(245,197,24,.35),0 6px 18px rgba(0,0,0,.35);color:#fff5f5}
+.dn-policy-title{font-size:16px;font-weight:900;color:#f5c518;text-align:center;margin-bottom:10px;line-height:1.4}
+.dn-policy-sec{margin-bottom:10px}
+.dn-policy-h{font-size:14.5px;font-weight:900;color:#fca5a5;margin-bottom:4px;border-left:4px solid #ef4444;padding-left:8px}
+.dn-policy-sec p{margin:0 0 6px;font-size:13.5px;line-height:1.7;font-weight:600}
+.dn-policy-sec p b{color:#fde047;font-weight:900}
+.dn-policy-fees{list-style:none;margin:6px 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}
+.dn-policy-fees li{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(0,0,0,.35);border:1px solid rgba(252,165,165,.5);border-radius:8px;padding:7px 10px;font-size:13.5px;font-weight:800}
+.dn-policy-fees li b{color:#fde047;font-size:15px;font-weight:900;white-space:nowrap}
+.dn-policy-fees li.worst{background:rgba(220,38,38,.35);border-color:#ef4444}
+.dn-policy-fees li.worst b{color:#fff;background:#dc2626;padding:1px 6px;border-radius:6px}
+.dn-policy-strict{color:#fecaca;font-weight:800 !important}
+.dn-policy-checks{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.dn-policy-check{display:flex;gap:10px;align-items:flex-start;background:#120404;border:2px solid #f5c518;border-radius:10px;padding:10px;font-size:13.5px;font-weight:800;line-height:1.55;cursor:pointer;color:#fff}
+.dn-policy-check input{width:24px;height:24px;flex:0 0 24px;margin:1px 0 0;accent-color:#f5c518}
+.dn-policy-check b{color:#fde047}
+.dn-policy-check.on{border-color:#22c55e;background:#06210f}
+.dn-policy-need{margin-top:8px;font-size:12.5px;font-weight:800;color:#fde68a;text-align:center}
+.dn-policy-need.ok{color:#86efac}
 </style>
 </head>
 <body>
@@ -777,17 +797,21 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
         <div class="seatopts" id="seatChoices"></div>
       </div>
       <div class="field">
-        <label class="fl">④ お名前</label>
-        <input class="inp" id="resName" type="text" autocomplete="name" placeholder="例：田淵" maxlength="30">
+        <label class="fl" for="resName">④ お名前（フルネーム・必須）</label>
+        <input class="inp" id="resName" type="text" autocomplete="name" placeholder="例：山田 太郎（フルネームでご入力ください）" maxlength="40" required>
       </div>
       <div class="field">
-        <label class="fl">⑤ 電話番号</label>
-        <input class="inp" id="resPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="例：090-1234-5678" maxlength="20">
+        <label class="fl" for="resPhone">⑤ 電話番号（必須）</label>
+        <input class="inp" id="resPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="例：090-1234-5678" maxlength="20" required>
+      </div>
+      <div class="field">
+        <label class="fl" for="resEmail">⑥ メールアドレス（必須）</label>
+        <input class="inp" id="resEmail" type="email" autocomplete="email" inputmode="email" placeholder="例：taro@example.com" maxlength="80" required>
       </div>
       <div class="err" id="resErr"></div>
       <button class="cta" type="button" id="resSubmit" style="margin-top:0">この内容で予約する</button>
       <p class="discnote" style="margin:0">※広島風つけ麺（並・大盛り）は各種割引の対象外です</p>
-      <p class="muted" style="margin:0">ご予約の確認やキャンセルのご連絡のため、お名前と電話番号をお預かりします。他のお客様には表示されません。</p>
+      <p class="muted" style="margin:0">ご予約の確認やキャンセルのご連絡のため、お名前（フルネーム）・電話番号・メールアドレスをお預かりします。他のお客様には表示されません。</p>
     </div>
 
     <div class="pushbox" id="pushBox">
@@ -902,20 +926,47 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
       </div>
       <div id="dnAssignResult" class="result info">日付・人数・来店時間を選んでください。</div>
       <div class="field">
-        <label class="fl">⑤ お名前</label>
-        <input class="inp" id="dnResName" type="text" autocomplete="name" placeholder="例：田淵" maxlength="30">
+        <label class="fl" for="dnResName">⑤ お名前（フルネーム・必須）</label>
+        <input class="inp" id="dnResName" type="text" autocomplete="name" placeholder="例：山田 太郎（フルネームでご入力ください）" maxlength="40" required>
       </div>
       <div class="field">
-        <label class="fl">⑥ 電話番号</label>
-        <input class="inp" id="dnResPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="例：090-1234-5678" maxlength="20">
+        <label class="fl" for="dnResPhone">⑥ 電話番号（必須）</label>
+        <input class="inp" id="dnResPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="例：090-1234-5678" maxlength="20" required>
       </div>
       <div class="field">
-        <label class="fl">⑦ ご要望・メモ（任意）</label>
+        <label class="fl" for="dnResEmail">⑦ メールアドレス（必須）</label>
+        <input class="inp" id="dnResEmail" type="email" autocomplete="email" inputmode="email" placeholder="例：taro@example.com" maxlength="80" required>
+      </div>
+      <div class="field">
+        <label class="fl">⑧ ご要望・メモ（任意）</label>
         <input class="inp" id="dnResNote" type="text" placeholder="例：Bコース希望・遅れる場合あり など" maxlength="60">
       </div>
+      <!-- v19: 夜予約のみ 未成年入店禁止・キャンセルポリシー 必須同意 -->
+      <div class="dn-policy-box" id="dnPolicyBox" role="group" aria-labelledby="dnPolicyTitle">
+        <div class="dn-policy-title" id="dnPolicyTitle">⚠️ ご予約前に必ずご確認ください（夜のご予約）</div>
+        <div class="dn-policy-sec">
+          <div class="dn-policy-h">① 喫煙可能店・未成年（20歳未満）入店お断り</div>
+          <p>当店は全席喫煙可能店であり、分煙は一切行っておりません。法令および店舗方針により、<b>20歳未満（未成年）の方のご入店は一切お断りしております</b>（保護者同伴の場合も入店不可）。ご来店時に未成年の方が含まれる場合、入店をお断りいたします。</p>
+        </div>
+        <div class="dn-policy-sec">
+          <div class="dn-policy-h">② キャンセルポリシー</div>
+          <p>ドタキャン・無断キャンセル防止のため、ご予約確定後のキャンセルには以下のキャンセル料を<b>必ずご請求いたします</b>。</p>
+          <ul class="dn-policy-fees">
+            <li><span>3日前まで</span><b>1,000円 × 人数</b></li>
+            <li><span>前日まで（2日前〜前日）</span><b>3,000円 × 人数</b></li>
+            <li class="worst"><span>当日キャンセル・無断キャンセル</span><b>10,000円 × 人数</b></li>
+          </ul>
+          <p class="dn-policy-strict">※無断キャンセルや悪質なキャンセルにつきましては、ご入力いただいた氏名・電話番号・メールアドレスをもとに厳正に対処・請求させていただきます。</p>
+        </div>
+        <div class="dn-policy-checks">
+          <label class="dn-policy-check"><input type="checkbox" id="dnAgreeMinor" required><span>喫煙可能店（分煙なし）のため、<b>20歳未満（未成年）は入店不可</b>であることを理解・承諾しました。</span></label>
+          <label class="dn-policy-check"><input type="checkbox" id="dnAgreeCancel" required><span>上記の<b>キャンセルポリシー（3日前まで1,000円／前日まで3,000円／当日・無断10,000円 × 人数）</b>を理解し、同意します。</span></label>
+        </div>
+        <div class="dn-policy-need" id="dnPolicyNeed">※2つの項目すべてにチェックを入れると、予約ボタンが押せるようになります。</div>
+      </div>
       <div class="err" id="dnResErr"></div>
-      <button class="cta" type="button" id="dnResSubmit" style="margin-top:0">この内容で夜の席を予約する</button>
-      <p class="muted" style="margin:0">ご予約の確認やご連絡のため、お名前と電話番号をお預かりします。他のお客様には表示されません。</p>
+      <button class="cta" type="button" id="dnResSubmit" style="margin-top:0" disabled>この内容で夜の席を予約する</button>
+      <p class="muted" style="margin:0">ご予約の確認やご連絡のため、お名前（フルネーム）・電話番号・メールアドレスをお預かりします。他のお客様には表示されません。</p>
     </div>
 
     <div class="dres-card" style="margin-top:14px">
@@ -1428,6 +1479,39 @@ async function cancelReservation(mine){
   const m = loadMyRes(); if (m) { m.status = "cancelled"; localStorage.setItem(myResKey(), JSON.stringify(m)); }
   store.emit();
 }
+/* ===================== v19: 予約必須項目（フルネーム・電話番号・メールアドレス）と夜ポリシー同意 ===================== */
+const DN_POLICY_VERSION = "2026-12-22";
+function v19NormDigits(v){ return String(v || "").replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); }
+function v19ValidFullName(v){
+  const t = String(v || "").trim();
+  // 空白のみ・1文字のみは不可（姓名あわせて2文字以上）
+  return t.replace(/[\s　]/g, "").length >= 2;
+}
+function v19ValidPhone(v){
+  const t = v19NormDigits(v).trim();
+  if (!/^\+?[0-9\-ー－() ]+$/.test(t)) return false;
+  const digits = t.replace(/[^0-9]/g, "");
+  return digits.length === 10 || digits.length === 11;
+}
+function v19ValidEmail(v){
+  const t = String(v || "").trim();
+  return t.length <= 80 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t);
+}
+function dnPolicyAgreed(){
+  const a = document.getElementById("dnAgreeMinor"), b = document.getElementById("dnAgreeCancel");
+  return !!(a && b && a.checked && b.checked);
+}
+function dnSyncPolicyUI(){
+  const a = document.getElementById("dnAgreeMinor"), b = document.getElementById("dnAgreeCancel");
+  [a, b].forEach(x => { if (x && x.parentElement) x.parentElement.classList.toggle("on", x.checked); });
+  const need = document.getElementById("dnPolicyNeed");
+  if (need) {
+    const ok = dnPolicyAgreed();
+    need.classList.toggle("ok", ok);
+    need.textContent = ok ? "✅ 2つの項目に同意済みです。" : "※2つの項目すべてにチェックを入れると、予約ボタンが押せるようになります。";
+  }
+}
+
 function showErr(msg){ const e = document.getElementById("resErr"); e.textContent = msg; e.style.display = msg ? "block" : "none"; }
 document.getElementById("resSubmit").onclick = async () => {
   showErr("");
@@ -1436,9 +1520,12 @@ document.getElementById("resSubmit").onclick = async () => {
   if (!pickPeople) return showErr("人数を選んでください。");
   if (pickPeople < CFG.minPeople || pickPeople > CFG.maxPeople) return showErr("ご予約は1〜7名様で承ります。");
   if (!pickTime) return showErr("来店時間を選んでください。");
-  if (!name) return showErr("お名前を入力してください。");
-  if (!/^[0-9０-９+\-ー() ]{10,}$/.test(phone)) return showErr("電話番号を正しく入力してください。");
-  saveProfile(name, phone);   // 入力が正しければ、この端末に記憶して次回の初期値にする
+  const email = document.getElementById("resEmail").value.trim();
+  if (!v19ValidFullName(name)) return showErr("お名前はフルネームで入力してください（姓と名）。");
+  if (!v19ValidPhone(phone)) return showErr("電話番号を正しく入力してください（ハイフン可・10〜11桁）。");
+  if (!email) return showErr("メールアドレスを入力してください。");
+  if (!v19ValidEmail(email)) return showErr("メールアドレスを正しく入力してください（例：taro@example.com）。");
+  saveProfile(name, phone, email);   // 入力が正しければ、この端末に記憶して次回の初期値にする
   if (isClosed()) return showErr("本日のランチは臨時休業のため、予約を受け付けておりません。");
   if (!slotOpen(pickTime)) return showErr("この時間は受付を終了しました。");
   const btn = document.getElementById("resSubmit"); btn.disabled = true;
@@ -1457,7 +1544,7 @@ document.getElementById("resSubmit").onclick = async () => {
       if (!seatsSel) throw new Error("full");
       seat = unitKey(seatsSel);
       id = "demo-" + Date.now();
-      demoState.reservations.push({id, seat, seats: seatsSel.slice(), time:pickTime, people:pickPeople, status:"booked", name, phone});
+      demoState.reservations.push({id, seat, seats: seatsSel.slice(), time:pickTime, people:pickPeople, status:"booked", name, phone, email});
       store.reservations = demoState.reservations.slice();
     } else {
       if (!db) throw new Error("offline");
@@ -1478,7 +1565,7 @@ document.getElementById("resSubmit").onclick = async () => {
         if (!s) throw new Error("full");
         const base = {seat: unitKey(s), seats: s.slice(), time:pickTime, people:pickPeople, status:"booked", createdAt: Date.now()};
         tx.set(pubRef, base);
-        tx.set(priv.doc(id), {...base, name, phone, cancelToken: token, source:"app"});
+        tx.set(priv.doc(id), {...base, name, phone, email, cancelToken: token, source:"app"});
         return s;
       });
       seat = unitKey(seatsSel);
@@ -1663,11 +1750,20 @@ function pcInit(){
 
 /* ===================== v6: 予約フォームの名前・電話番号を端末に記憶 ===================== */
 const PROFILE_KEY = DEMO ? "area55-demo-reserve-profile" : "area55-reserve-profile";
-function saveProfile(name, phone){ try { localStorage.setItem(PROFILE_KEY, JSON.stringify({name, phone})); } catch(e){} }
-["resName","resPhone"].forEach(id => document.getElementById(id).addEventListener("change", () => {
+function saveProfile(name, phone, email){
+  try {
+    let prev = {};
+    try { prev = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") || {}; } catch(e){}
+    const next = { name: name || prev.name || "", phone: phone || prev.phone || "", email: (email != null && email !== "") ? email : (prev.email || "") };
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+  } catch(e){}
+}
+function v19RememberLunchProfile(){
   const name = document.getElementById("resName").value.trim(), phone = document.getElementById("resPhone").value.trim();
-  if (name && /^[0-9０-９+\-ー() ]{10,}$/.test(phone)) saveProfile(name, phone);
-}));
+  const em = document.getElementById("resEmail"); const email = em ? em.value.trim() : "";
+  if (name || phone || email) saveProfile(v19ValidFullName(name) ? name : "", v19ValidPhone(phone) ? phone : "", v19ValidEmail(email) ? email : "");
+}
+["resName","resPhone","resEmail"].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener("change", v19RememberLunchProfile); });
 function fillProfile(){
   let p = null;
   try { p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null"); } catch(e){}
@@ -1678,6 +1774,9 @@ function fillProfile(){
   const dn = document.getElementById("dnResName"), dt = document.getElementById("dnResPhone");
   if (p.name && dn && !dn.value) dn.value = p.name;
   if (p.phone && dt && !dt.value) dt.value = p.phone;
+  const le = document.getElementById("resEmail"), de = document.getElementById("dnResEmail");
+  if (p.email && le && !le.value) le.value = p.email;
+  if (p.email && de && !de.value) de.value = p.email;
 }
 
 /* ===================== タブ ===================== */
@@ -2860,7 +2959,7 @@ function renderDinnerReserve(){
       resBox.className = "result ok";
       const cap = dnSeatsCapacity(assigned);
       resBox.textContent = (isCharterNow ? "✅ 貸切希望でご案内予定：" : "✅ ご案内予定：") + dnSeatsLabel(assigned, isCharterNow) + "（合計" + cap + "名まで／" + fmtYmdJp(dnForm.date) + " " + dnForm.time + "・" + dnForm.people + "名様）";
-      submitBtn.disabled = dnForm.submitting;
+      submitBtn.disabled = dnForm.submitting || !dnPolicyAgreed();
     } else if (dnForm.seatMode === "manual" && !isCharterNow) {
       const selCap = dnSeatsCapacity(dnForm.manualSeats);
       resBox.className = "result info";
@@ -2921,14 +3020,25 @@ function initDinnerReserve(){
     renderDinnerReserve();
   };
 
-  ["dnResName","dnResPhone"].forEach(id => {
+  ["dnResName","dnResPhone","dnResEmail"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener("change", () => {
       const name = document.getElementById("dnResName").value.trim();
       const phone = document.getElementById("dnResPhone").value.trim();
-      if (name && /^[0-9０-９+-ー() ]{10,}$/.test(phone)) saveProfile(name, phone);
+      const em = document.getElementById("dnResEmail"); const email = em ? em.value.trim() : "";
+      if (name || phone || email) saveProfile(v19ValidFullName(name) ? name : "", v19ValidPhone(phone) ? phone : "", v19ValidEmail(email) ? email : "");
     });
   });
+  ["dnAgreeMinor","dnAgreeCancel"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("change", () => {
+      dnSyncPolicyUI();
+      const errEl = document.getElementById("dnResErr");
+      if (errEl && dnPolicyAgreed()) errEl.textContent = "";
+      renderDinnerReserve();
+    });
+  });
+  dnSyncPolicyUI();
 
   const submitBtn = document.getElementById("dnResSubmit");
   if (submitBtn) {
@@ -2954,10 +3064,26 @@ function initDinnerReserve(){
       const name = document.getElementById("dnResName").value.trim();
       const phone = document.getElementById("dnResPhone").value.trim();
       const note = (document.getElementById("dnResNote").value || "").trim();
-      if (!name) { errEl.textContent = "お名前を入力してください。"; return; }
-      if (!/^[0-9０-９+-ー() ]{10,}$/.test(phone)) { errEl.textContent = "電話番号を正しく入力してください（10桁以上）。"; return; }
+      const emailEl = document.getElementById("dnResEmail");
+      const email = emailEl ? emailEl.value.trim() : "";
+      if (!v19ValidFullName(name)) { errEl.textContent = "お名前はフルネームで入力してください（姓と名）。"; return; }
+      if (!v19ValidPhone(phone)) { errEl.textContent = "電話番号を正しく入力してください（ハイフン可・10〜11桁）。"; return; }
+      if (!email) { errEl.textContent = "メールアドレスを入力してください。"; return; }
+      if (!v19ValidEmail(email)) { errEl.textContent = "メールアドレスを正しく入力してください（例：taro@example.com）。"; return; }
+      // v19: 未成年入店禁止・キャンセルポリシーの両方に同意していない場合は送信しない
+      if (!dnPolicyAgreed()) {
+        const a = document.getElementById("dnAgreeMinor"), b = document.getElementById("dnAgreeCancel");
+        const miss = [];
+        if (!(a && a.checked)) miss.push("「未成年入店不可」");
+        if (!(b && b.checked)) miss.push("「キャンセルポリシー」");
+        errEl.textContent = "夜のご予約には、" + miss.join("と") + "への同意チェックが必要です。";
+        const box = document.getElementById("dnPolicyBox");
+        if (box) box.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      const policyAgreedAt = new Date().toISOString();
 
-      saveProfile(name, phone);
+      saveProfile(name, phone, email);
       dnForm.submitting = true;
       submitBtn.disabled = true;
       submitBtn.textContent = "予約を登録しています...";
@@ -2971,7 +3097,8 @@ function initDinnerReserve(){
       const fullRec = {
         id, date: dnForm.date, seat: assigned[0], seats: assigned, time: dnForm.time,
         people: dnForm.people, seatType: isCharter ? "charter" : (dnForm.seatMode === "manual" ? "manual" : dnForm.seatType),
-        charter: isCharter, name, phone, note,
+        charter: isCharter, name, phone, email, note,
+        policyAgreed: true, policyAgreedAt, policyVersion: DN_POLICY_VERSION,
         status: "booked", createdAt: nowTs, cancelToken, source: "app",
         ...alertFields
       };
@@ -3021,6 +3148,9 @@ function initDinnerReserve(){
         mine.unshift({ id, date: dnForm.date, time: dnForm.time, people: dnForm.people, seat: assigned[0], seats: assigned, seatLabel, charter: isCharter, name, phone, note, cancelToken, status:"booked" });
         saveMyDinnerRes(mine);
         document.getElementById("dnResNote").value = "";
+        // v19: 次回の予約のためにポリシー同意チェックは毎回リセットする
+        ["dnAgreeMinor","dnAgreeCancel"].forEach(cid => { const c = document.getElementById(cid); if (c) c.checked = false; });
+        dnSyncPolicyUI();
         dnForm.time = null;
         dnForm.manualSeats = [];
         dnManualNotice = "";
