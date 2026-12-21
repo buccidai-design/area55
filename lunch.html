@@ -727,6 +727,29 @@ body:not(.staff-home-mode){
 /* ===== v12: 一斉メッセージ送信・利用状況分析 ===== */
 .sh-card.c-broadcast{border-top:4px solid #f5c518;border-left:4px solid #d7263d}
 .sh-card.c-analytics{border-top:4px solid #7ee0a2;border-left:4px solid #f5c518}
+/* v17: オーナー専用・予約通知 */
+.sh-card.c-ownernotify{border-top:4px solid #f5c518;border-left:4px solid #d7263d}
+.on-pin-box{text-align:center;padding:18px 12px}
+.on-pin-box input{font-size:22px;letter-spacing:6px;text-align:center;width:160px;padding:8px;border-radius:8px;border:1.5px solid #9ca3af}
+.on-status{padding:10px 12px;border-radius:10px;font-size:13px;font-weight:800;line-height:1.6;background:#f3f4f6;color:#111827;border:1.5px solid #d1d5db;margin:8px 0}
+.on-status.ok{background:#ecfdf5;border-color:#10b981;color:#065f46}
+.on-status.warn{background:#fffbeb;border-color:#f59e0b;color:#92400e}
+.on-btn{display:inline-block;margin:4px 6px 4px 0;padding:11px 14px;border-radius:10px;border:none;font-weight:900;font-size:14px;cursor:pointer;background:#0d4130;color:#fff}
+.on-btn.gold{background:linear-gradient(135deg,#f5c518,#d97706);color:#07140f}
+.on-btn.ghost{background:#fff;color:#0d4130;border:1.5px solid #0d4130}
+.on-btn:disabled{opacity:.5;cursor:not-allowed}
+.on-feed{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.on-feed-item{padding:9px 11px;border-radius:10px;background:#f9fafb;border:1.5px solid #d1d5db;font-size:13px;font-weight:800;color:#111827;line-height:1.5}
+.on-feed-item.alert{background:#fef2f2;border-color:#dc2626;color:#991b1b}
+.on-feed-item small{display:block;font-weight:700;color:#6b7280;margin-top:2px}
+.on-steps{font-size:12.5px;line-height:1.7;color:#374151;margin:6px 0 0;padding-left:18px}
+#ownerNotifyToast{position:fixed;left:10px;right:10px;top:10px;z-index:99999;display:none;padding:13px 14px;border-radius:14px;background:#0d4130;color:#fff;border:2.5px solid #f5c518;box-shadow:0 8px 30px rgba(0,0,0,.45);font-weight:900}
+#ownerNotifyToast.alert{background:#7f1d1d;border-color:#fca5a5}
+#ownerNotifyToast .ont-title{font-size:15px}
+#ownerNotifyToast .ont-body{font-size:14px;margin-top:3px}
+#ownerNotifyToast button{margin-top:8px;padding:6px 12px;border-radius:8px;border:none;font-weight:900;background:#f5c518;color:#07140f}
+.dn-counter-alert-pill{display:inline-block;background:#dc2626;color:#fff;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.dn-staff-item.is-counter-alert{border:2px solid #dc2626;background:linear-gradient(160deg,rgba(220,38,38,.18),rgba(7,20,15,.85))}
 .bc-form-grid{display:flex;flex-direction:column;gap:11px}
 .bc-field label{display:block;font-size:12.5px;font-weight:900;color:#0a3d2c;margin-bottom:5px}
 .bc-field input[type="text"],.bc-field input[type="password"],.bc-field select,.bc-field textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#111827;font-size:14.5px;font-weight:700;font-family:inherit}
@@ -837,6 +860,7 @@ body:not(.staff-home-mode){
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
 <body>
 <header id="mainHeader">
@@ -943,6 +967,17 @@ body:not(.staff-home-mode){
         <div>
           <div class="sh-card-title">一斉メッセージ送信</div>
           <div class="sh-card-sub">アプリ内ポップアップ一斉配信・最新情報同時反映・OneSignalプッシュ通知</div>
+        </div>
+      </button>
+
+      <button type="button" class="sh-card c-ownernotify" data-sview="ownernotify">
+        <div class="sh-card-head">
+          <span class="sh-ic">🔔</span>
+          <span class="sh-tag">OWNER ONLY</span>
+        </div>
+        <div>
+          <div class="sh-card-title">オーナー専用・予約通知設定</div>
+          <div class="sh-card-sub">新しい予約が入ったらオーナー端末だけに通知（昼・夜／3名以上カウンター希望の警告）</div>
         </div>
       </button>
 
@@ -1269,6 +1304,46 @@ body:not(.staff-home-mode){
     </div>
   </div>
 </section>
+
+<!-- ===== v17: オーナー専用・予約通知設定 ===== -->
+<section class="sview" id="view-staff-ownernotify">
+  <div class="sub-page">
+    <div class="sub-top">
+      <button type="button" class="sub-back" data-sview="home">← トップへ戻る</button>
+      <h2>🔔 オーナー専用・予約通知設定</h2>
+    </div>
+    <div id="onPinScreen" class="sub-card on-pin-box">
+      <h3>オーナー確認（スタッフPIN）</h3>
+      <p class="muted">4桁のPINを入力してください</p>
+      <input type="password" id="onPinInput" placeholder="PIN" maxlength="6" inputmode="numeric" autocomplete="off">
+      <div style="margin-top:10px"><button type="button" class="on-btn" id="onPinBtn" style="width:180px">開く</button></div>
+      <p id="onPinErr" style="color:#dc2626;font-size:13px;font-weight:800;margin-top:8px;min-height:1.2em"></p>
+    </div>
+    <div id="onMainScreen" style="display:none">
+      <div class="sub-card">
+        <h3 style="margin-top:0">この端末をオーナー通知端末にする</h3>
+        <div class="on-status" id="onDeviceStatus">確認中...</div>
+        <button type="button" class="on-btn gold" id="onRegisterBtn">🔔 この端末をオーナー通知に登録（ON / OFF）</button>
+        <button type="button" class="on-btn ghost" id="onTestSoundBtn">🔊 テスト通知を鳴らす</button>
+        <ol class="on-steps">
+          <li>オーナーご自身のスマホでスタッフ用アプリを開き、この画面で上のボタンを1回タップします。</li>
+          <li>通知の許可を求められたら「許可」を押します（iPhoneはホーム画面に追加したアプリから開いてください）。</li>
+          <li>登録すると、この端末だけが「オーナー端末」になり、予約が入ると通知音と画面通知が出ます。</li>
+        </ol>
+      </div>
+      <div class="sub-card">
+        <h3 style="margin-top:0">通知の届き方</h3>
+        <div class="on-status" id="onModeStatus"></div>
+        <div class="on-status" id="onRelayStatus"></div>
+      </div>
+      <div class="sub-card">
+        <h3 style="margin-top:0">最近の予約通知（個人情報なし）</h3>
+        <div class="on-feed" id="onFeed"><div class="muted">まだ通知はありません。</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="ownerNotifyToast" role="alert"><div class="ont-title" id="ownerNotifyToastTitle"></div><div class="ont-body" id="ownerNotifyToastBody"></div><button type="button" id="ownerNotifyToastClose">閉じる</button></div>
 
 <!-- ===== ③ スタッフ用ポイントカード操作（Firebase customers 100%互換） ===== -->
 <section class="sview" id="view-staff-point">
@@ -3306,6 +3381,7 @@ function showToast(msg){
 }
 
 const VIEW_TITLES = {
+  ownernotify: "オーナー専用・予約通知設定",
   home: "エリア55スタッフアプリ",
   lunch: "エリア55スタッフアプリ｜ランチ用",
   dinner: "エリア55スタッフアプリ｜夜の営業用",
@@ -3323,7 +3399,8 @@ const VIEW_IDS = {
   shift: "view-staff-shift",
   recipe: "view-staff-recipe",
   broadcast: "view-staff-broadcast",
-  analytics: "view-staff-analytics"
+  analytics: "view-staff-analytics",
+  ownernotify: "view-staff-ownernotify"
 };
 
 let currentStaffView = "home";
@@ -3349,6 +3426,7 @@ function switchStaffView(name){
   if (v === "recipe") initRecipeView();
   if (v === "broadcast") initBroadcastView();
   if (v === "analytics") initAnalyticsView();
+  if (v === "ownernotify") renderOwnerNotifyView();
   window.scrollTo(0, 0);
 }
 
@@ -5219,9 +5297,9 @@ function renderStaffDinnerReservations(){
     const st = r.status || "booked";
     const stLabel = st === "seated" ? "来店済" : (st === "cancelled" ? "キャンセル" : "予約中");
     const div = document.createElement("div");
-    div.className = "dn-staff-item st-" + st + (r.charter ? " is-charter" : "");
+    div.className = "dn-staff-item st-" + st + (r.charter ? " is-charter" : "") + (r.counterOver2Alert ? " is-counter-alert" : "");
     const phoneDigits = String(r.phone || "").replace(/[^0-9+]/g, "");
-    const charterBadge = r.charter ? '<span class="dn-charter-pill">🎉 貸切希望</span>' : '';
+    const charterBadge = (r.charter ? '<span class="dn-charter-pill">🎉 貸切希望</span>' : '') + (r.counterOver2Alert ? '<span class="dn-counter-alert-pill">⚠️ 3名以上カウンター希望</span>' : '');
     div.innerHTML =
       '<div class="dn-staff-head">' +
         '<div><span class="dn-staff-time">' + escL(r.time || "--:--") + '</span>' + charterBadge + '　<span class="dn-staff-meta">' + escL(String(r.people || 0)) + '名 ／ ' + escL(dnStaffSeatText(r)) + '</span></div>' +
@@ -6113,6 +6191,283 @@ function initAnalyticsView(){
   }
   refreshAnalytics();
 }
+
+/* ===================== v17: オーナー専用・予約通知（スタッフアプリ側リアルタイム監視） ===================== */
+const OWNER_DEVICE_KEY = "area55-owner-notify-device-v1";
+const OWNER_NOTIFY_SEEN_KEY = "area55-owner-notify-seen-v1";
+const OWNER_NOTIFY_PIN = "5555";
+const ownerNotify = { unlocked: false, started: false, initialDone: false, events: [], unsub: null, fallbackUnsubs: [], audio: null, osReady: false, os: null, status: "" };
+
+function ownerDeviceRegistered(){ try { return localStorage.getItem(OWNER_DEVICE_KEY) === "1"; } catch(e){ return false; } }
+function ownerSeenIds(){ try { const a = JSON.parse(localStorage.getItem(OWNER_NOTIFY_SEEN_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+function ownerMarkSeen(id){ try { const a = ownerSeenIds().filter(x => x !== id); a.push(id); localStorage.setItem(OWNER_NOTIFY_SEEN_KEY, JSON.stringify(a.slice(-300))); } catch(e){} }
+
+function ownerBeep(alert){
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!ownerNotify.audio) ownerNotify.audio = new Ctx();
+    const ctx = ownerNotify.audio;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const notes = alert ? [880, 660, 880, 660, 990] : [784, 988, 1175];
+    notes.forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      const t0 = ctx.currentTime + i * 0.18;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t0); o.stop(t0 + 0.18);
+    });
+  } catch(e){}
+  try { if (navigator.vibrate) navigator.vibrate(alert ? [300, 120, 300, 120, 300] : [200, 100, 200]); } catch(e){}
+}
+
+function ownerShowToast(ev){
+  const t = document.getElementById("ownerNotifyToast");
+  if (!t) return;
+  t.classList.toggle("alert", !!ev.counterOver2Alert);
+  document.getElementById("ownerNotifyToastTitle").textContent = ev.title || "【新規予約】";
+  document.getElementById("ownerNotifyToastBody").textContent = ev.body || "";
+  t.style.display = "block";
+  clearTimeout(ownerShowToast._tm);
+  ownerShowToast._tm = setTimeout(() => { t.style.display = "none"; }, ev.counterOver2Alert ? 30000 : 15000);
+}
+(function(){ const b = document.getElementById("ownerNotifyToastClose"); if (b) b.onclick = () => { document.getElementById("ownerNotifyToast").style.display = "none"; }; })();
+
+function ownerSystemNotify(ev){
+  try {
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    const opts = { body: ev.body || "", tag: "area55-res-" + (ev.resId || ev.id || Date.now()), renotify: true, icon: "app-icon-192.png" };
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+      navigator.serviceWorker.getRegistration("/area55/").then(reg => {
+        if (reg && reg.showNotification) reg.showNotification(ev.title || "【新規予約】", opts);
+        else new Notification(ev.title || "【新規予約】", opts);
+      }).catch(() => { try { new Notification(ev.title || "【新規予約】", opts); } catch(e){} });
+    } else {
+      new Notification(ev.title || "【新規予約】", opts);
+    }
+  } catch(e){}
+}
+
+function ownerHandleEvents(list){
+  ownerNotify.events = list.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const seen = ownerSeenIds();
+  const isOwner = ownerDeviceRegistered();
+  const fresh = [];
+  ownerNotify.events.forEach(ev => {
+    if (seen.includes(ev.id)) return;
+    ownerMarkSeen(ev.id);
+    // 起動直後（各監視の初回読み込み中）の既存データでは鳴らさない。新しく届いたものだけ通知
+    if (!ownerNotify.initialDone || Date.now() < ownerNotify.graceUntil) return;
+    if (Date.now() - (ev.createdAt || 0) > 6 * 3600000) return;
+    fresh.push(ev);
+  });
+  ownerNotify.initialDone = true;
+  if (isOwner && fresh.length) {
+    fresh.reverse().forEach((ev, i) => setTimeout(() => {
+      ownerBeep(!!ev.counterOver2Alert);
+      ownerShowToast(ev);
+      ownerSystemNotify(ev);
+    }, i * 1200));
+  }
+  renderOwnerNotifyFeed();
+}
+
+function ownerEventFromReservation(kind, id, r){
+  const seats = Array.isArray(r.seats) && r.seats.length ? r.seats : (r.seat ? String(r.seat).split("+") : []);
+  const date = r.date || DAY;
+  const md = Number(date.slice(5,7)) + "/" + Number(date.slice(8,10));
+  const alert = !!r.counterOver2Alert;
+  let seatLabel = r.seatLabel || "";
+  if (!seatLabel) {
+    if (r.charter || seats.length >= 9) seatLabel = "全9席（貸切）";
+    else seatLabel = seats.map(x => ({T1:"テーブル1", T2:"テーブル2", T3:"テーブル3", BOX:"ボックス"}[x] || x)).join("＋");
+  }
+  return {
+    id: kind + ":" + id, kind, resId: id, date, time: r.time || "", people: Number(r.people) || 0, seats, seatLabel,
+    charter: !!r.charter, counterOver2Alert: alert, createdAt: Number(r.createdAt) || Date.now(),
+    title: alert ? "⚠️【要確認】3名以上でカウンター希望" : (kind === "lunch" ? "【新規予約】昼" : "【新規予約】夜"),
+    body: (alert ? (kind === "lunch" ? "昼 " : "夜 ") : "") + md + " " + (r.time || "") + " " + (Number(r.people) || 0) + "名 " + seatLabel + (r.charter && seatLabel.indexOf("貸切") < 0 ? "（貸切希望）" : "")
+  };
+}
+
+function startOwnerNotifyListener(){
+  if (ownerNotify.started) return;
+  ownerNotify.started = true;
+  ownerNotify.graceUntil = Date.now() + 8000;
+  if (DEMO || !db) {
+    ownerNotify.status = "demo";
+    const load = () => { try { return JSON.parse(localStorage.getItem("area55-demo-owner-notify-v1") || "[]").map((e, i) => Object.assign({ id: "demo:" + (e.resId || i) }, e)); } catch(e){ return []; } };
+    ownerHandleEvents(load());
+    window.addEventListener("storage", e => { if (e.key && e.key.indexOf("area55-demo-owner-notify-v1") === 0) ownerHandleEvents(load()); });
+    renderOwnerNotifyView();
+    return;
+  }
+  ownerNotify.unsub = db.collection("lunchSeatStatus").doc("owner-notify-latest").onSnapshot(snap => {
+    ownerNotify.status = "events";
+    const d = (snap.exists && snap.data()) ? snap.data() : {};
+    const arr = Array.isArray(d.events) ? d.events.filter(x => x && x.id).map(x => Object.assign({}, x)) : [];
+    ownerNotify.docEvents = arr;
+    ownerMergeAndHandle();
+    renderOwnerNotifyView();
+  }, err => {
+    console.warn("owner-notify-latest listener failed:", err && err.code);
+    ownerNotify.status = "fallback";
+    renderOwnerNotifyView();
+  });
+  // 予約データそのものも監視（通知イベントの書き込みが届かない場合の保険。resId で重複除去）
+  startOwnerNotifyFallback();
+}
+
+function ownerMergeAndHandle(){
+  const merged = {};
+  (ownerNotify.resEvents || []).forEach(ev => { merged[ev.kind + ":" + ev.resId] = ev; });
+  // 通知イベント側を優先（カウンター警告フラグ等が正確）
+  (ownerNotify.docEvents || []).forEach(ev => { merged[ev.kind + ":" + ev.resId] = ev; });
+  ownerHandleEvents(Object.keys(merged).map(k => merged[k]));
+}
+
+function startOwnerNotifyFallback(){
+  if (ownerNotify.fallbackUnsubs.length) return;
+  const map = {};
+  const push = () => { ownerNotify.resEvents = Object.keys(map).map(k => map[k]); ownerMergeAndHandle(); };
+  const dates = [];
+  for (let i = 0; i <= 60; i++) dates.push(addDaysYmdSafe(DAY, i));
+  const attach = (kind, ref, keyPrefix) => {
+    const unsub = ref.onSnapshot(qs => {
+      qs.docChanges().forEach(ch => {
+        const r = ch.doc.data() || {};
+        const k = keyPrefix + ch.doc.id;
+        if ((r.status || "booked") !== "booked") { delete map[k]; return; }
+        if (r.source && r.source !== "app") return;
+        map[k] = ownerEventFromReservation(kind, ch.doc.id, r);
+      });
+      push();
+    }, () => {});
+    ownerNotify.fallbackUnsubs.push(unsub);
+  };
+  attach("lunch", db.collection("lunchSeatStatus").doc(DAY).collection("reservations"), "lunch:" + DAY + ":");
+  dates.forEach(d => attach("dinner", db.collection("lunchSeatStatus").doc(d).collection("dinnerReservations"), "dinner:" + d + ":"));
+  renderOwnerNotifyView();
+}
+function addDaysYmdSafe(ymd, diff){
+  const t = Date.parse(ymd + "T12:00:00+09:00") + diff * 86400000;
+  return new Date(t).toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
+}
+
+function ownerInitOneSignal(){
+  if (ownerNotify.osInitStarted) return;
+  ownerNotify.osInitStarted = true;
+  if (location.hostname !== "buccidai-design.github.io") return; // 本番以外では起動しない
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    try {
+      await OneSignal.init({ appId: "fd7c187d-1651-43f5-a212-64c48d204d52", serviceWorkerPath: "/area55/OneSignalSDKWorker.js", serviceWorkerParam: { scope: "/area55/" }, allowLocalhostAsSecureOrigin: false });
+      ownerNotify.os = OneSignal;
+      ownerNotify.osReady = true;
+      renderOwnerNotifyView();
+    } catch(e) { console.warn("OneSignal init (staff) failed", e); }
+  });
+}
+
+async function ownerRegisterDevice(){
+  try { localStorage.setItem(OWNER_DEVICE_KEY, "1"); } catch(e){}
+  renderOwnerNotifyView();
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx && !ownerNotify.audio) ownerNotify.audio = new Ctx();
+    if (ownerNotify.audio && ownerNotify.audio.state === "suspended") await ownerNotify.audio.resume().catch(() => {});
+  } catch(e){}
+  try {
+    if (typeof Notification !== "undefined" && Notification.permission === "default") {
+      await Promise.race([Notification.requestPermission(), new Promise(res => setTimeout(res, 60000))]);
+    }
+  } catch(e){}
+  renderOwnerNotifyView();
+  if (ownerNotify.osReady && ownerNotify.os) {
+    try {
+      const OS = ownerNotify.os;
+      if (!OS.User.PushSubscription.optedIn) await OS.Notifications.requestPermission();
+      await OS.User.addTag("role", "owner");
+    } catch(e) { console.warn("owner tag failed", e); }
+  }
+  ownerBeep(false);
+  renderOwnerNotifyView();
+}
+async function ownerUnregisterDevice(){
+  try { localStorage.removeItem(OWNER_DEVICE_KEY); } catch(e){}
+  if (ownerNotify.osReady && ownerNotify.os) { try { await ownerNotify.os.User.removeTag("role"); } catch(e){} }
+  renderOwnerNotifyView();
+}
+
+function renderOwnerNotifyFeed(){
+  const feed = document.getElementById("onFeed");
+  if (!feed) return;
+  const list = ownerNotify.events.slice(0, 20);
+  if (!list.length) { feed.innerHTML = '<div class="muted">まだ通知はありません。</div>'; return; }
+  feed.innerHTML = list.map(ev => {
+    const ts = ev.createdAt ? new Date(ev.createdAt).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+    return '<div class="on-feed-item' + (ev.counterOver2Alert ? " alert" : "") + '">' + escL(ev.title || "") + '<br>' + escL(ev.body || "") + '<small>受信：' + escL(ts) + '</small></div>';
+  }).join("");
+}
+
+function renderOwnerNotifyView(){
+  const pin = document.getElementById("onPinScreen");
+  const main = document.getElementById("onMainScreen");
+  if (!pin || !main) return;
+  pin.style.display = ownerNotify.unlocked ? "none" : "";
+  main.style.display = ownerNotify.unlocked ? "" : "none";
+  if (!ownerNotify.unlocked) return;
+  const reg = ownerDeviceRegistered();
+  const perm = (typeof Notification !== "undefined") ? Notification.permission : "unsupported";
+  const st = document.getElementById("onDeviceStatus");
+  let tagTxt = "";
+  if (ownerNotify.osReady && ownerNotify.os) {
+    try { tagTxt = OS_tag_text(ownerNotify.os); } catch(e){}
+  } else if (location.hostname === "buccidai-design.github.io") {
+    tagTxt = "／OneSignal準備中";
+  }
+  st.className = "on-status " + (reg ? "ok" : "warn");
+  st.textContent = (reg ? "✅ オーナー通知：ON（この端末はオーナー通知端末です）" : "オーナー通知：OFF（この端末はまだ登録されていません）") +
+    "　通知許可：" + ({ granted: "許可済み", denied: "ブロック中（端末設定で許可してください）", default: "未設定", unsupported: "非対応" }[perm] || perm) + tagTxt;
+  const mode = document.getElementById("onModeStatus");
+  const relay = document.getElementById("onRelayStatus");
+  if (relay) {
+    relay.className = "on-status warn";
+    relay.textContent = "📴 アプリを閉じている間のプッシュ通知：現在は未接続です。お客様アプリから直接プッシュを送るには OneSignal の秘密鍵が必要で、公開ページには置けません。将来 Google Apps Script などの中継を用意したら、お客様アプリの OWNER_NOTIFY_RELAY_URL に中継URLを設定すると、閉じている間もオーナー端末（role=owner）へプッシュできます。それまでは、オーナーのスマホでスタッフ用アプリを開いたまま（ホーム画面に追加したアプリを起動したまま）にしておくと、予約の瞬間に通知されます。";
+  }
+  const regBtnEl = document.getElementById("onRegisterBtn"); if (regBtnEl) regBtnEl.textContent = reg ? "🔕 この端末のオーナー通知を OFF にする" : "🔔 この端末をオーナー通知に登録（ON にする）";
+  if (mode) {
+    const src = ownerNotify.status === "events" ? "通知イベント（lunchSeatStatus/owner-notify-latest）と予約データをリアルタイム監視中" : (ownerNotify.status === "fallback" ? "予約データを直接リアルタイム監視中" : (ownerNotify.status === "demo" ? "デモモード" : "接続中..."));
+    mode.textContent = "📡 " + src + "。スタッフ用アプリを開いている間（画面表示中・バックグラウンドのタブ含む）は、予約が入った瞬間に通知音と画面通知が出ます。アプリを完全に閉じている間のスマホへのプッシュは、サーバー側の中継（GAS等）を追加すると対応できます。";
+  }
+  renderOwnerNotifyFeed();
+}
+function OS_tag_text(OS){
+  try { const tags = OS.User.getTags ? OS.User.getTags() : {}; return tags && tags.role === "owner" ? "／OneSignalタグ role=owner 登録済み" : "／OneSignalタグ 未登録"; } catch(e){ return ""; }
+}
+
+(function initOwnerNotifyUi(){
+  const pinBtn = document.getElementById("onPinBtn");
+  const pinInp = document.getElementById("onPinInput");
+  const tryPin = () => {
+    if ((pinInp.value || "").trim() === OWNER_NOTIFY_PIN) { ownerNotify.unlocked = true; document.getElementById("onPinErr").textContent = ""; pinInp.value = ""; ownerInitOneSignal(); }
+    else document.getElementById("onPinErr").textContent = "PINが違います";
+    renderOwnerNotifyView();
+  };
+  if (pinBtn) pinBtn.onclick = tryPin;
+  if (pinInp) pinInp.addEventListener("keydown", e => { if (e.key === "Enter") tryPin(); });
+  const rb = document.getElementById("onRegisterBtn"); if (rb) rb.onclick = () => { if (ownerDeviceRegistered()) ownerUnregisterDevice(); else ownerRegisterDevice(); };
+  const rb2 = null;
+  const tb = document.getElementById("onTestSoundBtn"); if (tb) tb.onclick = () => {
+    const ev = { title: "🔔 テスト通知", body: "オーナー専用・予約通知はこのように届きます", counterOver2Alert: false, resId: "test" };
+    ownerBeep(false); ownerShowToast(ev); ownerSystemNotify(ev);
+  };
+  // オーナー端末として登録済みなら、スタッフアプリを開いた時点から監視開始
+  startOwnerNotifyListener();
+})();
 </script>
 </body>
 </html>

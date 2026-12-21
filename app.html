@@ -599,6 +599,9 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
 .dn-manual-cap{margin-top:8px;padding:8px 11px;border-radius:8px;font-size:12.5px;font-weight:800;line-height:1.5;background:rgba(0,0,0,.28);border:1px solid #1f5a40;color:#e6f1ea}
 .dn-manual-cap.ok{border-color:#10b981;color:#a7f3d0}
 .dn-manual-cap.short{border-color:#f59e0b;color:#fde68a}
+.dn-seat-rule-note{margin-top:8px;font-size:12px;font-weight:800;line-height:1.6;color:#fde68a}
+.dn-seat-mix-err{margin-top:8px;padding:9px 11px;border-radius:8px;font-size:13px;font-weight:900;line-height:1.5;background:rgba(215,38,61,.22);border:2px solid #f87171;color:#fecaca}
+.dn-counter-warn{margin-top:8px;padding:9px 11px;border-radius:8px;font-size:12.5px;font-weight:900;line-height:1.55;background:rgba(245,158,11,.2);border:2px solid #f59e0b;color:#fde68a}
 .dn-charter-tag{display:inline-block;background:#d7263d;color:#fff;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
 
 /* ===== v15: 1ヶ月予約状況カレンダー ===== */
@@ -893,6 +896,9 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
           <div class="dn-manual-cap" id="dnManualCapInfo">時間を選ぶと空き席をタップして複数選択できます。</div>
         </div>
         <div id="dnCharterSeatNote" class="dn-manual-cap ok" style="display:none">🎉 貸切希望ONのため、全9席（テーブル1・テーブル2・ボックス・カウンター1〜6）を一括確保します。</div>
+        <div class="dn-seat-rule-note" id="dnSeatRuleNote">※貸切以外のテーブル席とカウンター席の併用はできません<br>※カウンター席は基本2名様まで</div>
+        <div class="dn-seat-mix-err" id="dnSeatMixErr" role="alert" style="display:none"></div>
+        <div class="dn-counter-warn" id="dnCounterWarn" role="alert" style="display:none"></div>
       </div>
       <div id="dnAssignResult" class="result info">日付・人数・来店時間を選んでください。</div>
       <div class="field">
@@ -1478,6 +1484,7 @@ document.getElementById("resSubmit").onclick = async () => {
       seat = unitKey(seatsSel);
     }
     localStorage.setItem(myResKey(), JSON.stringify({id, seat, seats: seatsSel.slice(), time:pickTime, people:pickPeople, name, token, status:"booked"}));
+    notifyOwnerNewReservation({ kind: "lunch", resId: id, date: DAY, time: pickTime, people: pickPeople, seats: seatsSel.slice(), seatLabel: unitLabel(seatsSel), demo: DEMO || !ALLOW_WRITE || !db });
     fillProfile();   // 送信後も記憶した名前・電話番号を入れておく
     pickPeople = null; pickTime = null; pickUnit = null;
     store.emit();
@@ -2180,10 +2187,24 @@ const dnForm = {
   seatType: "any",    // any | counter | table | box (used in auto mode for <=7)
   seatMode: "auto",   // auto | manual
   manualSeats: [],    // array of seat ids selected by user in manual mode
-  charter: false,     // 貸切希望 (available for >=10, auto-ON for >=24)
+  charter: false,     // 貸切希望 (available for >=10, auto-ON for >=18, v17)
   submitting: false,
   confirmCancelId: null
 };
+/* v17: 席合体・カウンター制限ルール */
+const DN_CHARTER_AUTO_MIN = 18;   // 18名以上は T1+T2+BOX（最大17名）に収まらないため全9席貸切扱い（自動ON）
+const DN_COUNTER_MAX_PEOPLE = 2;  // カウンターは基本2名様まで
+const DN_TABLE_GROUP = ["T1","T2","BOX"];
+const DN_COUNTER_GROUP = ["C1","C2","C3","C4","C5","C6"];
+const DN_MIX_ERR_MSG = "貸切以外の時はテーブル・ボックス席とカウンター席を組み合わせることはできません";
+const DN_COUNTER_WARN_MSG = "カウンター席は基本的に2名様までのご案内です。3名様以上でカウンターをご希望の場合は、お店（オーナー）へ確認通知が送信されます";
+let dnManualNotice = "";
+function dnIsCharterNow(){ return !!(dnForm.charter && dnForm.people >= 10) || dnForm.people >= DN_CHARTER_AUTO_MIN; }
+function dnIsCounterSeat(id){ return String(id || "").charAt(0) === "C"; }
+function dnHasMix(ids){ return ids.some(dnIsCounterSeat) && ids.some(x => !dnIsCounterSeat(x)); }
+function dnCounterOver2(ids, people, isCharter){
+  return !isCharter && people > DN_COUNTER_MAX_PEOPLE && Array.isArray(ids) && ids.some(dnIsCounterSeat);
+}
 let dnDateReservations = []; // public reservations for dnForm.date (NO name/phone)
 let dnDateDinner = null;     // lunchSeatStatus/{dnForm.date}.dinner (RB synced rbSlots & seats for ANY date)
 let dnResUnsub = null;
@@ -2367,77 +2388,73 @@ function dnAssignSeats(date, people, timeStr, seatType, wantCharter){
   if (ymdWeekday(date) === 1) return null; // 月曜定休
   if (date === DAY && hm2min(timeStr) < nowMin()) return null;
 
-  const isCharter = !!(wantCharter && people >= 10) || people >= 24;
+  // 貸切希望ON、または18名以上 → 全9席（貸切）
+  const isCharter = !!(wantCharter && people >= 10) || people >= DN_CHARTER_AUTO_MIN;
   if (isCharter) {
     return dnAll9FreeAt(date, timeStr) ? ALL_DINNER_SEAT_IDS.slice() : null;
   }
 
-  const freeCounters = ["C1","C2","C3","C4","C5","C6"].filter(id => dnIsSeatFree(id, date, timeStr));
+  const free = id => dnIsSeatFree(id, date, timeStr);
+  const freeCounters = DN_COUNTER_GROUP.filter(free);
   const freeAdj2 = [];
   for (let i = 1; i <= 5; i++) {
     const a = "C" + i, b = "C" + (i + 1);
     if (freeCounters.includes(a) && freeCounters.includes(b)) freeAdj2.push([a, b]);
   }
-  const freeTables = ["T1","T2"].filter(id => dnIsSeatFree(id, date, timeStr));
-  const freeBox = dnIsSeatFree("BOX", date, timeStr) ? ["BOX"] : [];
+  const freeTables = ["T1","T2"].filter(free);
+  const boxFree = free("BOX");
+  const bothTables = freeTables.length >= 2;
 
   const tryCounter = () => {
+    // カウンターは1〜2名様のみ
+    if (people > DN_COUNTER_MAX_PEOPLE) return null;
     if (people === 1 && freeCounters.length) return [freeCounters[0]];
     if (people === 2 && freeAdj2.length) return freeAdj2[0];
-    if (people <= freeCounters.length) return freeCounters.slice(0, people);
+    if (people === 2 && freeCounters.length >= 2) return freeCounters.slice(0, 2);
     return null;
   };
-  const tryTable = () => {
-    if (people <= 5 && freeTables.length) return [freeTables[0]];
-    if (people <= 10 && freeTables.length >= 2) return ["T1","T2"];
-    return null;
-  };
-  const tryBox = () => {
-    if (people <= 7 && freeBox.length) return ["BOX"];
-    return null;
-  };
+  const trySingleTable = () => (freeTables.length ? [freeTables[0]] : null);
+  const tryBox = () => (boxFree ? ["BOX"] : null);
+  const tryTwoTables = () => (bothTables ? ["T1","T2"] : null);
+  const tryOneTableBox = () => ((freeTables.length && boxFree) ? [freeTables[0], "BOX"] : null);
 
-  if (people <= 7) {
+  // 以降、貸切以外ではカウンターをテーブル系と絶対に組み合わせない
+  if (people <= 2) {
     if (seatType === "counter") return tryCounter();
-    if (seatType === "table") return tryTable();
-    if (seatType === "box") return tryBox();
-    if (people === 1) return tryCounter() || tryTable();
-    if (people === 2) return tryTable() || tryCounter() || tryBox();
-    if (people <= 5) return tryTable() || tryBox();
-    return tryBox() || tryTable();
+    if (seatType === "table") return trySingleTable();
+    if (seatType === "box") return people === 2 ? tryBox() : null;
+    // おまかせ: カウンター または 空きテーブル
+    return tryCounter() || trySingleTable();
   }
-
-  // 8〜23名: 複数席の最適自動組み合わせ（テーブル・BOX優先＋必要最小限のカウンター）
-  const bigSeats = [];
-  if (freeBox.length) bigSeats.push("BOX");
-  freeTables.forEach(t => bigSeats.push(t));
-
-  // Enumerate all subsets of bigSeats (at most 8 subsets), add minimum freeCounters if needed
-  let best = null;
-  const nBig = bigSeats.length;
-  for (let mask = 0; mask < (1 << nBig); mask++) {
-    const picked = [];
-    let cap = 0;
-    for (let i = 0; i < nBig; i++) {
-      if (mask & (1 << i)) { picked.push(bigSeats[i]); cap += DN_SEAT_CAP[bigSeats[i]]; }
-    }
-    const needC = Math.max(0, people - cap);
-    if (needC > freeCounters.length) continue;
-    const combo = picked.concat(freeCounters.slice(0, needC));
-    const totalCap = cap + needC;
-    const score = needC * 100 + combo.length * 10 + (totalCap - people);
-    if (!best || score < best.score) best = { combo, score };
+  if (people <= 5) {
+    // テーブル単体 → 空いていなければ BOX。カウンターは割り当てない
+    if (seatType === "box") return tryBox() || trySingleTable();
+    return trySingleTable() || tryBox();
   }
-  return best ? best.combo : null;
+  if (people <= 7) {
+    // テーブル同士の合体（T1+T2）を優先、なければ BOX 単体
+    if (seatType === "box") return tryBox() || tryTwoTables();
+    return tryTwoTables() || tryBox();
+  }
+  if (people <= 10) {
+    // T1+T2 を最優先。片方しか空いていない場合のみ テーブル＋BOX
+    return tryTwoTables() || tryOneTableBox();
+  }
+  if (people <= 17) {
+    // 2テーブル＋ボックス
+    return (bothTables && boxFree) ? ["T1","T2","BOX"] : null;
+  }
+  return null;
 }
 
 function dnGetSelectedSeats(){
   if (!dnForm.time) return null;
-  if (dnForm.charter || dnForm.people >= 24) {
+  if (dnIsCharterNow()) {
     return dnAssignSeats(dnForm.date, dnForm.people, dnForm.time, "any", true);
   }
   if (dnForm.seatMode === "manual") {
     const valid = dnForm.manualSeats.filter(id => dnIsSeatFree(id, dnForm.date, dnForm.time));
+    if (dnHasMix(valid)) return null; // v17: 貸切以外のテーブル系＋カウンター混在は不可
     const cap = dnSeatsCapacity(valid);
     return (valid.length && cap >= dnForm.people) ? valid : null;
   }
@@ -2551,9 +2568,10 @@ function setDnPeople(n){
   dnForm.people = clamped;
   if (clamped < 10) {
     dnForm.charter = false;
-  } else if (clamped >= 24) {
+  } else if (clamped >= DN_CHARTER_AUTO_MIN) {
     dnForm.charter = true;
   }
+  dnManualNotice = "";
   const allowed = dnAllowedSeatTypes(clamped);
   if (!allowed.includes(dnForm.seatType)) dnForm.seatType = "any";
   renderDinnerReserve();
@@ -2642,7 +2660,7 @@ function renderDinnerReserve(){
       for (let n = 1; n <= 30; n++) {
         const opt = document.createElement("option");
         opt.value = String(n);
-        opt.textContent = n + "名様" + (n >= 24 ? "（全席貸切）" : (n >= 10 ? "（貸切相談可）" : ""));
+        opt.textContent = n + "名様" + (n >= 18 ? "（全席貸切）" : (n >= 10 ? "（貸切相談可）" : ""));
         pSel.appendChild(opt);
       }
     }
@@ -2655,7 +2673,7 @@ function renderDinnerReserve(){
   if (charterBox && charterBtn) {
     if (dnForm.people >= 10) {
       charterBox.style.display = "";
-      const forcedCharter = dnForm.people >= 24;
+      const forcedCharter = dnForm.people >= DN_CHARTER_AUTO_MIN;
       if (forcedCharter) dnForm.charter = true;
       charterBtn.classList.toggle("on", !!dnForm.charter);
       charterBtn.textContent = dnForm.charter
@@ -2663,7 +2681,7 @@ function renderDinnerReserve(){
         : "🎉 貸切を希望する（全9席・最大30名様）";
       if (charterSub) {
         charterSub.textContent = forcedCharter
-          ? "※24〜30名様は通常座席合計（23席）を超えるため、全9席の貸切予約でのご案内となります。"
+          ? "※18〜30名様はテーブル1・2＋ボックス（最大17名）を超えるため、全9席の貸切予約でのご案内となります。"
           : (dnForm.charter
               ? "貸切希望ON：全9席が空いている時間帯のみ予約できます。通常予約に戻す場合はもう一度タップしてください。"
               : "10名様以上で貸切をご希望の場合はタップしてください（全9席が空いている時間帯で受付可能）。");
@@ -2682,14 +2700,17 @@ function renderDinnerReserve(){
     const isPast = dnForm.date === DAY && hm2min(slot) < nowMin();
     let avail = false;
     if (!isMon && !isPast) {
-      if (dnForm.charter || dnForm.people >= 24) {
+      if (dnIsCharterNow()) {
         avail = dnAll9FreeAt(dnForm.date, slot);
-        if (!avail && dnForm.people <= 23 && dnAssignSeats(dnForm.date, dnForm.people, slot, "any", false)) {
+        if (!avail && dnForm.people < DN_CHARTER_AUTO_MIN && dnAssignSeats(dnForm.date, dnForm.people, slot, "any", false)) {
           anyFreeWithoutCharter = true;
         }
       } else if (dnForm.seatMode === "manual") {
         const freeIds = dnFreeSeatsAt(dnForm.date, slot);
-        avail = dnSeatsCapacity(freeIds) >= dnForm.people;
+        const freeTbl = freeIds.filter(x => !dnIsCounterSeat(x));
+        const freeCnt = freeIds.filter(dnIsCounterSeat);
+        // v17: 貸切以外はテーブル系のみ、または（3名以上は要確認として）カウンターのみ
+        avail = dnSeatsCapacity(freeTbl) >= dnForm.people || (freeCnt.length >= 1 && dnSeatsCapacity(freeCnt) >= dnForm.people);
       } else {
         const assigned = dnAssignSeats(dnForm.date, dnForm.people, slot, dnForm.seatType, false);
         avail = !!(assigned && assigned.length);
@@ -2711,7 +2732,7 @@ function renderDinnerReserve(){
   });
 
   // Seat mode UI (Auto vs Manual Multi-Select vs Charter)
-  const isCharterNow = !!(dnForm.charter || dnForm.people >= 24);
+  const isCharterNow = dnIsCharterNow();
   if (modeRow) modeRow.style.display = isCharterNow ? "none" : "";
   if (charterSeatNote) charterSeatNote.style.display = isCharterNow ? "" : "none";
   if (modeAutoBtn) modeAutoBtn.classList.toggle("on", dnForm.seatMode === "auto");
@@ -2765,10 +2786,20 @@ function renderDinnerReserve(){
         b.dataset.mseat = id;
         b.innerHTML = '<span>' + esc(DN_SEAT_SHORT[id]) + '</span><small>' + (free ? (DN_SEAT_CAP[id] + '名') : '予約済') + '</small>';
         b.onclick = () => {
+          dnManualNotice = "";
           if (dnForm.manualSeats.includes(id)) {
             dnForm.manualSeats = dnForm.manualSeats.filter(x => x !== id);
           } else {
-            dnForm.manualSeats = dnForm.manualSeats.concat([id]);
+            const isC = dnIsCounterSeat(id);
+            const hasTableSel = dnForm.manualSeats.some(x => !dnIsCounterSeat(x));
+            const hasCounterSel = dnForm.manualSeats.some(dnIsCounterSeat);
+            if ((isC && hasTableSel) || (!isC && hasCounterSel)) {
+              // v17: 貸切以外はテーブル系とカウンター系の混在を禁止
+              dnManualNotice = "mix";
+            } else {
+              dnForm.manualSeats = dnForm.manualSeats.concat([id]);
+              if (isC && dnForm.people > DN_COUNTER_MAX_PEOPLE) dnManualNotice = "counter";
+            }
           }
           renderDinnerReserve();
         };
@@ -2786,6 +2817,22 @@ function renderDinnerReserve(){
         manualCap.textContent = "選択中：" + dnSeatsLabel(dnForm.manualSeats, false) + "（合計" + selCap + "名まで） — あと" + (dnForm.people - selCap) + "名分の席を追加してください";
       }
     }
+  }
+
+  // v17: 混在ブロックのエラー＆3名以上カウンターの警告バナー
+  const mixErrEl = document.getElementById("dnSeatMixErr");
+  const cWarnEl = document.getElementById("dnCounterWarn");
+  const manualActive = !isCharterNow && dnForm.seatMode === "manual";
+  if (mixErrEl) {
+    const showMix = manualActive && dnManualNotice === "mix";
+    mixErrEl.style.display = showMix ? "" : "none";
+    mixErrEl.textContent = showMix ? "⛔ " + DN_MIX_ERR_MSG : "";
+  }
+  if (cWarnEl) {
+    const selCounter = manualActive && dnForm.manualSeats.some(dnIsCounterSeat);
+    const showWarn = !isCharterNow && dnForm.people > DN_COUNTER_MAX_PEOPLE && selCounter;
+    cWarnEl.style.display = showWarn ? "" : "none";
+    cWarnEl.textContent = showWarn ? "⚠️ " + DN_COUNTER_WARN_MSG + "。このまま送信すると「⚠️【要確認】3名以上でカウンター希望」としてオーナーへ通知されます。" : "";
   }
 
   // Assign result display
@@ -2854,8 +2901,9 @@ function initDinnerReserve(){
   const charterBtn = document.getElementById("dnCharterBtn");
   if (charterBtn) charterBtn.onclick = () => {
     if (dnForm.people < 10) return;
-    if (dnForm.people >= 24) { dnForm.charter = true; renderDinnerReserve(); return; }
+    if (dnForm.people >= DN_CHARTER_AUTO_MIN) { dnForm.charter = true; renderDinnerReserve(); return; }
     dnForm.charter = !dnForm.charter;
+    dnManualNotice = "";
     dnForm.time = null;
     renderDinnerReserve();
   };
@@ -2890,7 +2938,11 @@ function initDinnerReserve(){
       if (dnForm.submitting) return;
       if (ymdWeekday(dnForm.date) === 1) { errEl.textContent = "月曜日は定休日です。別の日付を選んでください。"; return; }
       if (!dnForm.time) { errEl.textContent = "来店時間を選んでください。"; return; }
-      const isCharter = !!(dnForm.charter && dnForm.people >= 10) || dnForm.people >= 24;
+      const isCharter = dnIsCharterNow();
+      if (!isCharter && dnForm.seatMode === "manual" && dnHasMix(dnForm.manualSeats)) {
+        errEl.textContent = DN_MIX_ERR_MSG;
+        return;
+      }
       const assigned = dnGetSelectedSeats();
       if (!assigned || !assigned.length) {
         errEl.textContent = isCharter
@@ -2914,16 +2966,20 @@ function initDinnerReserve(){
       const cancelToken = Math.random().toString(36).slice(2, 10);
       const nowTs = Date.now();
       const seatLabel = dnSeatsLabel(assigned, isCharter);
+      const counterOver2 = dnCounterOver2(assigned, dnForm.people, isCharter);
+      const alertFields = counterOver2 ? { counterOver2Alert: true, alertReasons: ["3名以上でカウンター選択"] } : {};
       const fullRec = {
         id, date: dnForm.date, seat: assigned[0], seats: assigned, time: dnForm.time,
         people: dnForm.people, seatType: isCharter ? "charter" : (dnForm.seatMode === "manual" ? "manual" : dnForm.seatType),
         charter: isCharter, name, phone, note,
-        status: "booked", createdAt: nowTs, cancelToken, source: "app"
+        status: "booked", createdAt: nowTs, cancelToken, source: "app",
+        ...alertFields
       };
       const pubRec = {
         id, date: dnForm.date, seat: assigned[0], seats: assigned, time: dnForm.time,
         people: dnForm.people, seatType: fullRec.seatType,
-        charter: isCharter, status: "booked", createdAt: nowTs
+        charter: isCharter, status: "booked", createdAt: nowTs,
+        ...alertFields
       };
 
       try {
@@ -2967,6 +3023,8 @@ function initDinnerReserve(){
         document.getElementById("dnResNote").value = "";
         dnForm.time = null;
         dnForm.manualSeats = [];
+        dnManualNotice = "";
+        notifyOwnerNewReservation({ kind: "dinner", resId: id, date: dnForm.date, time: fullRec.time, people: dnForm.people, seats: assigned, seatLabel, charter: isCharter, counterOver2Alert: counterOver2, demo: DEMO || !ALLOW_WRITE || !db });
         loadDinnerCalendarMonth(dnCalState.year, dnCalState.month, true);
         store.emit();
         renderDinnerReserve();
@@ -3431,6 +3489,69 @@ initPush();
 showTab((location.hash || "#home").slice(1));
 setInterval(() => { renderSeats(); renderReserve(); renderDinner(); renderDinnerReserve(); renderHome(); }, 30000);
 // 試作の sw.js は登録しない（OneSignal の Service Worker と /area55/ スコープが重なるため）
+/* ===================== v17: オーナー専用・新規予約通知イベント（個人情報なし） ===================== */
+// 予約が成立した瞬間に、氏名・電話番号を含まない通知イベントを Firestore に記録する。
+// スタッフ用アプリ（オーナー端末）がこれをリアルタイム監視して通知する。
+// 将来サーバー側中継（GAS等）を用意した場合は OWNER_NOTIFY_RELAY_URL に URL を入れるだけで即時プッシュに接続できる。
+const OWNER_NOTIFY_RELAY_URL = "";
+const OWNER_NOTIFY_DOC = "owner-notify-latest";
+const DEMO_OWNER_NOTIFY_KEY = "area55-demo-owner-notify-v1";
+function ownerNotifySeatLabel(kind, seats, fallback){
+  if (kind === "dinner") return fallback || dnSeatsLabel(seats || [], false);
+  return fallback || (seats || []).join("＋");
+}
+function notifyOwnerNewReservation(ev){
+  try {
+    const seats = Array.isArray(ev.seats) ? ev.seats.slice() : [];
+    const md = ev.date ? (Number(ev.date.slice(5,7)) + "/" + Number(ev.date.slice(8,10))) : "";
+    const seatLabel = ownerNotifySeatLabel(ev.kind, seats, ev.seatLabel);
+    const alert = !!ev.counterOver2Alert;
+    const title = alert ? "⚠️【要確認】3名以上でカウンター希望" : (ev.kind === "lunch" ? "【新規予約】昼" : "【新規予約】夜");
+    const body = (alert ? (ev.kind === "lunch" ? "昼 " : "夜 ") : "") + md + " " + (ev.time || "") + " " + (ev.people || 0) + "名 " + seatLabel + (ev.charter ? "（貸切希望）" : "");
+    const rec = {
+      id: (ev.kind === "lunch" ? "lunch" : "dinner") + ":" + String(ev.resId || "") + ":" + Date.now().toString(36),
+      kind: ev.kind === "lunch" ? "lunch" : "dinner",
+      resId: String(ev.resId || ""),
+      date: ev.date || "",
+      time: ev.time || "",
+      people: Number(ev.people) || 0,
+      seats,
+      seatLabel,
+      charter: !!ev.charter,
+      counterOver2Alert: alert,
+      alertReasons: alert ? ["3名以上でカウンター選択"] : [],
+      title, body,
+      createdAt: Date.now(),
+      source: "app"
+    };
+    if (ev.demo) {
+      try {
+        const arr = JSON.parse(localStorage.getItem(DEMO_OWNER_NOTIFY_KEY) || "[]");
+        arr.unshift(rec);
+        localStorage.setItem(DEMO_OWNER_NOTIFY_KEY, JSON.stringify(arr.slice(0, 50)));
+      } catch(e){}
+      try { localStorage.setItem(DEMO_OWNER_NOTIFY_KEY + "-ping", String(Date.now())); } catch(e){}
+      return;
+    }
+    if (db) {
+      // 保存先: lunchSeatStatus/owner-notify-latest（既存の site-news 等と同じコレクション＝読み書き実績あり）
+      // events 配列に最新10件を保持。氏名・電話番号などの個人情報は含めない。
+      const ref = db.collection("lunchSeatStatus").doc(OWNER_NOTIFY_DOC);
+      db.runTransaction(async tx => {
+        const snap = await tx.get(ref);
+        const prev = (snap.exists && snap.data() && Array.isArray(snap.data().events)) ? snap.data().events : [];
+        const events = [rec].concat(prev.filter(x => x && x.id !== rec.id)).slice(0, 10);
+        tx.set(ref, { events, latestId: rec.id, updatedAt: rec.createdAt }, { merge: true });
+      }).catch(e => console.warn("owner notify event write failed:", e && e.code));
+    }
+    if (OWNER_NOTIFY_RELAY_URL) {
+      try {
+        fetch(OWNER_NOTIFY_RELAY_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body: JSON.stringify(rec) }).catch(() => {});
+      } catch(e){}
+    }
+  } catch(e) { console.warn("notifyOwnerNewReservation error", e); }
+}
+
 </script>
 </body>
 </html>
