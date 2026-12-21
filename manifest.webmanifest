@@ -1,0 +1,13 @@
+{
+  "name": "大衆酒場エリア55",
+  "short_name": "エリア55",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f5f3",
+  "theme_color": "#1a5c3a",
+  "lang": "ja",
+  "icons": [
+    { "src": "logo.png", "sizes": "480x316", "type": "image/png", "purpose": "any" }
+  ]
+}
