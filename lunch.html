@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<script>/* v22: スタッフアプリを開いた端末をスタッフ端末として記録し、お客様アプリの利用状況分析から除外する */
+try { localStorage.setItem("area55-is-staff-device", "1"); } catch(e) {}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex,nofollow">
@@ -1307,6 +1309,7 @@ body:not(.staff-home-mode){
       <div class="an-rank-list" id="anReviewRank"></div>
 
       <p class="muted" style="margin:12px 0 0;font-size:11.5px;color:#9cc2ad;line-height:1.6">※氏名・電話番号などの個人情報は一切記録せず、端末ごとの匿名IDのみで集計しています。</p>
+      <p class="muted" id="anStaffExcludeNote" style="margin:6px 0 0;font-size:11.5px;color:#9cc2ad;line-height:1.6">※スタッフアプリを開いた端末・スタッフアプリ経由のアクセスは自動でカウント除外されます。</p>
     </div>
   </div>
 </section>

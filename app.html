@@ -3644,6 +3644,21 @@ function startBroadcastSync(){
 }
 
 /* ===================== v12: プライバシー配慮型 匿名アクセス計測 ===================== */
+/* v22: スタッフ端末（スタッフアプリ lunch.html を開いた端末・スタッフアプリ経由・?staff=1）は利用状況分析を一切記録しない */
+const STAFF_DEVICE_KEY = "area55-is-staff-device";
+function isStaffDevice(){
+  let staff = false;
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get("staff") === "1") staff = true;
+  } catch(e){}
+  try {
+    if (document.referrer && /lunch\.html/i.test(document.referrer)) staff = true;
+  } catch(e){}
+  if (staff) { try { localStorage.setItem(STAFF_DEVICE_KEY, "1"); } catch(e){} return true; }
+  try { if (localStorage.getItem(STAFF_DEVICE_KEY) === "1") return true; } catch(e){}
+  return false;
+}
 const ANON_UID_KEY = "area55-anon-uid-v1";
 const ANON_SEEN_DAY_KEY = "area55-anon-seen-day-v1";
 function getAnonUid(){
@@ -3670,6 +3685,7 @@ function isPushGranted(){
 }
 
 function trackAppBoot(){
+  if (isStaffDevice()) return;
   if (DEMO || !ALLOW_WRITE || !db || !window.firebase || !firebase.firestore) return;
   const uid = getAnonUid();
   const fv = firebase.firestore.FieldValue;
@@ -3703,6 +3719,7 @@ function trackAppBoot(){
 
 let lastTrackedTab = "";
 function trackTabView(tabName){
+  if (isStaffDevice()) return;
   if (!tabName || tabName === lastTrackedTab) return;
   lastTrackedTab = tabName;
   if (DEMO || !ALLOW_WRITE || !db || !window.firebase || !firebase.firestore) return;
@@ -3726,6 +3743,7 @@ function bindReviewClickTracking(){
     const el = document.querySelector(item.sel);
     if (!el) return;
     el.addEventListener("click", () => {
+      if (isStaffDevice()) return;
       if (DEMO || !ALLOW_WRITE || !db || !window.firebase || !firebase.firestore) return;
       try {
         const fv = firebase.firestore.FieldValue;
