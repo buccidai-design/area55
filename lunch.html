@@ -723,6 +723,69 @@ body:not(.staff-home-mode){
 .dn-staff-acts .btn-cncl{background:rgba(215,38,61,.16);color:#fecaca;border-color:#f87171}
 .dn-staff-acts .btn-cncl.confirm{background:#d7263d;color:#fff;border-color:#d7263d}
 .dn-staff-empty{text-align:center;padding:18px 10px;color:#b4cdbd;font-size:13px;font-weight:700}
+
+/* ===== v12: 一斉メッセージ送信・利用状況分析 ===== */
+.sh-card.c-broadcast{border-top:4px solid #f5c518;border-left:4px solid #d7263d}
+.sh-card.c-analytics{border-top:4px solid #7ee0a2;border-left:4px solid #f5c518}
+.bc-form-grid{display:flex;flex-direction:column;gap:11px}
+.bc-field label{display:block;font-size:12.5px;font-weight:900;color:#0a3d2c;margin-bottom:5px}
+.bc-field input[type="text"],.bc-field input[type="password"],.bc-field select,.bc-field textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#111827;font-size:14.5px;font-weight:700;font-family:inherit}
+.bc-field textarea{min-height:96px;resize:vertical;line-height:1.6}
+.bc-field input:focus,.bc-field select:focus,.bc-field textarea:focus{outline:none;border-color:#0d4130;box-shadow:0 0 0 3px rgba(13,65,48,.12)}
+.bc-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:460px){.bc-row2{grid-template-columns:1fr}}
+.bc-push-box{background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:12px 13px}
+.bc-push-toggle{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:900;color:#065f46;cursor:pointer}
+.bc-push-toggle input{width:18px;height:18px;accent-color:#0d4130}
+.bc-push-sub{font-size:12px;color:#374151;line-height:1.55;margin:6px 0 0}
+.bc-key-panel{margin-top:10px;padding-top:10px;border-top:1px dashed #86efac;display:flex;flex-direction:column;gap:8px}
+.bc-key-row{display:flex;gap:6px;flex-wrap:wrap}
+.bc-key-row input{flex:1;min-width:160px}
+.bc-mini-btn{padding:8px 11px;border-radius:8px;border:1.5px solid #0d4130;background:#0d4130;color:#fff;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap}
+.bc-mini-btn.ghost{background:#fff;color:#0d4130}
+.bc-mini-btn.danger{background:#fff;border-color:#dc2626;color:#dc2626}
+.bc-send-btn{width:100%;padding:14px 16px;border-radius:12px;border:2px solid #0d4130;background:linear-gradient(135deg,#0d4130,#07140f);color:#f5c518;font-size:15.5px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(7,20,15,.22)}
+.bc-send-btn:disabled{opacity:.55;cursor:not-allowed}
+.bc-copy-btn{width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #0d4130;background:#fff;color:#0d4130;font-size:13px;font-weight:900;cursor:pointer}
+.bc-hist-list{display:flex;flex-direction:column;gap:10px}
+.bc-hist-item{background:#07140f;border:1.5px solid #1f5a40;border-left:4px solid #f5c518;border-radius:11px;padding:12px 13px;color:#e6f1ea}
+.bc-hist-item.is-alert{border-left-color:#d7263d}
+.bc-hist-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;font-size:11.5px;color:#b4cdbd;font-weight:700}
+.bc-hist-tag{background:#f5c518;color:#0a3d2c;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:900}
+.bc-hist-item.is-alert .bc-hist-tag{background:#d7263d;color:#fff}
+.bc-hist-push{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid #10b981;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:900}
+.bc-hist-title{font-size:14.5px;font-weight:900;color:#fff;margin-bottom:4px}
+.bc-hist-body{font-size:12.5px;color:#d1e7da;line-height:1.55;white-space:pre-wrap;margin-bottom:8px}
+.bc-hist-del{padding:6px 12px;border-radius:7px;border:1.5px solid #f87171;background:rgba(215,38,61,.16);color:#fecaca;font-size:12px;font-weight:900;cursor:pointer}
+.bc-hist-del.confirm{background:#d7263d;border-color:#d7263d;color:#fff}
+
+/* Analytics Dashboard */
+.an-head-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.an-upd{font-size:12px;font-weight:800;color:#b4cdbd}
+.an-kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+@media(min-width:560px){.an-kpi-grid{grid-template-columns:repeat(3,1fr)}}
+.an-kpi{background:linear-gradient(160deg,#0d4130,#07140f);border:1.5px solid #1f5a40;border-top:3px solid #f5c518;border-radius:12px;padding:12px 12px 11px;color:#e6f1ea}
+.an-kpi.mint{border-top-color:#7ee0a2}
+.an-kpi .ak-lbl{font-size:11.5px;font-weight:800;color:#b4cdbd;line-height:1.3}
+.an-kpi .ak-val{font-size:26px;font-weight:900;color:#fff;line-height:1.2;margin-top:4px;font-family:"Oswald","Noto Sans JP",sans-serif}
+.an-kpi .ak-val small{font-size:12px;font-weight:800;color:#f5c518;margin-left:3px;font-family:"Noto Sans JP",sans-serif}
+.an-kpi .ak-sub{font-size:11px;color:#9cc2ad;font-weight:700;margin-top:3px}
+.an-chart-wrap{background:linear-gradient(160deg,#0d4130,#07140f);border:1.5px solid #1f5a40;border-radius:12px;padding:14px 10px 10px;overflow-x:auto}
+.an-bars{display:flex;align-items:flex-end;gap:5px;height:148px;min-width:310px;padding-top:18px}
+.an-bar-col{flex:1;min-width:18px;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:4px}
+.an-bar-num{font-size:10px;font-weight:900;color:#f5c518;line-height:1}
+.an-bar-fill{width:100%;max-width:24px;min-height:4px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#f5c518,#d97706);transition:height .25s}
+.an-bar-col.is-today .an-bar-fill{background:linear-gradient(180deg,#7ee0a2,#10b981)}
+.an-bar-dt{font-size:9.5px;font-weight:800;color:#b4cdbd;white-space:nowrap}
+.an-rank-list{display:flex;flex-direction:column;gap:9px}
+.an-rank-row{background:#07140f;border:1px solid #1f5a40;border-radius:10px;padding:9px 11px;color:#e6f1ea}
+.an-rank-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:900;margin-bottom:5px}
+.an-rank-cnt{color:#f5c518;font-size:13.5px}
+.an-rank-track{height:8px;background:rgba(255,255,255,.10);border-radius:999px;overflow:hidden}
+.an-rank-bar{height:100%;border-radius:999px;background:linear-gradient(90deg,#f5c518,#7ee0a2)}
+.an-rank-bar.rv-g{background:linear-gradient(90deg,#60a5fa,#2563eb)}
+.an-rank-bar.rv-t{background:linear-gradient(90deg,#fbbf24,#d97706)}
+.an-rank-bar.rv-h{background:linear-gradient(90deg,#f87171,#dc2626)}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -821,6 +884,28 @@ body:not(.staff-home-mode){
         <div>
           <div class="sh-card-title">レシピ</div>
           <div class="sh-card-sub">料理・ドリンクの作り方検索・仕込み・写真付き追加＆編集（Firebase連動）</div>
+        </div>
+      </button>
+
+      <button type="button" class="sh-card c-broadcast" data-sview="broadcast">
+        <div class="sh-card-head">
+          <span class="sh-ic">📣</span>
+          <span class="sh-tag">BROADCAST</span>
+        </div>
+        <div>
+          <div class="sh-card-title">一斉メッセージ送信</div>
+          <div class="sh-card-sub">アプリ内ポップアップ一斉配信・最新情報同時反映・OneSignalプッシュ通知</div>
+        </div>
+      </button>
+
+      <button type="button" class="sh-card c-analytics" data-sview="analytics">
+        <div class="sh-card-head">
+          <span class="sh-ic">📊</span>
+          <span class="sh-tag">ANALYTICS</span>
+        </div>
+        <div>
+          <div class="sh-card-title">利用状況分析</div>
+          <div class="sh-card-sub">アプリ利用人数・日別推移・PWA＆通知登録数・機能別人気・クチコミ＆予約集計</div>
         </div>
       </button>
     </div>
@@ -980,6 +1065,129 @@ body:not(.staff-home-mode){
         <span class="dn-res-count-pill" id="dnStaffResCount">0件</span>
       </div>
       <div class="dn-staff-list" id="dnStaffResList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ⑥ 一斉メッセージ送信（アプリ内ポップアップ＋最新情報＋OneSignalプッシュ） ===== -->
+<section class="sview" id="view-staff-broadcast">
+  <div class="sub-page">
+    <div class="sub-top">
+      <button type="button" class="sub-back" data-sview="home">← トップへ戻る</button>
+      <h2>📣 一斉メッセージ送信</h2>
+    </div>
+
+    <div class="sub-card">
+      <h3>① お客様アプリへ一斉配信する</h3>
+      <p class="muted" style="margin:0 0 12px;line-height:1.6">送信すると、お客様用アプリの「最新情報」に即時反映され、アプリを開いたお客様に<b>未読ポップアップで1回大きく表示</b>されます。</p>
+      <div class="bc-form-grid">
+        <div class="bc-row2">
+          <div class="bc-field">
+            <label for="bcCategory">種別</label>
+            <select id="bcCategory">
+              <option value="お知らせ">📢 お知らせ</option>
+              <option value="お得情報・イベント">🎁 お得情報・イベント</option>
+              <option value="急なお知らせ">⚡ 急なお知らせ（赤枠強調）</option>
+              <option value="臨時休業">⚠️ 臨時休業・営業時間変更（赤枠強調）</option>
+            </select>
+          </div>
+          <div class="bc-field">
+            <label for="bcTarget">配信対象ラベル</label>
+            <select id="bcTarget">
+              <option value="全アプリ利用者">全アプリ利用者</option>
+              <option value="常連・ポイント会員様">常連・ポイント会員様</option>
+              <option value="ランチご利用の方へ">ランチご利用の方へ</option>
+              <option value="夜ご利用の方へ">夜ご利用の方へ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bc-field">
+          <label for="bcTitle">タイトル（必須）</label>
+          <input type="text" id="bcTitle" placeholder="例：本日19時からカープ戦放映＆生ビール1杯目半額！" maxlength="60">
+        </div>
+
+        <div class="bc-field">
+          <label for="bcBody">メッセージ本文（必須）</label>
+          <textarea id="bcBody" placeholder="お客様に伝えたい内容を入力してください（改行もそのまま表示されます）" maxlength="500"></textarea>
+        </div>
+
+        <div class="bc-field">
+          <label for="bcLinkType">ボタンのリンク先（任意）</label>
+          <select id="bcLinkType">
+            <option value="">なし（メッセージのみ）</option>
+            <option value="dinner">🌙 リアルタイム空席情報と予約はこちら（夜）</option>
+            <option value="seats">☀️ リアルタイム空席情報と予約はこちら（昼）</option>
+            <option value="review">✍️ クチコミを書く</option>
+            <option value="point">💳 ポイントカード</option>
+            <option value="hp">⚾ ホームページ</option>
+          </select>
+        </div>
+
+        <div class="bc-push-box">
+          <label class="bc-push-toggle">
+            <input type="checkbox" id="bcPushEnabled">
+            <span>🔔 スマホへのプッシュ通知も同時に送る（OneSignal）</span>
+          </label>
+          <p class="bc-push-sub">セキュリティ保護のため、OneSignalのREST APIキーは公開コードに保存せず、<b>この端末のブラウザ内（localStorage）だけ</b>に安全に保存します。</p>
+          <div class="bc-key-panel" id="bcKeyPanel">
+            <div style="font-size:12px;font-weight:900;color:#065f46" id="bcKeyStatus">APIキー：未設定（設定するとこの画面から直接プッシュ送信可能）</div>
+            <div class="bc-key-row">
+              <input type="password" id="bcOsApiKey" placeholder="OneSignal REST API Key（任意・この端末のみ保存）" autocomplete="off">
+              <button type="button" class="bc-mini-btn" id="bcSaveKeyBtn">この端末に保存</button>
+              <button type="button" class="bc-mini-btn danger" id="bcClearKeyBtn">削除</button>
+            </div>
+            <button type="button" class="bc-copy-btn" id="bcCopyOpenOsBtn">📋 タイトル＆本文をコピーしてOneSignal管理画面を開く</button>
+          </div>
+        </div>
+
+        <div id="bcSendState" style="font-size:13px;font-weight:900;color:#0b5d3b;min-height:1.2em"></div>
+        <button type="button" class="bc-send-btn" id="bcSendBtn">📣 アプリ利用者へ一斉送信する</button>
+      </div>
+    </div>
+
+    <div class="sub-card">
+      <h3>② 送信履歴（取り消し・削除）</h3>
+      <div class="bc-hist-list" id="bcHistList">
+        <div class="dn-staff-empty">読み込み中...</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ⑦ 利用状況分析ダッシュボード ===== -->
+<section class="sview" id="view-staff-analytics">
+  <div class="sub-page">
+    <div class="sub-top">
+      <button type="button" class="sub-back" data-sview="home">← トップへ戻る</button>
+      <h2>📊 アプリ利用状況分析</h2>
+    </div>
+
+    <div class="sub-card" style="background:linear-gradient(160deg,#08170f,#040e0a);border-color:#1f5a40;color:#e6f1ea">
+      <div class="an-head-bar">
+        <div>
+          <h3 style="margin:0;color:#f5c518">① アプリ利用人数・登録状況</h3>
+          <div class="an-upd" id="anUpdText">読み込み中...</div>
+        </div>
+        <button type="button" class="bc-mini-btn" id="anRefreshBtn" style="background:#f5c518;border-color:#f5c518;color:#0a3d2c">🔄 最新集計</button>
+      </div>
+      <div class="an-kpi-grid" id="anUserKpis"></div>
+
+      <h3 style="margin:14px 0 8px;color:#7ee0a2">② 実データ連携（会員・予約・配信）</h3>
+      <div class="an-kpi-grid" id="anRealKpis"></div>
+
+      <h3 style="margin:14px 0 8px;color:#f5c518">③ 直近14日間の日別利用者数</h3>
+      <div class="an-chart-wrap">
+        <div class="an-bars" id="anDailyBars"></div>
+      </div>
+
+      <h3 style="margin:16px 0 8px;color:#f5c518">④ 機能（タブ）別 閲覧ランキング</h3>
+      <div class="an-rank-list" id="anTabRank"></div>
+
+      <h3 style="margin:16px 0 8px;color:#f5c518">⑤ クチコミサイト別 タップ数</h3>
+      <div class="an-rank-list" id="anReviewRank"></div>
+
+      <p class="muted" style="margin:12px 0 0;font-size:11.5px;color:#9cc2ad;line-height:1.6">※氏名・電話番号などの個人情報は一切記録せず、端末ごとの匿名IDのみで集計しています。</p>
     </div>
   </div>
 </section>
@@ -3025,7 +3233,9 @@ const VIEW_TITLES = {
   dinner: "エリア55スタッフアプリ｜夜の営業用",
   point: "エリア55スタッフアプリ｜ポイントカード操作",
   shift: "エリア55スタッフアプリ｜シフト組み立て",
-  recipe: "エリア55スタッフアプリ｜レシピ"
+  recipe: "エリア55スタッフアプリ｜レシピ",
+  broadcast: "エリア55スタッフアプリ｜一斉メッセージ送信",
+  analytics: "エリア55スタッフアプリ｜利用状況分析"
 };
 const VIEW_IDS = {
   home: "staff-home",
@@ -3033,7 +3243,9 @@ const VIEW_IDS = {
   dinner: "view-staff-dinner",
   point: "view-staff-point",
   shift: "view-staff-shift",
-  recipe: "view-staff-recipe"
+  recipe: "view-staff-recipe",
+  broadcast: "view-staff-broadcast",
+  analytics: "view-staff-analytics"
 };
 
 let currentStaffView = "home";
@@ -3057,6 +3269,8 @@ function switchStaffView(name){
   if (v === "point") initPointCardView();
   if (v === "shift") initShiftView();
   if (v === "recipe") initRecipeView();
+  if (v === "broadcast") initBroadcastView();
+  if (v === "analytics") initAnalyticsView();
   window.scrollTo(0, 0);
 }
 
@@ -5071,6 +5285,479 @@ function subscribeStaffDinnerReservations(date){
   });
   subscribeStaffDinnerReservations(DAY);
 })();
+
+/* ===================== v12: 一斉メッセージ送信（アプリ内＋最新情報＋OneSignal） ===================== */
+const OS_APP_ID = "fd7c187d-1651-43f5-a212-64c48d204d52";
+const OS_KEY_STORAGE = "area55-staff-onesignal-rest-key";
+const DEMO_BC_KEY = "area55-demo-broadcasts-v1";
+let bcItems = [];
+let bcUnsub = null;
+let bcInited = false;
+let bcPendingDel = null;
+
+function bcLoadDemo(){
+  try {
+    const raw = localStorage.getItem(DEMO_BC_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return arr;
+    }
+  } catch(e){}
+  const seed = [{
+    id: "bc_demo_welcome",
+    title: "【アプリ限定】夜のお席もアプリから直接予約できるようになりました！",
+    body: "いつも大衆酒場エリア55をご利用いただきありがとうございます！\n食べログやホットペッパーを通さず、アプリから空いている席をそのまま直接ご予約いただけます。",
+    category: "お得情報・イベント",
+    targetLabel: "全アプリ利用者",
+    linkType: "dinner",
+    alert: false,
+    date: DAY,
+    createdAt: Date.now() - 1800000,
+    pushedViaOneSignal: false
+  }];
+  try { localStorage.setItem(DEMO_BC_KEY, JSON.stringify(seed)); } catch(e){}
+  return seed;
+}
+function bcSaveDemo(arr){
+  try { localStorage.setItem(DEMO_BC_KEY, JSON.stringify(arr)); } catch(e){}
+}
+function bcGetStoredOsKey(){
+  try { return (localStorage.getItem(OS_KEY_STORAGE) || "").trim(); } catch(e){ return ""; }
+}
+function bcRefreshKeyUi(){
+  const k = bcGetStoredOsKey();
+  const st = document.getElementById("bcKeyStatus");
+  const inp = document.getElementById("bcOsApiKey");
+  if (st) st.textContent = k ? "✅ APIキー設定済み（この端末のブラウザ内のみ保存）" : "APIキー：未設定（設定するとこの画面から直接プッシュ送信可能）";
+  if (inp && k && !inp.value) inp.placeholder = "設定済み（変更する場合のみ入力）";
+}
+function bcFmtTs(ts){
+  if (!ts) return "";
+  return new Intl.DateTimeFormat("ja-JP", { timeZone:"Asia/Tokyo", month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit", hour12:false }).format(new Date(ts));
+}
+
+function renderBroadcastHistory(){
+  const list = document.getElementById("bcHistList");
+  if (!list) return;
+  const sorted = bcItems.slice().sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+  if (!sorted.length) {
+    list.innerHTML = '<div class="dn-staff-empty">まだ一斉メッセージの送信履歴はありません。</div>';
+    return;
+  }
+  list.innerHTML = "";
+  sorted.forEach(it => {
+    const div = document.createElement("div");
+    div.className = "bc-hist-item" + (it.alert ? " is-alert" : "");
+    div.innerHTML =
+      '<div class="bc-hist-meta">' +
+        '<span class="bc-hist-tag">' + escL(it.category || "お知らせ") + '</span>' +
+        '<span>' + escL(bcFmtTs(it.createdAt) || it.date || "") + '</span>' +
+        (it.targetLabel ? '<span>対象：' + escL(it.targetLabel) + '</span>' : '') +
+        (it.pushedViaOneSignal ? '<span class="bc-hist-push">🔔 Push送信済</span>' : '') +
+      '</div>' +
+      '<div class="bc-hist-title">' + escL(it.title || "") + '</div>' +
+      '<div class="bc-hist-body">' + escL(it.body || "") + '</div>';
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    const isConf = bcPendingDel === it.id;
+    delBtn.className = "bc-hist-del" + (isConf ? " confirm" : "");
+    delBtn.textContent = isConf ? "もう一度タップして取り消し（削除）" : "取り消し（削除）";
+    delBtn.onclick = () => {
+      if (bcPendingDel !== it.id) {
+        bcPendingDel = it.id;
+        renderBroadcastHistory();
+        setTimeout(() => { if (bcPendingDel === it.id) { bcPendingDel = null; renderBroadcastHistory(); } }, 4000);
+        return;
+      }
+      bcPendingDel = null;
+      deleteBroadcastItem(it.id);
+    };
+    div.appendChild(delBtn);
+    list.appendChild(div);
+  });
+}
+
+async function deleteBroadcastItem(id){
+  if (DEMO || !ALLOW_WRITE || !db) {
+    bcItems = bcLoadDemo().filter(x => x.id !== id);
+    bcSaveDemo(bcItems);
+    siteNewsItems = siteNewsItems.filter(x => x.broadcastId !== id);
+    try { localStorage.setItem(DEMO_NEWS_KEY, JSON.stringify(siteNewsItems)); } catch(e){}
+    renderBroadcastHistory();
+    showToast("一斉メッセージを取り消しました（デモ）");
+    return;
+  }
+  try {
+    await db.collection("appBroadcasts").doc(id).delete();
+    siteNewsItems = siteNewsItems.filter(x => x.broadcastId !== id);
+    await db.collection("lunchSeatStatus").doc("site-news").set({ items: siteNewsItems, updatedAt: Date.now() });
+    showToast("一斉メッセージを取り消しました");
+  } catch(e) {
+    console.error("delete broadcast error:", e);
+    alert("削除に失敗しました。通信環境をご確認ください。");
+  }
+}
+
+async function sendOneSignalPush(title, body, linkType){
+  const key = bcGetStoredOsKey();
+  if (!key) return { ok: false, reason: "no_key" };
+  const baseUrl = "https://buccidai-design.github.io/area55/";
+  const urlMap = { seats: baseUrl + "app.html#seats", dinner: baseUrl + "app.html#dinner", review: baseUrl + "app.html#review", point: baseUrl + "app.html#point", hp: baseUrl + "index.html" };
+  const targetUrl = urlMap[linkType] || (baseUrl + "app.html#news");
+  try {
+    const res = await fetch("https://api.onesignal.com/notifications", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Key " + key
+      },
+      body: JSON.stringify({
+        app_id: OS_APP_ID,
+        included_segments: ["Subscribed Users"],
+        headings: { ja: title, en: title },
+        contents: { ja: body, en: body },
+        url: targetUrl
+      })
+    });
+    const j = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data: j };
+  } catch(e) {
+    return { ok: false, reason: String(e) };
+  }
+}
+
+function initBroadcastView(){
+  bcRefreshKeyUi();
+  if (!bcInited) {
+    bcInited = true;
+    const saveKeyBtn = document.getElementById("bcSaveKeyBtn");
+    const clearKeyBtn = document.getElementById("bcClearKeyBtn");
+    const copyOpenBtn = document.getElementById("bcCopyOpenOsBtn");
+    const sendBtn = document.getElementById("bcSendBtn");
+
+    if (saveKeyBtn) saveKeyBtn.onclick = () => {
+      const inp = document.getElementById("bcOsApiKey");
+      const v = (inp.value || "").trim();
+      if (!v) { showToast("APIキーを入力してください"); return; }
+      try { localStorage.setItem(OS_KEY_STORAGE, v); } catch(e){}
+      inp.value = "";
+      bcRefreshKeyUi();
+      showToast("この端末にAPIキーを保存しました");
+    };
+    if (clearKeyBtn) clearKeyBtn.onclick = () => {
+      try { localStorage.removeItem(OS_KEY_STORAGE); } catch(e){}
+      const inp = document.getElementById("bcOsApiKey");
+      if (inp) { inp.value = ""; inp.placeholder = "OneSignal REST API Key（任意・この端末のみ保存）"; }
+      bcRefreshKeyUi();
+      showToast("この端末からAPIキーを削除しました");
+    };
+    if (copyOpenBtn) copyOpenBtn.onclick = () => {
+      const title = (document.getElementById("bcTitle").value || "").trim();
+      const body = (document.getElementById("bcBody").value || "").trim();
+      const txt = [title, body].filter(Boolean).join("\n");
+      if (txt && navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      showToast(txt ? "本文をコピーしました。OneSignal管理画面を開きます" : "OneSignal管理画面を開きます");
+      window.open("https://dashboard.onesignal.com/apps/" + OS_APP_ID + "/notifications/new", "_blank", "noopener");
+    };
+
+    if (sendBtn) sendBtn.onclick = async () => {
+      const stEl = document.getElementById("bcSendState");
+      const category = document.getElementById("bcCategory").value;
+      const targetLabel = document.getElementById("bcTarget").value;
+      const title = (document.getElementById("bcTitle").value || "").trim();
+      const body = (document.getElementById("bcBody").value || "").trim();
+      const linkType = document.getElementById("bcLinkType").value;
+      const wantPush = document.getElementById("bcPushEnabled").checked;
+
+      if (!title) { stEl.style.color = "#dc2626"; stEl.textContent = "タイトルを入力してください。"; return; }
+      if (!body) { stEl.style.color = "#dc2626"; stEl.textContent = "メッセージ本文を入力してください。"; return; }
+
+      sendBtn.disabled = true;
+      stEl.style.color = "#0b5d3b";
+      stEl.textContent = "送信中...";
+
+      const id = "bc_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+      const alertFlag = (category === "急なお知らせ" || category === "臨時休業");
+      let pushed = false;
+      let pushNote = "";
+
+      if (wantPush && !DEMO && ALLOW_WRITE) {
+        const pr = await sendOneSignalPush(title, body, linkType);
+        if (pr.ok) { pushed = true; pushNote = "（OneSignalプッシュも送信済み）"; }
+        else if (pr.reason === "no_key") { pushNote = "（APIキー未設定のためアプリ内配信のみ実施）"; }
+        else { pushNote = "（アプリ内配信OK／Pushはエラー: " + (pr.status || pr.reason) + "）"; }
+      } else if (wantPush && DEMO) {
+        pushed = true;
+        pushNote = "（デモ：プッシュ送信シミュレーション）";
+      }
+
+      const rec = {
+        id, title, body, category, targetLabel, linkType,
+        alert: alertFlag, date: DAY, createdAt: Date.now(),
+        pushedViaOneSignal: pushed
+      };
+
+      try {
+        if (DEMO || !ALLOW_WRITE || !db) {
+          bcItems = [rec, ...bcLoadDemo()];
+          bcSaveDemo(bcItems);
+          siteNewsItems.unshift({ id: "news-" + Date.now(), broadcastId: id, date: DAY, tag: category, alert: alertFlag, title, body });
+          try { localStorage.setItem(DEMO_NEWS_KEY, JSON.stringify(siteNewsItems)); } catch(e){}
+          renderBroadcastHistory();
+          stEl.textContent = "✅ デモ一斉配信しました！" + pushNote;
+          showToast("デモ一斉メッセージを配信しました");
+        } else {
+          await db.collection("appBroadcasts").doc(id).set(rec);
+          siteNewsItems.unshift({ id: "news-" + Date.now(), broadcastId: id, date: DAY, tag: category, alert: alertFlag, title, body });
+          await db.collection("lunchSeatStatus").doc("site-news").set({ items: siteNewsItems.slice(0, 40), updatedAt: Date.now() });
+          stEl.textContent = "✅ お客様アプリへ一斉配信しました！" + pushNote;
+          showToast("一斉メッセージを配信しました");
+        }
+        document.getElementById("bcTitle").value = "";
+        document.getElementById("bcBody").value = "";
+      } catch(e) {
+        console.error("broadcast send error:", e);
+        stEl.style.color = "#dc2626";
+        stEl.textContent = "送信に失敗しました。通信環境をご確認ください。";
+      } finally {
+        sendBtn.disabled = false;
+      }
+    };
+  }
+
+  if (DEMO || !ALLOW_WRITE || !db) {
+    bcItems = bcLoadDemo();
+    renderBroadcastHistory();
+    return;
+  }
+  if (!bcUnsub) {
+    bcUnsub = db.collection("appBroadcasts").orderBy("createdAt", "desc").limit(30).onSnapshot(qs => {
+      const arr = [];
+      qs.forEach(d => { arr.push({ id: d.id, ...(d.data() || {}) }); });
+      bcItems = arr;
+      renderBroadcastHistory();
+    }, () => { renderBroadcastHistory(); });
+  }
+}
+
+/* ===================== v12: アプリ利用状況分析ダッシュボード ===================== */
+let anInited = false;
+
+function anPastDays(n){
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) {
+    out.push(dnStaffAddDays(DAY, -i));
+  }
+  return out;
+}
+
+function buildDemoAnalyticsData(){
+  const days14 = anPastDays(14);
+  const pattern = [11, 14, 9, 18, 23, 27, 16, 13, 19, 21, 25, 31, 28, 19];
+  const daily = days14.map((d, i) => ({ date: d, users: pattern[i % pattern.length], views: pattern[i % pattern.length] * 3 }));
+  return {
+    totalUnique: 148,
+    todayUsers: daily[daily.length - 1].users,
+    week7Unique: 86,
+    monthUnique: 124,
+    pwaUsers: 52,
+    pushUsers: 39,
+    pointMembers: 94,
+    lunchResToday: 5,
+    lunchRes7d: 31,
+    dinnerResToday: 3,
+    dinnerRes7d: 22,
+    broadcastCount: bcLoadDemo().length,
+    daily,
+    tabs: { home: 412, dinner: 298, seats: 264, point: 185, review: 96, news: 142 },
+    reviews: { google: 48, tabelog: 31, hotpepper: 17 }
+  };
+}
+
+function renderAnalyticsData(data){
+  const upd = document.getElementById("anUpdText");
+  const uKpi = document.getElementById("anUserKpis");
+  const rKpi = document.getElementById("anRealKpis");
+  const barsEl = document.getElementById("anDailyBars");
+  const tabEl = document.getElementById("anTabRank");
+  const revEl = document.getElementById("anReviewRank");
+  if (!uKpi || !rKpi || !barsEl) return;
+
+  if (upd) {
+    const t = new Intl.DateTimeFormat("ja-JP", { timeZone:"Asia/Tokyo", hour:"2-digit", minute:"2-digit", hour12:false }).format(new Date());
+    upd.textContent = (DEMO ? "デモ統計表示" : "Firebase実データ集計") + "（" + t + " 更新）";
+  }
+
+  const pwaRate = data.totalUnique ? Math.round((data.pwaUsers / data.totalUnique) * 100) : 0;
+  const pushRate = data.totalUnique ? Math.round((data.pushUsers / data.totalUnique) * 100) : 0;
+
+  uKpi.innerHTML = [
+    { lbl: "累計ユニーク利用者", val: data.totalUnique, unit: "人", sub: "匿名端末IDベース" },
+    { lbl: "今日の利用者数", val: data.todayUsers, unit: "人", sub: dnStaffFmtDate(DAY), mint: true },
+    { lbl: "直近7日間ユニーク", val: data.week7Unique, unit: "人", sub: "過去7日の実利用人数" },
+    { lbl: "今月の利用者数", val: data.monthUnique, unit: "人", sub: DAY.slice(0,7) + " 累計" },
+    { lbl: "ホーム画面追加（PWA）", val: data.pwaUsers, unit: "人", sub: "全体の " + pwaRate + "%", mint: true },
+    { lbl: "プッシュ通知許可済み", val: data.pushUsers, unit: "人", sub: "全体の " + pushRate + "%", mint: true }
+  ].map(k =>
+    '<div class="an-kpi' + (k.mint ? ' mint' : '') + '">' +
+      '<div class="ak-lbl">' + escL(k.lbl) + '</div>' +
+      '<div class="ak-val">' + escL(String(k.val)) + '<small>' + escL(k.unit) + '</small></div>' +
+      '<div class="ak-sub">' + escL(k.sub) + '</div>' +
+    '</div>'
+  ).join("");
+
+  rKpi.innerHTML = [
+    { lbl: "ポイントカード会員数", val: data.pointMembers, unit: "名", sub: "customers 登録総数", mint: true },
+    { lbl: "昼アプリ予約（今日/7日）", val: data.lunchResToday + " / " + data.lunchRes7d, unit: "件", sub: "キャンセル除く" },
+    { lbl: "夜アプリ予約（今日/7日）", val: data.dinnerResToday + " / " + data.dinnerRes7d, unit: "件", sub: "キャンセル除く", mint: true },
+    { lbl: "送信済み一斉メッセージ", val: data.broadcastCount, unit: "通", sub: "アプリ内配信履歴" }
+  ].map(k =>
+    '<div class="an-kpi' + (k.mint ? ' mint' : '') + '">' +
+      '<div class="ak-lbl">' + escL(k.lbl) + '</div>' +
+      '<div class="ak-val">' + escL(String(k.val)) + '<small>' + escL(k.unit) + '</small></div>' +
+      '<div class="ak-sub">' + escL(k.sub) + '</div>' +
+    '</div>'
+  ).join("");
+
+  // 14-day bar chart
+  const maxU = Math.max(1, ...data.daily.map(x => x.users));
+  barsEl.innerHTML = data.daily.map(d => {
+    const pct = Math.max(4, Math.round((d.users / maxU) * 100));
+    const md = Number(d.date.slice(5,7)) + "/" + Number(d.date.slice(8,10));
+    const isToday = d.date === DAY;
+    return '<div class="an-bar-col' + (isToday ? ' is-today' : '') + '">' +
+      '<div class="an-bar-num">' + d.users + '</div>' +
+      '<div class="an-bar-fill" style="height:' + pct + '%"></div>' +
+      '<div class="an-bar-dt">' + md + '</div>' +
+    '</div>';
+  }).join("");
+
+  // Tab ranking
+  const tabMeta = [
+    { key: "home", label: "🏠 トップ画面" },
+    { key: "dinner", label: "🌙 リアルタイム空席・予約（夜）" },
+    { key: "seats", label: "☀️ リアルタイム空席・予約（昼）" },
+    { key: "point", label: "💳 ポイントカード" },
+    { key: "news", label: "📢 最新情報" },
+    { key: "review", label: "✍️ クチコミを書く" }
+  ].map(t => ({ ...t, count: Number((data.tabs && data.tabs[t.key]) || 0) }))
+   .sort((a,b) => b.count - a.count);
+  const maxTab = Math.max(1, ...tabMeta.map(t => t.count));
+  tabEl.innerHTML = tabMeta.map((t, idx) => {
+    const pct = Math.round((t.count / maxTab) * 100);
+    return '<div class="an-rank-row">' +
+      '<div class="an-rank-top"><span>' + (idx + 1) + '. ' + escL(t.label) + '</span><span class="an-rank-cnt">' + t.count + ' 回</span></div>' +
+      '<div class="an-rank-track"><div class="an-rank-bar" style="width:' + pct + '%"></div></div>' +
+    '</div>';
+  }).join("");
+
+  // Review clicks
+  const revMeta = [
+    { key: "google", label: "G Google クチコミ", cls: "rv-g" },
+    { key: "tabelog", label: "🍽 食べログ クチコミ", cls: "rv-t" },
+    { key: "hotpepper", label: "🔥 ホットペッパー クチコミ", cls: "rv-h" }
+  ].map(r => ({ ...r, count: Number((data.reviews && data.reviews[r.key]) || 0) }));
+  const totalRev = revMeta.reduce((s, x) => s + x.count, 0) || 1;
+  revEl.innerHTML = revMeta.map(r => {
+    const pct = Math.round((r.count / totalRev) * 100);
+    return '<div class="an-rank-row">' +
+      '<div class="an-rank-top"><span>' + escL(r.label) + '</span><span class="an-rank-cnt">' + r.count + ' タップ（' + (r.count ? pct : 0) + '%）</span></div>' +
+      '<div class="an-rank-track"><div class="an-rank-bar ' + r.cls + '" style="width:' + (r.count ? Math.max(6, pct) : 0) + '%"></div></div>' +
+    '</div>';
+  }).join("");
+}
+
+async function refreshAnalytics(){
+  const upd = document.getElementById("anUpdText");
+  if (DEMO || !ALLOW_WRITE || !db) {
+    renderAnalyticsData(buildDemoAnalyticsData());
+    return;
+  }
+  if (upd) upd.textContent = "Firebaseから最新データを集計中...";
+  try {
+    const days14 = anPastDays(14);
+    const days7 = anPastDays(7);
+    const monthPrefix = DAY.slice(0, 7);
+
+    const [devSnap, dailySnap, custSnap, bcSnap, lunchSnaps, dinnerSnaps] = await Promise.all([
+      db.collection("appAnalytics").doc("users").collection("devices").get(),
+      db.collection("appAnalytics").doc("daily").collection("days").get(),
+      db.collection("customers").get().catch(() => ({ size: 0 })),
+      db.collection("appBroadcasts").get().catch(() => ({ size: 0 })),
+      Promise.all(days7.map(d => db.collection("lunchReservations").doc(d).collection("items").get().catch(() => null))),
+      Promise.all(days7.map(d => db.collection("dinnerReservations").doc(d).collection("items").get().catch(() => null)))
+    ]);
+
+    let totalUnique = 0, pwaUsers = 0, pushUsers = 0;
+    devSnap.forEach(doc => {
+      totalUnique++;
+      const x = doc.data() || {};
+      if (x.isPwa) pwaUsers++;
+      if (x.pushSubscribed) pushUsers++;
+    });
+
+    const dailyMap = {};
+    const week7Set = new Set();
+    const monthSet = new Set();
+    const tabs = { home:0, seats:0, dinner:0, review:0, point:0, news:0 };
+    const reviews = { google:0, tabelog:0, hotpepper:0 };
+
+    dailySnap.forEach(doc => {
+      const d = doc.data() || {};
+      const dt = d.date || doc.id;
+      const uids = Array.isArray(d.uniqueUids) ? d.uniqueUids : [];
+      dailyMap[dt] = { date: dt, users: uids.length, views: Number(d.views || 0) };
+      if (days7.includes(dt)) uids.forEach(u => week7Set.add(u));
+      if (String(dt).startsWith(monthPrefix)) uids.forEach(u => monthSet.add(u));
+      if (d.tabs && typeof d.tabs === "object") {
+        Object.keys(tabs).forEach(k => { tabs[k] += Number(d.tabs[k] || 0); });
+      }
+      if (d.reviews && typeof d.reviews === "object") {
+        Object.keys(reviews).forEach(k => { reviews[k] += Number(d.reviews[k] || 0); });
+      }
+    });
+
+    const daily = days14.map(dt => dailyMap[dt] || { date: dt, users: 0, views: 0 });
+    const countActive = snap => {
+      if (!snap || !snap.forEach) return 0;
+      let c = 0;
+      snap.forEach(doc => { if (((doc.data() || {}).status || "booked") !== "cancelled") c++; });
+      return c;
+    };
+    const lunchCounts = lunchSnaps.map(countActive);
+    const dinnerCounts = dinnerSnaps.map(countActive);
+
+    renderAnalyticsData({
+      totalUnique,
+      todayUsers: (dailyMap[DAY] && dailyMap[DAY].users) || 0,
+      week7Unique: week7Set.size,
+      monthUnique: monthSet.size,
+      pwaUsers,
+      pushUsers,
+      pointMembers: custSnap.size || 0,
+      lunchResToday: lunchCounts[lunchCounts.length - 1] || 0,
+      lunchRes7d: lunchCounts.reduce((a,b) => a + b, 0),
+      dinnerResToday: dinnerCounts[dinnerCounts.length - 1] || 0,
+      dinnerRes7d: dinnerCounts.reduce((a,b) => a + b, 0),
+      broadcastCount: bcSnap.size || 0,
+      daily,
+      tabs,
+      reviews
+    });
+  } catch(e) {
+    console.error("analytics refresh error:", e);
+    if (upd) upd.textContent = "集計の読み込みに失敗しました";
+  }
+}
+
+function initAnalyticsView(){
+  if (!anInited) {
+    anInited = true;
+    const btn = document.getElementById("anRefreshBtn");
+    if (btn) btn.onclick = () => refreshAnalytics();
+  }
+  refreshAnalytics();
+}
 </script>
 </body>
 </html>

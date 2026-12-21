@@ -557,6 +557,23 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
 .rule{background:linear-gradient(160deg,#0d4130,#08170f)!important;border:1px solid #1f5a40!important;border-left:4px solid #f5c518!important;color:#e6f1ea!important}
 .rule b{color:#f5c518!important}
 .rules{color:#e6f1ea!important}
+
+/* ===== v12: 一斉メッセージ通知モーダル ===== */
+.bc-modal-bg{position:fixed;inset:0;background:rgba(2,10,7,.82);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;padding:18px}
+.bc-modal-bg.show{display:flex}
+.bc-modal{width:100%;max-width:420px;background:linear-gradient(160deg,#0f4a37,#07140f);border:2px solid #f5c518;border-radius:16px;padding:18px 18px 16px;color:#e6f1ea;box-shadow:0 20px 50px rgba(0,0,0,.65);animation:bcPop .18s ease-out}
+.bc-modal.is-alert{border-color:#d7263d;box-shadow:0 20px 50px rgba(215,38,61,.35)}
+@keyframes bcPop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.bc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.bc-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:900;background:#f5c518;color:#0a3d2c}
+.bc-modal.is-alert .bc-badge{background:#d7263d;color:#fff}
+.bc-date{font-size:11.5px;color:#b4cdbd;font-weight:700}
+.bc-target{font-size:11px;color:#fff6c9;background:rgba(245,197,24,.14);border:1px solid rgba(245,197,24,.4);display:inline-block;padding:2px 8px;border-radius:6px;margin-bottom:8px;font-weight:800}
+.bc-title{font-size:18px;font-weight:900;color:#fff;line-height:1.4;margin:0 0 10px}
+.bc-body{font-size:14px;color:#e6f1ea;line-height:1.7;white-space:pre-wrap;background:rgba(0,0,0,.25);border:1px solid #1f5a40;border-radius:10px;padding:12px 13px;margin:0 0 14px;max-height:42vh;overflow-y:auto}
+.bc-actions{display:flex;flex-direction:column;gap:8px}
+.bc-cta{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px 14px;border-radius:10px;border:2px solid #f5c518;background:#f5c518;color:#0a3d2c;font-size:14.5px;font-weight:900;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.bc-close{width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #357056;background:rgba(255,255,255,.08);color:#e6f1ea;font-size:14px;font-weight:900;cursor:pointer}
 </style>
 </head>
 <body>
@@ -918,6 +935,23 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
 
 </main>
 <div class="demobar" id="demoNote" style="display:none">デモモード：表示はサンプルです。本番のデータには書き込みません。</div>
+
+<!-- v12: 未読一斉メッセージポップアップ -->
+<div class="bc-modal-bg" id="bcModalBg" role="dialog" aria-modal="true" aria-labelledby="bcModalTitle">
+  <div class="bc-modal" id="bcModalBox">
+    <div class="bc-head">
+      <span class="bc-badge" id="bcModalBadge">📣 お店からのお知らせ</span>
+      <span class="bc-date" id="bcModalDate"></span>
+    </div>
+    <div class="bc-target" id="bcModalTarget" style="display:none"></div>
+    <h3 class="bc-title" id="bcModalTitle"></h3>
+    <div class="bc-body" id="bcModalBody"></div>
+    <div class="bc-actions">
+      <button type="button" class="bc-cta" id="bcModalCta" style="display:none"></button>
+      <button type="button" class="bc-close" id="bcModalClose">確認した（閉じる）</button>
+    </div>
+  </div>
+</div>
 
 <nav class="tabs" aria-label="メニュー">
   <button type="button" data-tab="home"><span class="ic">🏠</span>トップ</button>
@@ -1558,6 +1592,7 @@ function showTab(name){
   document.body.classList.toggle("is-home", name === "home");
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   try { history.replaceState(null, "", location.pathname + location.search + "#" + name); } catch(e){}
+  if (typeof trackTabView === "function") trackTabView(name);
   if (scrollTarget) {
     setTimeout(() => { const el = document.getElementById(scrollTarget); if (el) el.scrollIntoView({behavior:"smooth"}); }, 60);
   } else {
@@ -2570,9 +2605,236 @@ window.addEventListener("storage", e => {
   }
 });
 
+
+/* ===================== v12: 一斉メッセージ受信（未読ポップアップ） ===================== */
+const BC_READ_KEY = DEMO ? "area55-demo-read-broadcasts-v1" : "area55-read-broadcasts-v1";
+const DEMO_BC_KEY = "area55-demo-broadcasts-v1";
+let bcCurrentId = null;
+
+function loadReadBroadcastIds(){
+  try {
+    const arr = JSON.parse(localStorage.getItem(BC_READ_KEY) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch(e){ return []; }
+}
+function markBroadcastRead(id){
+  if (!id) return;
+  const ids = loadReadBroadcastIds();
+  if (!ids.includes(id)) {
+    ids.unshift(id);
+    try { localStorage.setItem(BC_READ_KEY, JSON.stringify(ids.slice(0, 60))); } catch(e){}
+  }
+}
+function loadDemoBroadcasts(){
+  try {
+    const raw = localStorage.getItem(DEMO_BC_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return arr;
+    }
+  } catch(e){}
+  const seed = [{
+    id: "bc_demo_welcome",
+    title: "【アプリ限定】夜のお席もアプリから直接予約できるようになりました！",
+    body: "いつも大衆酒場エリア55をご利用いただきありがとうございます！\n食べログやホットペッパーを通さず、アプリから空いている席をそのまま直接ご予約いただけます。ぜひご活用ください！",
+    category: "お得情報・お知らせ",
+    targetLabel: "全アプリ利用者",
+    linkType: "dinner",
+    linkLabel: "🌙 夜の空席確認・予約を見る",
+    alert: false,
+    date: DAY,
+    createdAt: Date.now() - 1800000
+  }];
+  try { localStorage.setItem(DEMO_BC_KEY, JSON.stringify(seed)); } catch(e){}
+  return seed;
+}
+
+function openBroadcastModal(bc){
+  const bg = document.getElementById("bcModalBg");
+  const box = document.getElementById("bcModalBox");
+  const badge = document.getElementById("bcModalBadge");
+  const dt = document.getElementById("bcModalDate");
+  const tgt = document.getElementById("bcModalTarget");
+  const title = document.getElementById("bcModalTitle");
+  const body = document.getElementById("bcModalBody");
+  const cta = document.getElementById("bcModalCta");
+  const closeBtn = document.getElementById("bcModalClose");
+  if (!bg || !box) return;
+
+  bcCurrentId = bc.id;
+  box.classList.toggle("is-alert", !!bc.alert);
+  badge.textContent = "📣 " + (bc.category || "お店からのお知らせ");
+  dt.textContent = bc.date ? fmtDateJp(bc.date) : "";
+  if (bc.targetLabel) {
+    tgt.style.display = "";
+    tgt.textContent = "配信対象：" + bc.targetLabel;
+  } else {
+    tgt.style.display = "none";
+  }
+  title.textContent = bc.title || "お知らせ";
+  body.textContent = bc.body || "";
+
+  const linkMap = {
+    seats: { label: "☀️ 昼の空席・予約を見る", go: "seats" },
+    dinner: { label: "🌙 夜の空席・予約を見る", go: "dinner" },
+    review: { label: "✍️ クチコミを書く", go: "review" },
+    point: { label: "💳 ポイントカードを見る", go: "point" },
+    hp: { label: "⚾ ホームページを見る", href: "./index.html" }
+  };
+  const lm = bc.linkType && linkMap[bc.linkType];
+  if (lm) {
+    cta.style.display = "";
+    cta.textContent = bc.linkLabel || lm.label;
+    cta.onclick = () => {
+      markBroadcastRead(bc.id);
+      bg.classList.remove("show");
+      if (lm.href) location.href = lm.href;
+      else showTab(lm.go);
+    };
+  } else {
+    cta.style.display = "none";
+    cta.onclick = null;
+  }
+
+  closeBtn.onclick = () => {
+    markBroadcastRead(bc.id);
+    bg.classList.remove("show");
+  };
+  bg.onclick = e => {
+    if (e.target === bg) {
+      markBroadcastRead(bc.id);
+      bg.classList.remove("show");
+    }
+  };
+  bg.classList.add("show");
+}
+
+function checkUnreadBroadcast(items){
+  if (!Array.isArray(items) || !items.length) return;
+  const readIds = loadReadBroadcastIds();
+  const sorted = items.slice().sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const unread = sorted.find(x => x && x.id && !readIds.includes(x.id));
+  if (unread && !document.getElementById("bcModalBg").classList.contains("show")) {
+    openBroadcastModal(unread);
+  }
+}
+
+function startBroadcastSync(){
+  if (DEMO || !ALLOW_WRITE || !db) {
+    const items = loadDemoBroadcasts();
+    checkUnreadBroadcast(items);
+    window.addEventListener("storage", e => {
+      if (e.key === DEMO_BC_KEY) checkUnreadBroadcast(loadDemoBroadcasts());
+    });
+    return;
+  }
+  db.collection("appBroadcasts").orderBy("createdAt", "desc").limit(10).onSnapshot(qs => {
+    const arr = [];
+    qs.forEach(d => { arr.push({ id: d.id, ...(d.data() || {}) }); });
+    checkUnreadBroadcast(arr);
+  }, () => {});
+}
+
+/* ===================== v12: プライバシー配慮型 匿名アクセス計測 ===================== */
+const ANON_UID_KEY = "area55-anon-uid-v1";
+const ANON_SEEN_DAY_KEY = "area55-anon-seen-day-v1";
+function getAnonUid(){
+  try {
+    let u = localStorage.getItem(ANON_UID_KEY);
+    if (!u || !/^a55_u_[a-z0-9]+$/i.test(u)) {
+      u = "a55_u_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+      localStorage.setItem(ANON_UID_KEY, u);
+    }
+    return u;
+  } catch(e){
+    return "a55_u_ephemeral";
+  }
+}
+function isPwaStandalone(){
+  try {
+    return !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  } catch(e){ return false; }
+}
+function isPushGranted(){
+  try {
+    return typeof Notification !== "undefined" && Notification.permission === "granted";
+  } catch(e){ return false; }
+}
+
+function trackAppBoot(){
+  if (DEMO || !ALLOW_WRITE || !db || !window.firebase || !firebase.firestore) return;
+  const uid = getAnonUid();
+  const fv = firebase.firestore.FieldValue;
+  const isPwa = isPwaStandalone();
+  const pushOk = isPushGranted();
+  const alreadyToday = (() => { try { return localStorage.getItem(ANON_SEEN_DAY_KEY) === DAY; } catch(e){ return false; } })();
+
+  try {
+    const devRef = db.collection("appAnalytics").doc("users").collection("devices").doc(uid);
+    const devPayload = { lastSeen: Date.now(), lastDay: DAY, isPwa, pushSubscribed: pushOk };
+    if (!alreadyToday) {
+      devPayload.visits = fv.increment(1);
+      devRef.get().then(s => {
+        if (!s.exists) devPayload.firstSeen = Date.now();
+        return devRef.set(devPayload, { merge: true });
+      }).catch(() => {});
+      try { localStorage.setItem(ANON_SEEN_DAY_KEY, DAY); } catch(e){}
+    } else {
+      devRef.set(devPayload, { merge: true }).catch(() => {});
+    }
+
+    const dayRef = db.collection("appAnalytics").doc("daily").collection("days").doc(DAY);
+    dayRef.set({
+      date: DAY,
+      views: fv.increment(1),
+      uniqueUids: fv.arrayUnion(uid),
+      updatedAt: Date.now()
+    }, { merge: true }).catch(() => {});
+  } catch(e){}
+}
+
+let lastTrackedTab = "";
+function trackTabView(tabName){
+  if (!tabName || tabName === lastTrackedTab) return;
+  lastTrackedTab = tabName;
+  if (DEMO || !ALLOW_WRITE || !db || !window.firebase || !firebase.firestore) return;
+  const allowed = ["home","seats","dinner","review","point","news"];
+  if (!allowed.includes(tabName)) return;
+  try {
+    const fv = firebase.firestore.FieldValue;
+    const dayRef = db.collection("appAnalytics").doc("daily").collection("days").doc(DAY);
+    const tObj = {}; tObj[tabName] = fv.increment(1);
+    dayRef.set({ date: DAY, updatedAt: Date.now(), tabs: tObj }, { merge: true }).catch(() => {});
+  } catch(e){}
+}
+
+function bindReviewClickTracking(){
+  const map = [
+    { sel: ".review-btn.rv-google", key: "google" },
+    { sel: ".review-btn.rv-tabelog", key: "tabelog" },
+    { sel: ".review-btn.rv-hotpepper", key: "hotpepper" }
+  ];
+  map.forEach(item => {
+    const el = document.querySelector(item.sel);
+    if (!el) return;
+    el.addEventListener("click", () => {
+      if (DEMO || !ALLOW_WRITE || !db || !window.firebase || !firebase.firestore) return;
+      try {
+        const fv = firebase.firestore.FieldValue;
+        const dayRef = db.collection("appAnalytics").doc("daily").collection("days").doc(DAY);
+        const rObj = {}; rObj[item.key] = fv.increment(1);
+        dayRef.set({ date: DAY, updatedAt: Date.now(), reviews: rObj }, { merge: true }).catch(() => {});
+      } catch(e){}
+    });
+  });
+}
+
 startData();
 startTomorrowSync();
 startNewsSync();
+startBroadcastSync();
+trackAppBoot();
+bindReviewClickTracking();
 applyDemoClosed();
 applyDemoV9();
 initDinnerReserve();
