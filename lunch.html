@@ -3146,7 +3146,9 @@ const DINNER_SEAT_IDS = ["T1","T2","BOX","C1","C2","C3","C4","C5","C6"]; // 夜�
 const DINNER_LABELS = { T1:"T1<small class=\"dcap\">最大5名</small>", T2:"T2<small class=\"dcap\">最大5名</small>", BOX:"BOX<small class=\"dcap\">最大7名</small>", C1:"C1", C2:"C2", C3:"C3", C4:"C4", C5:"C5", C6:"C6" };
 const DEMO_DINNER_KEY = "area55-demo-dinner-" + DAY;
 const DEMO_NEWS_KEY = "area55-demo-news";
-const DEFAULT_SITE_NEWS = [];
+const DEFAULT_SITE_NEWS = [
+  {"id": "2026-nenmatsu-nenshi", "date": "2026-12-20", "expiresAt": "2027-01-05", "tag": "年末年始営業", "alert": true, "title": "年末年始の営業案内（12/27有馬記念特別営業・12/31〜1/4正月休み）", "body": "【ランチ】12/25（金）までで年内終了\n【夜・特別営業】\n・12/27（日）12:00〜21:00（有馬記念スペシャル・事前のご予約をおすすめします）\n・12/28（月）〜12/30（水）18:00〜25:00（夜のみ）\n【正月休み】12/31（木）〜1/4（月）\n【年始】1/5（火）より通常営業いたします。"}
+];
 
 function emptyDinnerObj(){
   const s = {};

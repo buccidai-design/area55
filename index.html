@@ -221,7 +221,18 @@ function googleTranslateElementInit() {
   <h2 id="latest-title">最新情報</h2>
   <ul class="news-list" id="latestNewsList">
     <!-- 新しいお知らせは、この下に <li class="news-item"> … </li> を追加してください（新しいものを上に） -->
-    <li class="news-item news-item--empty"><div class="news-body"><p class="news-main" style="text-align:center;opacity:.85">現在、特別なお知らせはありません。</p></div></li>
+    <li class="news-item news-item--alert">
+      <div class="news-meta"><time datetime="2026-12-20">2026.12.20（日）</time><span class="news-tag">年末年始営業</span></div>
+      <div class="news-body">
+        <p class="news-main">年末年始の営業案内（12/27有馬記念特別営業・12/31〜1/4正月休み）</p>
+        <p class="news-sub" style="white-space:pre-line">【ランチ】12/25（金）までで年内終了
+【夜・特別営業】
+・12/27（日）12:00〜21:00（有馬記念スペシャル・事前のご予約をおすすめします）
+・12/28（月）〜12/30（水）18:00〜25:00（夜のみ）
+【正月休み】12/31（木）〜1/4（月）
+【年始】1/5（火）より通常営業いたします。</p>
+      </div>
+    </li>
   </ul>
 </section>
 
@@ -593,10 +604,16 @@ try {
     const d = String(it.date || "");
     return /^\d{4}-\d{2}-\d{2}$/.test(d) && d < todayJstYmd();
   }
+  // expiresAt が設定されたお知らせは、その日付（JST）を過ぎたら自動で非表示（expiresAt 当日は表示）
+  function isExpiredByExpiresAt(it){
+    if (!it) return false;
+    const e = String(it.expiresAt || "");
+    return /^\d{4}-\d{2}-\d{2}$/.test(e) && e < todayJstYmd();
+  }
   function renderNewsList(items){
     const ul = document.getElementById("latestNewsList");
     if (!ul || !Array.isArray(items)) return;
-    const sorted = items.filter(it => !isExpiredDayNews(it)).sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
+    const sorted = items.filter(it => it && !isExpiredDayNews(it) && !isExpiredByExpiresAt(it)).sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
     if (!sorted.length) {
       ul.innerHTML = '<li class="news-item news-item--empty"><div class="news-body"><p class="news-main" style="text-align:center;opacity:.85">現在、特別なお知らせはありません。</p></div></li>';
       return;
@@ -607,7 +624,7 @@ try {
         (it.tag ? '<span class="news-tag">' + esc(it.tag) + '</span>' : '') + '</div>' +
         '<div class="news-body">' +
           '<p class="news-main">' + esc(it.title||"") + '</p>' +
-          (it.body ? '<p class="news-sub">' + esc(it.body) + '</p>' : '') +
+          (it.body ? '<p class="news-sub" style="white-space:pre-line">' + esc(it.body) + '</p>' : '') +
         '</div>' +
       '</li>'
     ).join("");
