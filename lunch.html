@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex,nofollow">
-<title>エリア55 ランチ注文</title>
+<meta name="theme-color" content="#07140f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="エリア55スタッフアプリ">
+<meta name="application-name" content="エリア55スタッフアプリ">
+<title>エリア55スタッフアプリ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" sizes="180x180" href="logo.png">
 <link rel="icon" type="image/png" sizes="32x32" href="logo.png">
 <link rel="icon" type="image/png" sizes="192x192" href="logo.png">
@@ -230,15 +237,591 @@ button{font:inherit;cursor:pointer}
 .nitem-row .ni-body{font-size:12.5px;color:#374151;margin-top:2px}
 .nitem-row button{border:2px solid #b91c1c;background:#fff;color:#b91c1c;border-radius:6px;padding:5px 10px;font-weight:900;flex-shrink:0}
 
+
+/* ===================== v10: エリア55スタッフアプリ 統一デザイン & 4機能画面 ===================== */
+body.staff-home-mode{
+  background-color:#090708;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(215,38,61,.32), transparent 52%),
+    radial-gradient(circle at 85% 15%, rgba(245,197,24,.10), transparent 36%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 26px);
+  color:#f5f0ef;
+  min-height:100vh;
+}
+.sview{display:none}
+.sview.active{display:block}
+
+/* Unified Dark Stadium Header */
+header#mainHeader{
+  position:sticky;top:0;z-index:40;
+  background:linear-gradient(90deg,#1a070b 0%,#0d090a 58%,#16080b 100%);
+  border-bottom:3px solid #d7263d;
+  box-shadow:0 4px 18px rgba(0,0,0,.45), inset 0 -1px 0 rgba(245,197,24,.45);
+  color:#fff;padding:10px 14px;gap:10px;flex-wrap:wrap;
+}
+header#mainHeader .hbrand{display:flex;align-items:center;gap:10px;min-width:0}
+header#mainHeader .hbrand img{height:34px;width:auto;border-radius:6px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+header#mainHeader h1{
+  font-family:"Dela Gothic One","Noto Sans JP",sans-serif;font-weight:400;
+  font-size:1.05rem;letter-spacing:.04em;color:#fff;margin:0;line-height:1.2;
+}
+header#mainHeader .hsub{
+  font-family:"Oswald","Noto Sans JP",sans-serif;font-size:10px;font-weight:700;
+  letter-spacing:.14em;color:#f5c518;display:block;
+}
+header#mainHeader .hright{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#e5d8dc;font-size:12px}
+header#mainHeader .hright .muted{color:#e5d8dc}
+header#mainHeader #backHomeBtn{
+  white-space:nowrap;flex-shrink:0;
+  display:none;align-items:center;gap:5px;
+  background:rgba(245,197,24,.18);color:#f5c518;border:1.5px solid rgba(245,197,24,.65);
+  border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:900;cursor:pointer;
+}
+header#mainHeader #backHomeBtn.show{display:inline-flex}
+header#mainHeader #backHomeBtn:active{background:rgba(245,197,24,.32)}
+header#mainHeader .hquick-btn{
+  background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);
+  border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;
+}
+header#mainHeader .hquick-btn.on{background:#d7263d;border-color:#f5c518;color:#fff}
+header#mainHeader #clock{font-family:"Oswald","Noto Sans JP",sans-serif;font-weight:700;color:#f5c518;letter-spacing:.04em}
+header#mainHeader .demobadge{background:#f5c518;color:#1a070b;font-weight:900;border-radius:999px;padding:2px 8px;font-size:11px}
+
+/* Staff Top Page (#staff-home) */
+.sh-wrap{max-width:980px;margin:0 auto;padding:18px 16px 40px}
+.sh-hero{
+  position:relative;overflow:hidden;
+  background:
+    linear-gradient(155deg, rgba(26,7,11,.88) 0%, rgba(10,7,8,.94) 65%, rgba(36,9,14,.92) 100%),
+    url("inside-web.jpg") center/cover no-repeat;
+  border:2px solid #d7263d;border-top:4px solid #f5c518;border-radius:18px;
+  padding:20px 18px;margin-bottom:18px;
+  box-shadow:0 16px 38px rgba(0,0,0,.55), inset 0 0 0 1px rgba(245,197,24,.18);
+}
+.sh-hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% -10%, rgba(255,246,201,.22), transparent 56%);
+}
+.sh-hero > *{position:relative;z-index:1}
+.sh-hero-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.sh-brand{display:flex;align-items:center;gap:12px}
+.sh-brand img{height:52px;width:auto;filter:drop-shadow(0 3px 10px rgba(0,0,0,.75))}
+.sh-kicker{font-family:"Oswald",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.18em;color:#f5c518;text-transform:uppercase}
+.sh-title{font-family:"Dela Gothic One","Noto Sans JP",sans-serif;font-size:clamp(17px,4.5vw,28px);color:#fff;letter-spacing:.03em;line-height:1.25;margin-top:2px;white-space:nowrap}
+.sh-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sh-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+  border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;color:#f3e8ea;
+}
+.sh-pill b{color:#f5c518}
+.sh-pill.is-alert{background:rgba(215,38,61,.3);border-color:#d7263d;color:#fff}
+
+.sh-sec-label{
+  display:flex;align-items:center;gap:10px;margin:6px 0 12px;
+  font-family:"Oswald","Noto Sans JP",sans-serif;font-size:12px;font-weight:700;
+  letter-spacing:.16em;color:#f5c518;text-transform:uppercase;
+}
+.sh-sec-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(245,197,24,.45),transparent)}
+
+.sh-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:18px}
+.sh-card{
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+  background:linear-gradient(160deg,#1a1215 0%,#0f0a0c 100%);
+  border:1.5px solid rgba(255,255,255,.13);border-radius:16px;
+  padding:18px 16px;text-align:left;color:#fff;cursor:pointer;
+  box-shadow:0 10px 26px rgba(0,0,0,.45);
+  transition:transform .1s, border-color .15s, box-shadow .15s;
+  min-height:132px;
+}
+.sh-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 100% 0%, rgba(215,38,61,.16), transparent 55%);
+}
+.sh-card:hover{border-color:rgba(245,197,24,.65);box-shadow:0 12px 30px rgba(215,38,61,.22)}
+.sh-card:active{transform:scale(.98)}
+.sh-card.c-lunch{border-top:4px solid #f5c518}
+.sh-card.c-dinner{border-top:4px solid #d7263d}
+.sh-card.c-point{border-top:4px solid #f5c518}
+.sh-card.c-shift{border-top:4px solid #d7263d}
+.sh-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sh-ic{font-size:32px;line-height:1}
+.sh-tag{
+  font-family:"Oswald","Noto Sans JP",sans-serif;font-size:10.5px;font-weight:700;
+  letter-spacing:.12em;padding:3px 9px;border-radius:999px;
+  background:rgba(245,197,24,.15);color:#f5c518;border:1px solid rgba(245,197,24,.35);
+}
+.sh-card.c-dinner .sh-tag,.sh-card.c-shift .sh-tag{
+  background:rgba(215,38,61,.22);color:#ffd5db;border-color:rgba(215,38,61,.5);
+}
+.sh-card-title{font-size:18px;font-weight:900;color:#fff;line-height:1.3}
+.sh-card-sub{font-size:12.5px;color:#cfc2c6;line-height:1.5;font-weight:600}
+
+.sh-tools{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.sh-tool-btn{
+  display:flex;align-items:center;gap:12px;
+  background:linear-gradient(155deg,#250c12 0%,#12080a 100%);
+  border:1.5px solid rgba(215,38,61,.55);border-left:5px solid #f5c518;
+  border-radius:14px;padding:14px 15px;color:#fff;text-align:left;cursor:pointer;
+  box-shadow:0 6px 18px rgba(0,0,0,.38);
+}
+.sh-tool-btn:active{transform:scale(.98)}
+.sh-tool-btn .ti{font-size:24px;line-height:1;flex:none}
+.sh-tool-btn .tt{font-size:14.5px;font-weight:900;color:#fff}
+.sh-tool-btn .ts{font-size:11.5px;color:#d8c6ca;margin-top:2px}
+.sh-tool-btn .ta{margin-left:auto;color:#f5c518;font-weight:900;font-size:18px}
+
+/* Sub-view Shared Container & Top Bar */
+.sub-page{max-width:980px;margin:0 auto;padding:14px 16px 40px}
+.sub-top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid #e5e7eb;
+}
+.sub-top h2{margin:0;font-size:1.25rem;color:#111827;display:flex;align-items:center;gap:8px}
+.sub-back{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#111827;color:#f5c518;border:2px solid #d7263d;border-radius:999px;
+  padding:7px 14px;font-size:13px;font-weight:900;cursor:pointer;
+}
+.sub-back:active{opacity:.85}
+.sub-card{
+  background:#fff;border:1.5px solid #d1d5db;border-radius:14px;padding:16px;
+  margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.05);
+}
+.sub-card h3{margin:0 0 10px;font-size:1rem;color:#111827}
+
+/* Dinner Dedicated View (#view-staff-dinner) */
+.dn-orient{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;font-weight:900;color:#4b5563;margin:8px 0 6px;padding:4px 8px;
+  background:#f3f4f6;border-radius:8px;
+}
+.dn-orient .in{color:#0b5d3b}.dn-orient .wc{color:#b91c1c}
+.dn-grid-tables{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.dn-grid-counters{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.dn-seat{
+  padding:14px 6px;border-radius:12px;border:2px solid #16a34a;background:#dcfce7;color:#14532d;
+  font-weight:900;font-size:15px;cursor:pointer;text-align:center;line-height:1.25;
+}
+.dn-seat small{display:block;font-size:11.5px;margin-top:3px;font-weight:800}
+.dn-seat .dcap{font-size:10.5px;opacity:.85;margin-top:1px}
+.dn-seat.st-occupied{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.dn-seat.st-reserved{background:#dbeafe;border-color:#2563eb;color:#1e40af}
+
+/* Point Card View (#view-staff-point) */
+.pc-pin-box{max-width:360px;margin:24px auto;text-align:center;padding:24px 18px}
+.pc-pin-box input{
+  width:180px;padding:12px;font-size:24px;text-align:center;letter-spacing:.2em;
+  border:2px solid #111827;border-radius:10px;margin:12px 0;font-weight:900;
+}
+.pc-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.pc-search{
+  flex:1;min-width:180px;padding:10px 12px;border:2px solid #d1d5db;border-radius:10px;
+  font-size:15px;font-weight:700;
+}
+.pc-btn{
+  border:0;border-radius:10px;padding:10px 15px;font-size:14px;font-weight:900;cursor:pointer;
+  background:#111827;color:#f5c518;
+}
+.pc-btn.red{background:#c8102e;color:#fff}
+.pc-btn.green{background:#0b5d3b;color:#fff}
+.pc-btn.ghost{background:#f3f4f6;color:#111827;border:1.5px solid #d1d5db}
+.pc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.pc-item{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:13px 14px;background:#f9fafb;border:1.5px solid #e5e7eb;border-left:5px solid #c8102e;
+  border-radius:12px;cursor:pointer;text-align:left;width:100%;
+}
+.pc-item:hover{border-color:#c8102e;background:#fff}
+.pc-item .pn{font-size:15.5px;font-weight:900;color:#111827}
+.pc-item .pp{font-family:"Oswald","Noto Sans JP",sans-serif;font-size:18px;font-weight:700;color:#0b5d3b;text-align:right}
+.pc-item .pp small{display:block;font-family:"Noto Sans JP",sans-serif;font-size:11px;color:#6b7280;font-weight:700}
+.pc-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pc-balance{
+  text-align:center;padding:18px;border-radius:14px;
+  background:linear-gradient(155deg,#18080b 0%,#0b090a 100%);color:#fff;
+  border:2px solid #d7263d;border-top:4px solid #f5c518;
+}
+.pc-balance .lbl{font-size:12px;color:#f5c518;font-weight:800;letter-spacing:.1em}
+.pc-balance .num{font-family:"Oswald",sans-serif;font-size:54px;font-weight:700;line-height:1.05;color:#fff;margin:4px 0}
+.pc-balance .yen{font-size:15px;color:#e5d8dc;font-weight:700}
+.pc-balance .yen strong{color:#f5c518;font-size:18px}
+.pc-prog-wrap{background:rgba(255,255,255,.16);border-radius:999px;height:10px;margin-top:12px;overflow:hidden}
+.pc-prog-bar{height:100%;background:linear-gradient(90deg,#d7263d,#f5c518);transition:width .3s}
+.pc-use-form{display:flex;flex-direction:column;gap:8px}
+.pc-use-form input{padding:11px 12px;border:2px solid #d1d5db;border-radius:10px;font-size:16px;font-weight:700}
+.pc-hist{list-style:none;margin:10px 0 0;padding:0;max-height:220px;overflow-y:auto}
+.pc-hist li{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid #e5e7eb;font-size:13px}
+
+/* Shift Builder View (#view-staff-shift) */
+.sf-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.sf-tab{
+  flex:1;min-width:160px;padding:12px 14px;border-radius:12px;border:2px solid #d1d5db;
+  background:#fff;color:#374151;font-size:14.5px;font-weight:900;cursor:pointer;text-align:center;
+}
+.sf-tab.on{background:#111827;color:#f5c518;border-color:#d7263d}
+.sf-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sf-month-nav{display:flex;align-items:center;gap:6px}
+.sf-month-nav button{
+  padding:7px 12px;border-radius:8px;border:1.5px solid #d1d5db;background:#fff;
+  font-weight:900;font-size:13px;cursor:pointer;
+}
+.sf-month-nav .cur-m{font-size:16px;font-weight:900;color:#111827;min-width:110px;text-align:center}
+.sf-staff-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.sf-staff-row select,.sf-staff-row input{
+  padding:10px 12px;border:2px solid #d1d5db;border-radius:10px;font-size:15px;font-weight:800;
+}
+.sf-palette{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.sf-pat{
+  padding:8px 11px;border-radius:10px;border:2px solid #d1d5db;background:#fff;
+  font-size:12.5px;font-weight:900;cursor:pointer;line-height:1.25;text-align:left;
+}
+.sf-pat small{display:block;font-size:10.5px;font-weight:700;opacity:.85}
+.sf-pat.on{border-color:#111827;box-shadow:0 0 0 2px #f5c518;transform:translateY(-1px)}
+.sf-pat.p-a{background:#fef9c3;color:#854d0e;border-color:#eab308}
+.sf-pat.p-b{background:#ffedd5;color:#9a3412;border-color:#f97316}
+.sf-pat.p-c{background:#fee2e2;color:#991b1b;border-color:#ef4444}
+.sf-pat.p-d{background:#f3e8ff;color:#6b21a8;border-color:#a855f7}
+.sf-pat.p-O{background:#dcfce7;color:#166534;border-color:#22c55e}
+.sf-pat.p-T{background:#dbeafe;color:#1e40af;border-color:#3b82f6}
+.sf-pat.p-X{background:#f3f4f6;color:#4b5563;border-color:#9ca3af}
+
+/* Staff 30-sec Calendar Grid */
+.sf-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px}
+.sf-cal-wd{text-align:center;font-size:11.5px;font-weight:900;color:#4b5563;padding:4px 0}
+.sf-cal-wd.sun{color:#dc2626}.sf-cal-wd.sat{color:#2563eb}
+.sf-day{
+  min-height:60px;border-radius:10px;border:1.5px solid #e5e7eb;background:#fff;
+  padding:5px 3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  cursor:pointer;position:relative;
+}
+.sf-day.empty{background:transparent;border:0;cursor:default}
+.sf-day.closed{background:#f3f4f6;border-style:dashed;opacity:.72}
+.sf-day .dn{font-size:12px;font-weight:900;color:#111827}
+.sf-day.sun .dn{color:#dc2626}.sf-day.sat .dn{color:#2563eb}
+.sf-day .dp{
+  font-size:11px;font-weight:900;border-radius:6px;padding:2px 5px;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.sf-day .dp.c-a{background:#fef08a;color:#713f12}
+.sf-day .dp.c-b{background:#fed7aa;color:#7c2d12}
+.sf-day .dp.c-c{background:#fecaca;color:#7f1d1d}
+.sf-day .dp.c-d{background:#e9d5ff;color:#581c87}
+.sf-day .dp.c-O{background:#bbf7d0;color:#14532d}
+.sf-day .dp.c-T{background:#bfdbfe;color:#1e3a8a;font-size:9.5px}
+.sf-day .dp.c-X{background:#e5e7eb;color:#6b7280}
+.sf-day .dp.c-closed{background:#e5e7eb;color:#6b7280;font-size:10px}
+
+/* Manager 1-screen Shift Table */
+.sf-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1.5px solid #d1d5db;border-radius:12px;background:#fff}
+.sf-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
+.sf-table th,.sf-table td{border:1px solid #e5e7eb;padding:6px 5px;text-align:center;vertical-align:middle}
+.sf-table thead th{background:#111827;color:#fff;position:sticky;top:0;z-index:2;font-weight:900}
+.sf-table thead th small{display:block;font-size:10.5px;color:#f5c518;font-weight:700;margin-top:2px}
+.sf-table tbody tr.is-closed{background:#f3f4f6;color:#9ca3af}
+.sf-table tbody tr.is-sun td:first-child{color:#dc2626}
+.sf-table tbody tr.is-sat td:first-child{color:#2563eb}
+.sf-day-col{white-space:nowrap;font-weight:900;text-align:left!important;padding-left:8px!important;min-width:74px}
+.sf-need-col{white-space:nowrap;min-width:116px}
+.sf-badge{display:inline-block;font-size:10.5px;font-weight:900;padding:2px 6px;border-radius:999px;margin:1px 2px}
+.sf-badge.ok{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.sf-badge.short{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+.sf-cell-btn{
+  width:100%;min-height:34px;border-radius:8px;border:1.5px dashed #d1d5db;background:#fff;
+  font-size:12px;font-weight:900;cursor:pointer;padding:3px 4px;line-height:1.2;
+}
+.sf-cell-btn.wish{background:#fefce8;border:1.5px dashed #eab308;color:#854d0e}
+.sf-cell-btn.wish.w-c,.sf-cell-btn.wish.w-b{background:#fff7ed;border-color:#fb923c;color:#9a3412}
+.sf-cell-btn.wish.w-O{background:#f0fdf4;border-color:#4ade80;color:#166534}
+.sf-cell-btn.wish.w-X{background:#f9fafb;border-color:#e5e7eb;color:#9ca3af}
+.sf-cell-btn.assigned{background:#111827;border:2px solid #d7263d;color:#f5c518;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.sf-cell-btn small{display:block;font-size:9.5px;font-weight:700;opacity:.85}
+
+.sf-cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.sf-wd-checks{display:flex;gap:6px;flex-wrap:wrap}
+.sf-wd-checks label{
+  display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:8px;
+  border:1.5px solid #d1d5db;font-size:12.5px;font-weight:800;cursor:pointer;background:#f9fafb;
+}
+
+.toast-bar{
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99;
+  background:#111827;color:#f5c518;border:2px solid #d7263d;border-radius:999px;
+  padding:10px 18px;font-size:13.5px;font-weight:900;box-shadow:0 10px 26px rgba(0,0,0,.45);
+  display:none;max-width:92vw;text-align:center;
+}
+.toast-bar.show{display:block}
+
+@media (max-width: 760px){
+  header#mainHeader{position:relative}
+  .sh-grid,.sh-tools,.pc-detail-grid{grid-template-columns:1fr}
+  .dn-grid-counters{grid-template-columns:repeat(3,1fr)}
+  .sh-card{min-height:108px;padding:15px 14px}
+  .sh-brand img{height:44px}
+}
+
+
+/* ===== v10b: 通常ホームページ（緑ベース・ナイター球場）モチーフ ===== */
+body.staff-home-mode{
+  background-color:#07140f;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(20,102,74,.40), transparent 55%),
+    radial-gradient(circle at 85% 15%, rgba(245,197,24,.10), transparent 36%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 28px);
+  color:#e6f1ea;
+}
+header#mainHeader{
+  background:linear-gradient(90deg,#04100b 0%,#0a3d2c 55%,#071f16 100%);
+  border-bottom:3px solid #f5c518;
+  box-shadow:0 4px 18px rgba(0,0,0,.45);
+}
+header#mainHeader .hright,header#mainHeader .hright .muted{color:#e6f1ea}
+header#mainHeader .hquick-btn{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.35)}
+header#mainHeader .hquick-btn.on{background:#f5c518;border-color:#f5c518;color:#0a3d2c}
+header#mainHeader .demobadge{color:#0a3d2c}
+
+.sh-hero{
+  background:
+    linear-gradient(180deg, rgba(2,14,9,.82) 0%, rgba(3,26,17,.62) 40%, rgba(7,20,15,.92) 100%),
+    url("inside-web.jpg") center 35%/cover no-repeat #06130e;
+  border:1px solid #1f5a40;border-top:4px solid #f5c518;border-radius:12px;
+  box-shadow:0 16px 38px rgba(0,0,0,.5), inset 0 0 0 1px rgba(245,197,24,.12);
+}
+.sh-hero::before{background:
+  radial-gradient(circle at 8% 0,rgba(255,246,201,.30),transparent 30%),
+  radial-gradient(circle at 92% 0,rgba(255,246,201,.26),transparent 30%),
+  radial-gradient(ellipse at 50% -10%, rgba(160,255,200,.16), transparent 55%);}
+.sh-pill{color:#e6f1ea;border-color:rgba(255,255,255,.28);background:rgba(10,61,44,.5)}
+.sh-pill.is-alert{background:#b91c1c;border-color:#fca5a5;color:#fff}
+.sh-card{background:linear-gradient(160deg,#0d4130,#08170f);border:1px solid #1f5a40;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.sh-card::after{background:radial-gradient(circle at 100% 0%, rgba(245,197,24,.08), transparent 55%)}
+.sh-card:hover{border-color:#f5c518;box-shadow:0 0 24px rgba(245,197,24,.18),0 12px 30px rgba(0,0,0,.4)}
+.sh-card.c-lunch,.sh-card.c-point{border-top:4px solid #f5c518}
+.sh-card.c-dinner,.sh-card.c-shift{border-top:4px solid #7ee0a2}
+.sh-card.c-dinner .sh-tag,.sh-card.c-shift .sh-tag{background:rgba(126,224,162,.14);color:#b9f0cd;border-color:rgba(126,224,162,.45)}
+.sh-card-sub{color:#b4cdbd}
+.sh-tool-btn{background:linear-gradient(160deg,#0d4130,#08170f);border:1px solid #1f5a40;border-left:5px solid #f5c518;border-radius:10px}
+.sh-tool-btn .ts{color:#b4cdbd}
+
+/* Inner staff screens: green page background, working cards stay light for readability */
+body:not(.staff-home-mode){
+  background-color:#07140f;
+  background-image:radial-gradient(ellipse at 50% 0,rgba(20,102,74,.28),transparent 55%),repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 28px);
+}
+#view-staff-lunch{background:#ffffff;color:#111111}
+#view-staff-lunch .closedbar{color:#fff}
+.sub-top{border-bottom:2px dashed rgba(255,255,255,.3)}
+.sub-top h2{font-family:"Dela Gothic One","Noto Sans JP",sans-serif;font-weight:400;color:#fff}
+.sub-top .muted{color:#b4cdbd!important}
+.sub-back{background:rgba(10,61,44,.75);color:#f5c518;border:2px solid #f5c518}
+.sub-card{border:1px solid #1f5a40;border-top:4px solid #0a3d2c;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.sub-card h3{color:#0a3d2c}
+.pc-btn{background:#0a3d2c;color:#f5c518}
+.pc-btn.red{background:#c8102e;color:#fff}
+.pc-btn.green{background:#0b5d3b;color:#fff}
+.pc-pin-box h3{color:#0a3d2c}
+.pc-item{border-left-color:#0a3d2c}
+.pc-item:hover{border-color:#0a3d2c}
+.pc-balance{background:linear-gradient(160deg,#0d4130,#08170f);border:1px solid #1f5a40;border-top:4px solid #f5c518}
+.pc-prog-bar{background:linear-gradient(90deg,#7ee0a2,#f5c518)}
+.pc-balance .yen{color:#e6f1ea}
+.sf-tab.on{background:#0a3d2c;color:#f5c518;border-color:#f5c518}
+.sf-table thead th{background:#0a3d2c}
+.sf-cell-btn.assigned{background:#0a3d2c;border:2px solid #f5c518;color:#f5c518}
+#sfSubmitBtn{background:#c8102e}
+.toast-bar{background:#04100b;color:#f5c518;border:2px solid #f5c518}
+
+/* Modal headers in homepage green */
+.modal{border-top:6px solid #0a3d2c}
+.modal .mhead{background:linear-gradient(90deg,#0a3d2c,#0c3b2b);color:#fff;margin:-16px -18px 12px;padding:12px 18px;border-bottom:3px solid #f5c518}
+.modal .mhead h2{color:#fff;font-family:"Dela Gothic One","Noto Sans JP",sans-serif;font-weight:400;font-size:1.05rem}
+.modal .mhead .mini{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.6)}
+.modal.delmodal .delbtns #delModalOk{background:#dc2626}
+
+
+/* month label readable on green page */
+.sf-month-nav .cur-m{color:#fff}
+.sf-month-nav button{color:#0a3d2c;border-color:#1f5a40}
+
+#newsModal .modal,#dinnerModal .modal,#closedModal .modal{border-top-color:#f5c518}
+#newsModal .mhead h2,#dinnerModal .mhead h2,#closedModal .mhead h2{color:#fff}
+
+/* keep modal body text dark on white modal */
+.modal{color:#111111}
+.modal .mhead,.modal .mhead h2{color:#fff}
+
+/* ===== v10c: エリア55 レシピ統合（緑ベース統一） ===== */
+.sh-card.c-recipe{border-top:4px solid #f5c518;grid-column:1 / -1}
+.sh-card.c-recipe .sh-tag{background:rgba(245,197,24,.18);color:#f5c518;border-color:rgba(245,197,24,.45)}
+.rc-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rc-search{flex:1;min-width:180px;padding:10px 12px;border:2px solid #cbd5e1;border-radius:10px;font-size:15px;font-weight:700}
+.rc-cat{padding:10px 12px;border:2px solid #cbd5e1;border-radius:10px;font-size:14px;font-weight:800;background:#fff;color:#111827;max-width:100%}
+.rc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.rc-card{
+  background:#fff;border:1.5px solid #d1d5db;border-top:4px solid #0a3d2c;border-radius:12px;
+  overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0;
+  box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .08s, border-color .15s;
+}
+.rc-card:hover{border-color:#f5c518;transform:translateY(-1px)}
+.rc-card:active{transform:scale(.98)}
+.rc-card-img{
+  height:118px;background:linear-gradient(155deg,#0d4130,#08170f);
+  display:flex;align-items:center;justify-content:center;font-size:46px;overflow:hidden;width:100%;
+}
+.rc-card-img img{width:100%;height:100%;object-fit:cover;display:block}
+.rc-card-body{padding:12px 13px;flex:1;display:flex;flex-direction:column;gap:5px}
+.rc-badge{display:inline-block;align-self:flex-start;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px}
+.rc-badge.food{background:#dcfce7;color:#0a3d2c;border:1px solid #86efac}
+.rc-badge.drink{background:#fef3c7;color:#854d0e;border:1px solid #fcd34d}
+.rc-card-title{font-size:15.5px;font-weight:900;color:#111827;line-height:1.35}
+.rc-card-meta{font-size:12px;color:#4b5563;line-height:1.45}
+.rc-detail-img{width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-bottom:12px;display:block}
+.rc-sec{margin-top:14px}
+.rc-sec h4{margin:0 0 6px;font-size:14px;font-weight:900;color:#0a3d2c;border-left:4px solid #f5c518;padding-left:8px}
+.rc-ing-list{margin:0;padding-left:20px;font-size:14px;line-height:1.7;color:#111827}
+.rc-step-list{margin:0;padding-left:20px;font-size:14px;line-height:1.75;color:#111827}
+.rc-notes-box{background:#f0fdf4;border:1.5px solid #86efac;border-left:4px solid #0a3d2c;border-radius:8px;padding:10px 12px;font-size:13.5px;color:#111827;white-space:pre-wrap;line-height:1.6}
+.rc-form-group{margin-bottom:10px}
+.rc-form-group label{display:block;font-size:12.5px;font-weight:900;color:#0a3d2c;margin-bottom:4px}
+.rc-form-group input[type=text],.rc-form-group select,.rc-form-group textarea{
+  width:100%;padding:9px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:14.5px;font-family:inherit;
+}
+.rc-form-group textarea{min-height:84px;resize:vertical}
+@media (max-width:760px){
+  .rc-grid{grid-template-columns:1fr 1fr;gap:9px}
+  .rc-card-img{height:92px;font-size:38px}
+  .rc-card-body{padding:9px 10px}
+  .rc-card-title{font-size:13.5px}
+  .rc-card-meta{font-size:11px}
+}
+
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<header>
-  <h1>大衆酒場エリア55　ランチ注文</h1>
-  <div class="muted"><button id="dinnerBtn" type="button">夜モード</button><button id="newsBtn" type="button">お知らせ</button><button id="closedBtn" type="button">臨時休業</button>　<span class="demobadge" id="demoBadge" style="display:none">デモ</span> <span id="syncState">共有を確認中</span>　<span id="clock"></span></div>
+<header id="mainHeader">
+  <div class="hbrand">
+    <button id="backHomeBtn" type="button">← トップへ戻る</button>
+    <img src="logo.png" alt="エリア55">
+    <div>
+      <h1 id="headerTitle">エリア55スタッフアプリ</h1>
+      <span class="hsub">AREA 55 STAFF CONSOLE</span>
+    </div>
+  </div>
+  <div class="hright">
+    <button id="dinnerBtn" class="hquick-btn" type="button" style="display:none">🌙 夜</button>
+    <button id="newsBtn" class="hquick-btn" type="button">📢 お知らせ</button>
+    <button id="closedBtn" class="hquick-btn" type="button">⚠️ 臨時休業</button>
+    <span class="demobadge" id="demoBadge" style="display:none">デモ</span>
+    <span id="syncState">共有を確認中</span>
+    <span id="clock"></span>
+  </div>
 </header>
+
+<!-- ===== ⓪ トップページ（ホームページ統一 黒×赤×金） ===== -->
+<section class="sview active" id="staff-home">
+  <div class="sh-wrap">
+    <div class="sh-hero">
+      <div class="sh-hero-top">
+        <div class="sh-brand">
+          <img src="logo.png" alt="エリア55">
+          <div>
+            <div class="sh-kicker">SPORTS IZAKAYA • STAFF CONSOLE</div>
+            <div class="sh-title">エリア55スタッフアプリ</div>
+          </div>
+        </div>
+      </div>
+      <div class="sh-pills">
+        <span class="sh-pill">📅 <b id="shDateText">読み込み中</b></span>
+        <span class="sh-pill" id="shDinnerPill">🌙 夜モード: <b id="shDinnerText">自動（RB連動）</b></span>
+        <span class="sh-pill" id="shClosedPill" style="display:none">⚠️ 本日ランチ臨時休業中</span>
+      </div>
+    </div>
+
+    <div class="sh-sec-label">MAIN MENU — スタッフ業務</div>
+    <div class="sh-grid">
+      <button type="button" class="sh-card c-lunch" data-sview="lunch">
+        <div class="sh-card-head">
+          <span class="sh-ic">☀️</span>
+          <span class="sh-tag">LUNCH POS</span>
+        </div>
+        <div>
+          <div class="sh-card-title">ランチ用</div>
+          <div class="sh-card-sub">注文受付・会計・長押し削除・当日ランチ予約・16時集計</div>
+        </div>
+      </button>
+
+      <button type="button" class="sh-card c-dinner" data-sview="dinner">
+        <div class="sh-card-head">
+          <span class="sh-ic">🌙</span>
+          <span class="sh-tag">DINNER SEATS</span>
+        </div>
+        <div>
+          <div class="sh-card-title">夜の営業用</div>
+          <div class="sh-card-sub">夜9席の1タップ切替・満席／余裕あり上書き・RB連動確認</div>
+        </div>
+      </button>
+
+      <button type="button" class="sh-card c-point" data-sview="point">
+        <div class="sh-card-head">
+          <span class="sh-ic">💳</span>
+          <span class="sh-tag">POINT CARD</span>
+        </div>
+        <div>
+          <div class="sh-card-title">スタッフ用ポイントカード操作</div>
+          <div class="sh-card-sub">お客様検索・ポイント消費・新規登録・初期ポイント変更・履歴</div>
+        </div>
+      </button>
+
+      <button type="button" class="sh-card c-shift" data-sview="shift">
+        <div class="sh-card-head">
+          <span class="sh-ic">📅</span>
+          <span class="sh-tag">SHIFT BUILDER</span>
+        </div>
+        <div>
+          <div class="sh-card-title">シフト組み立て</div>
+          <div class="sh-card-sub">スタッフ30秒希望提出（LINEリンク対応）・店長1タップ確定</div>
+        </div>
+      </button>
+
+      <button type="button" class="sh-card c-recipe" data-sview="recipe">
+        <div class="sh-card-head">
+          <span class="sh-ic">📖</span>
+          <span class="sh-tag">RECIPE BOOK</span>
+        </div>
+        <div>
+          <div class="sh-card-title">レシピ</div>
+          <div class="sh-card-sub">料理・ドリンクの作り方検索・仕込み・写真付き追加＆編集（Firebase連動）</div>
+        </div>
+      </button>
+    </div>
+
+    <div class="sh-sec-label">QUICK ACTIONS — お店のお知らせ・休業</div>
+    <div class="sh-tools">
+      <button type="button" class="sh-tool-btn" id="homeNewsOpenBtn">
+        <span class="ti">📢</span>
+        <div>
+          <div class="tt">お知らせ更新（HP・アプリ同時更新）</div>
+          <div class="ts">貸切・イベント・お知らせを即時同時反映</div>
+        </div>
+        <span class="ta">›</span>
+      </button>
+      <button type="button" class="sh-tool-btn" id="homeClosedOpenBtn">
+        <span class="ti">⚠️</span>
+        <div>
+          <div class="tt">臨時休業設定</div>
+          <div class="ts">ランチ予約停止・アプリ／HPバナー表示</div>
+        </div>
+        <span class="ta">›</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ① ランチ用（既存ランチ注文・会計・予約・16時集計 100%互換） ===== -->
+<section class="sview" id="view-staff-lunch">
 <div class="closedbar" id="closedBar"><span>⚠ 本日のランチは臨時休業中です（アプリからの予約は受付停止）<span class="cbmsg" id="closedBarMsg"></span></span><button type="button" id="reopenBtn">確認・解除</button></div>
 <div class="wrap">
   <section class="left">
@@ -320,6 +903,329 @@ button{font:inherit;cursor:pointer}
     </div>
   </section>
 </div>
+</section><!-- /#view-staff-lunch -->
+
+<!-- ===== ② 夜の営業用（専用画面） ===== -->
+<section class="sview" id="view-staff-dinner">
+  <div class="sub-page">
+    <div class="sub-top">
+      <button type="button" class="sub-back" data-sview="home">← トップへ戻る</button>
+      <h2>🌙 夜の営業用（空席ボード・満席上書き）</h2>
+    </div>
+
+    <div class="sub-card">
+      <div class="dsync-info" style="margin-bottom:12px">
+        <span id="dnSyncBadge">読み込み中...</span>
+        <span id="dnSyncClock"></span>
+      </div>
+      <h3>① ワンタップ混雑上書き（アプリ・HPに即反映）</h3>
+      <div class="dov-grid" id="dnOvGrid">
+        <button type="button" class="dov-btn" data-ov="open">◎ 余裕あり</button>
+        <button type="button" class="dov-btn" data-ov="counter_only">△ カウンターのみ</button>
+        <button type="button" class="dov-btn" data-ov="full">× 満席</button>
+        <button type="button" class="dov-btn" data-ov="">🔄 自動（RB連動）</button>
+      </div>
+    </div>
+
+    <div class="sub-card">
+      <h3>② 夜9席 1タップ切替（空席 → 来店中 → 予約あり）</h3>
+      <div class="dres-time-row" style="margin-bottom:10px">
+        <label for="dnResTime">予約ありにする時の目安時刻（任意）:</label>
+        <input type="text" id="dnResTime" placeholder="例: 19:30" maxlength="5">
+      </div>
+      <div class="dn-orient"><span class="in">🚪 入口側（テーブル1）</span><span>← 店内配置 →</span><span class="wc">トイレ側（ボックス） 🚻</span></div>
+      <div class="dn-grid-tables" id="dnTablesGrid"></div>
+      <div style="font-size:12px;font-weight:800;color:#4b5563;margin:8px 0 6px">カウンター（入口側から C1〜C6）</div>
+      <div class="dn-grid-counters" id="dnCountersGrid"></div>
+      <p class="muted" id="dnSaveState" style="margin:10px 0 0;min-height:1.2em;font-weight:800;color:#0b5d3b"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ③ スタッフ用ポイントカード操作（Firebase customers 100%互換） ===== -->
+<section class="sview" id="view-staff-point">
+  <div class="sub-page">
+    <div class="sub-top">
+      <button type="button" class="sub-back" data-sview="home">← トップへ戻る</button>
+      <h2>💳 スタッフ用ポイントカード操作</h2>
+      <span class="muted" id="pcSyncStatus" style="font-weight:800">準備中</span>
+    </div>
+
+    <div id="pcPinScreen" class="sub-card pc-pin-box">
+      <h3>スタッフPINを入力</h3>
+      <p class="muted">ポイントカード操作用の4桁PIN（初期値：5555）を入力してください</p>
+      <input type="password" id="pcPinInput" placeholder="PIN" maxlength="6" inputmode="numeric">
+      <div><button type="button" class="pc-btn red" id="pcPinBtn" style="width:180px">ログイン</button></div>
+      <p id="pcPinErr" style="color:#dc2626;font-size:13px;font-weight:800;margin-top:8px;min-height:1.2em"></p>
+    </div>
+
+    <div id="pcListScreen" style="display:none">
+      <div class="sub-card">
+        <div class="pc-toolbar">
+          <input type="search" id="pcSearchInput" class="pc-search" placeholder="お名前で検索...">
+          <button type="button" class="pc-btn red" id="pcAddBtn">＋ 新規お客様登録</button>
+          <button type="button" class="pc-btn ghost" id="pcLockBtn">ロック</button>
+        </div>
+        <div class="muted" id="pcCountLabel" style="margin-bottom:8px;font-weight:700"></div>
+        <div class="pc-list" id="pcCustomerList"></div>
+      </div>
+    </div>
+
+    <div id="pcDetailScreen" style="display:none">
+      <div style="margin-bottom:10px">
+        <button type="button" class="pc-btn ghost" id="pcBackToList">← お客様一覧へ</button>
+      </div>
+      <div class="pc-detail-grid">
+        <div class="sub-card" style="padding:0;border:0;background:transparent;box-shadow:none">
+          <div class="pc-balance">
+            <div class="lbl" id="pcDetailName">-</div>
+            <div class="lbl" style="margin-top:6px;opacity:.85">残りポイント</div>
+            <div class="num" id="pcPointsDisplay">-</div>
+            <div class="yen">残り <strong id="pcYenDisplay">-</strong> 円分</div>
+            <div class="pc-prog-wrap"><div class="pc-prog-bar" id="pcProgressBar" style="width:0%"></div></div>
+            <div style="font-size:11px;color:#cfc2c6;margin-top:8px">1ポイント = 1,000円分（上限500pt）</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <button type="button" class="pc-btn ghost" id="pcEditBtn" style="flex:1">初期ポイント変更</button>
+            <button type="button" class="pc-btn ghost" id="pcDeleteBtn" style="flex:1;color:#b91c1c;border-color:#fca5a5">このお客様を削除</button>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <h3>ポイントを使う</h3>
+          <form id="pcUseForm" class="pc-use-form">
+            <label style="font-size:12px;font-weight:800;color:#4b5563">利用日</label>
+            <input type="date" id="pcUseDate" required>
+            <label style="font-size:12px;font-weight:800;color:#4b5563">利用金額（1,000円ごとに1pt消費）</label>
+            <input type="number" id="pcUseAmount" min="1000" step="100" placeholder="例: 3000" required>
+            <button type="submit" class="pc-btn green" style="padding:12px;font-size:15px">ポイントを使う</button>
+          </form>
+          <h3 style="margin-top:16px">利用履歴（直近10件）</h3>
+          <ul class="pc-hist" id="pcHistoryList"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ポイントカード 追加・編集モーダル -->
+<div class="modalbg" id="pcModalBg">
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:400px">
+    <div class="mhead"><h2 id="pcModalTitle">お客様を追加</h2><button class="mini" id="pcModalCancel" type="button">閉じる</button></div>
+    <label style="font-size:12.5px;font-weight:800;display:block;margin-bottom:4px">お名前</label>
+    <input type="text" id="pcModalName" placeholder="お名前" style="width:100%;padding:10px;margin-bottom:10px;border:1.5px solid #d1d5db;border-radius:8px;font-size:15px">
+    <label style="font-size:12.5px;font-weight:800;display:block;margin-bottom:4px">初期ポイント（デフォルト130 / 上限500）</label>
+    <input type="number" id="pcModalPoints" placeholder="130" min="0" max="500" style="width:100%;padding:10px;margin-bottom:14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:15px">
+    <button type="button" class="pc-btn red" id="pcModalSave" style="width:100%;padding:12px">保存する</button>
+  </div>
+</div>
+
+<!-- ===== ④ シフト組み立て（スタッフ30秒提出 ＋ 店長1タップ確定） ===== -->
+<section class="sview" id="view-staff-shift">
+  <div class="sub-page">
+    <div class="sub-top" id="sfSubTop">
+      <button type="button" class="sub-back" data-sview="home" id="sfBackHomeBtn">← トップへ戻る</button>
+      <h2>📅 シフト組み立て</h2>
+      <div class="sf-month-nav">
+        <button type="button" id="sfPrevMonth">◀ 前月</button>
+        <span class="cur-m" id="sfMonthLabel">2026年12月</span>
+        <button type="button" id="sfNextMonth">翌月 ▶</button>
+      </div>
+    </div>
+
+    <div class="sf-tabs" id="sfTabsBar">
+      <button type="button" class="sf-tab on" data-sftab="submit">🙋 スタッフ提出（スマホで30秒）</button>
+      <button type="button" class="sf-tab" data-sftab="build">👨‍🍳 店長組み立て（1画面でパッと決定）</button>
+    </div>
+
+    <!-- タブ1: スタッフ提出 -->
+    <div id="sfPanelSubmit">
+      <div class="sub-card">
+        <div class="sf-bar">
+          <h3 style="margin:0">① 自分の名前を選んで、入れる日をタップ！</h3>
+          <button type="button" class="pc-btn ghost" id="sfCopySubmitUrlBtn" style="font-size:12.5px;padding:7px 12px">🔗 提出用URLをコピー（LINE用）</button>
+        </div>
+        <div class="sf-staff-row">
+          <select id="sfStaffSelect" aria-label="スタッフ名"></select>
+          <input type="text" id="sfNewStaffName" placeholder="新しい名前を追加..." style="width:170px">
+          <button type="button" class="pc-btn" id="sfAddStaffBtn">＋追加</button>
+        </div>
+
+        <p style="margin:0 0 6px;font-size:12.5px;font-weight:800;color:#374151">② 入れたい時間帯を選んでから、下のカレンダーの日付をタップ（もう一度タップで解除）</p>
+        <div class="sf-palette" id="sfPalette"></div>
+        <div id="sfCustomTimeRow" style="display:none;margin-bottom:10px;padding:10px;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;font-size:13px;font-weight:800">
+          ⏰ 時間指定：
+          <input type="time" id="sfCustomStart" value="18:30" style="padding:4px 6px;border-radius:6px;border:1px solid #93c5fd"> 〜
+          <input type="time" id="sfCustomEnd" value="22:00" style="padding:4px 6px;border-radius:6px;border:1px solid #93c5fd">
+        </div>
+
+        <div class="sf-cal" id="sfCalendar"></div>
+
+        <div style="margin-bottom:12px">
+          <label style="font-size:12.5px;font-weight:800;color:#374151;display:block;margin-bottom:4px">メモ・希望（任意）</label>
+          <input type="text" id="sfStaffMemo" placeholder="例：土曜は22時上がり希望です" style="width:100%;padding:10px;border:1.5px solid #d1d5db;border-radius:10px;font-size:14px">
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="pc-btn red" id="sfSubmitBtn" style="flex:1;min-width:200px;padding:14px;font-size:16px">✅ この内容で希望を提出する</button>
+          <button type="button" class="pc-btn ghost" id="sfClearMonthBtn">クリア</button>
+        </div>
+        <p class="muted" id="sfSubmitStatus" style="margin:8px 0 0;font-weight:800;color:#0b5d3b"></p>
+      </div>
+    </div>
+
+    <!-- タブ2: 店長組み立て -->
+    <div id="sfPanelBuild" style="display:none">
+      <div class="sub-card">
+        <div class="sf-bar">
+          <div>
+            <h3 style="margin:0">希望マスを1タップで「確定シフト」に決定！</h3>
+            <div class="muted" id="sfBuildSummary" style="margin-top:3px;font-weight:700"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="pc-btn green" id="sfCopyLineBtn">📋 確定シフトをLINE用コピー</button>
+            <button type="button" class="pc-btn ghost" id="sfToggleCfgBtn">⚙️ 時間枠・定休日設定</button>
+          </div>
+        </div>
+
+        <div id="sfCfgPanel" style="display:none;background:#f9fafb;border:1.5px solid #d1d5db;border-radius:12px;padding:12px;margin-bottom:12px">
+          <div style="font-weight:900;font-size:13.5px;margin-bottom:6px">定休日（チェックした曜日は休み表示）</div>
+          <div class="sf-wd-checks" id="sfClosedWdChecks"></div>
+          <div style="font-weight:900;font-size:13.5px;margin:10px 0 6px">曜日ごとの必要人数（既存シフトアプリ設定準拠：昼 11:00-15:00 / 夜 17:00-23:00）</div>
+          <div id="sfReqTable" style="overflow-x:auto"></div>
+          <div style="margin-top:10px;text-align:right">
+            <button type="button" class="pc-btn red" id="sfSaveCfgBtn">設定を保存</button>
+          </div>
+        </div>
+
+        <div style="font-size:12px;color:#4b5563;margin-bottom:8px;display:flex;gap:12px;flex-wrap:wrap;font-weight:700">
+          <span>🟡 点線＝スタッフ希望（タップで確定）</span>
+          <span>⬛ 黒×金＝確定シフト（もう一度タップで解除）</span>
+          <span>🔴 赤バッジ＝必要人数不足</span>
+        </div>
+
+        <div class="sf-table-wrap">
+          <table class="sf-table" id="sfBuildTable"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ⑤ レシピ（Firebase area55-recipe 完全互換） ===== -->
+<section class="sview" id="view-staff-recipe">
+  <div class="sub-page">
+    <div class="sub-top">
+      <button type="button" class="sub-back" data-sview="home">← トップへ戻る</button>
+      <h2>📖 エリア55 レシピ</h2>
+      <span class="muted" id="rcSyncStatus" style="font-weight:800">準備中</span>
+    </div>
+
+    <div class="sub-card">
+      <div class="rc-controls">
+        <input type="search" id="rcSearchInput" class="rc-search" placeholder="レシピ名・材料・メモで検索...">
+        <select id="rcCategorySelect" class="rc-cat" aria-label="カテゴリ絞り込み">
+          <option value="all">すべて</option>
+          <optgroup label="フード">
+            <option value="food:recommend">エリア55のオススメ</option>
+            <option value="food:sake">酒の肴</option>
+            <option value="food:ippin">一品もん</option>
+            <option value="food:takoyaki">たこ焼き</option>
+            <option value="food:age">揚げもん</option>
+            <option value="food:menmai">麺と米</option>
+            <option value="food:ouchi">おうちごはん</option>
+            <option value="food:lunch">ランチメニュー</option>
+            <option value="food:lunchprep">ランチ時の仕込みとタレ</option>
+          </optgroup>
+          <optgroup label="ドリンク">
+            <option value="drink:beer">ビール</option>
+            <option value="drink:whisky">ウィスキー</option>
+            <option value="drink:sour">果実酒とサワー</option>
+            <option value="drink:shochu">焼酎</option>
+            <option value="drink:wine">ワイン</option>
+            <option value="drink:nihonshu">日本酒</option>
+            <option value="drink:cocktail">カクテル</option>
+            <option value="drink:soft">ソフトドリンク</option>
+          </optgroup>
+        </select>
+        <button type="button" class="pc-btn green" id="rcAddBtn">＋ 新しいレシピ</button>
+      </div>
+      <div class="muted" id="rcCountLabel" style="margin-top:8px;font-weight:700"></div>
+    </div>
+
+    <div class="rc-grid" id="rcGrid"></div>
+  </div>
+</section>
+
+<!-- レシピ詳細モーダル -->
+<div class="modalbg" id="rcDetailModal">
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:600px">
+    <div class="mhead"><h2 id="rcDetailTitle">レシピ詳細</h2><button class="mini" id="rcDetailClose" type="button">閉じる</button></div>
+    <div id="rcDetailBody"></div>
+  </div>
+</div>
+
+<!-- レシピ追加・編集モーダル -->
+<div class="modalbg" id="rcFormModal">
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:560px">
+    <div class="mhead"><h2 id="rcFormTitle">新しいレシピを追加</h2><button class="mini" id="rcFormClose" type="button">閉じる</button></div>
+    <form id="rcForm">
+      <input type="hidden" id="rcEditId">
+      <div class="rc-form-group">
+        <label for="rcName">名前</label>
+        <input type="text" id="rcName" required>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="rc-form-group">
+          <label for="rcCat">カテゴリ</label>
+          <select id="rcCat" required>
+            <option value="food">フード</option>
+            <option value="drink">ドリンク</option>
+          </select>
+        </div>
+        <div class="rc-form-group">
+          <label for="rcSubcat">項目</label>
+          <select id="rcSubcat"></select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:100px 1fr;gap:8px">
+        <div class="rc-form-group">
+          <label for="rcEmoji">絵文字</label>
+          <input type="text" id="rcEmoji" maxlength="4" value="🍽️">
+        </div>
+        <div class="rc-form-group">
+          <label for="rcImageFile">写真（任意・自動圧縮）</label>
+          <input type="file" id="rcImageFile" accept="image/*">
+          <input type="hidden" id="rcImageData">
+        </div>
+      </div>
+      <div id="rcImagePreview" style="margin-bottom:10px"></div>
+      <div class="rc-form-group">
+        <label for="rcIngredients">材料（1行1つ）</label>
+        <textarea id="rcIngredients" placeholder="例：&#10;砂肝 適量&#10;ネギ 適量"></textarea>
+      </div>
+      <div class="rc-form-group" id="rcPrepGroup">
+        <label for="rcPrep">仕込み（1行1ステップ・フードのみ）</label>
+        <textarea id="rcPrep" placeholder="下味をつける など"></textarea>
+      </div>
+      <div class="rc-form-group">
+        <label for="rcSteps">手順（1行1ステップ）</label>
+        <textarea id="rcSteps" required placeholder="手順を1行ずつ入力"></textarea>
+      </div>
+      <div class="rc-form-group">
+        <label for="rcNotes">メモ・ポイント（任意）</label>
+        <textarea id="rcNotes" placeholder="仕上げのコツなど"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button type="submit" class="pc-btn green" style="flex:1;padding:12px;font-size:15px">保存する</button>
+        <button type="button" class="pc-btn ghost" id="rcFormCancel">キャンセル</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast-bar" id="toastBar" role="status"></div>
+
 <div class="modalbg" id="resvModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resvTitle">
     <div class="mhead"><h2 id="resvTitle">本日のランチ予約</h2><button class="mini" id="resvClose" type="button">閉じる</button></div>
@@ -1847,8 +2753,8 @@ function normDinnerData(raw){
   base.rbStatus = raw.rbStatus || "unknown";
   base.manualOverride = raw.manualOverride || "";
   base.manualOverrideAt = raw.manualOverrideAt || 0;
-  if (rs.T3 && typeof rs.T3 === "object") base.seats.T3 = rs.T3; // 拡張機能が書いたT3は消さずに保持（夜は表示しない）
   const rs = raw.seats || {};
+  if (rs.T3 && typeof rs.T3 === "object") base.seats.T3 = rs.T3; // 拡張機能が書いたT3は消さずに保持（夜は表示しない）
   DINNER_SEAT_IDS.forEach(id => {
     const x = rs[id] || {};
     const st = x.status === "busy" ? "occupied" : (x.status || "free");
@@ -2058,6 +2964,1846 @@ startV9StaffSync();
 tick(); setInterval(tick, 30000);
 renderAll();
 startSync();
+
+
+/* ===================== v10: トップページ遷移・夜専用画面・ポイントカード・新シフト組み立て ===================== */
+const toastEl = document.getElementById("toastBar");
+let toastTimer = null;
+function showToast(msg){
+  if (!toastEl) return;
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+}
+
+const VIEW_TITLES = {
+  home: "エリア55スタッフアプリ",
+  lunch: "エリア55スタッフアプリ｜ランチ用",
+  dinner: "エリア55スタッフアプリ｜夜の営業用",
+  point: "エリア55スタッフアプリ｜ポイントカード操作",
+  shift: "エリア55スタッフアプリ｜シフト組み立て",
+  recipe: "エリア55スタッフアプリ｜レシピ"
+};
+const VIEW_IDS = {
+  home: "staff-home",
+  lunch: "view-staff-lunch",
+  dinner: "view-staff-dinner",
+  point: "view-staff-point",
+  shift: "view-staff-shift",
+  recipe: "view-staff-recipe"
+};
+
+let currentStaffView = "home";
+let isShiftSubmitOnly = false;
+
+function switchStaffView(name){
+  const v = VIEW_IDS[name] ? name : "home";
+  currentStaffView = v;
+  Object.keys(VIEW_IDS).forEach(k => {
+    const el = document.getElementById(VIEW_IDS[k]);
+    if (el) el.classList.toggle("active", k === v);
+  });
+  document.body.classList.toggle("staff-home-mode", v === "home");
+  const backBtn = document.getElementById("backHomeBtn");
+  if (backBtn) backBtn.classList.toggle("show", v !== "home" && !isShiftSubmitOnly);
+  const ht = document.getElementById("headerTitle");
+  if (ht) ht.textContent = isShiftSubmitOnly ? "エリア55 シフト希望提出" : (VIEW_TITLES[v] || "エリア55スタッフアプリ");
+  const dnBtn = document.getElementById("dinnerBtn");
+  if (dnBtn) dnBtn.style.display = (v === "lunch") ? "inline-block" : "none";
+  if (v === "dinner") renderDinnerPage();
+  if (v === "point") initPointCardView();
+  if (v === "shift") initShiftView();
+  if (v === "recipe") initRecipeView();
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll("[data-sview]").forEach(btn => {
+  btn.addEventListener("click", () => switchStaffView(btn.dataset.sview));
+});
+const backHomeBtn = document.getElementById("backHomeBtn");
+if (backHomeBtn) backHomeBtn.onclick = () => switchStaffView("home");
+
+const homeNewsOpenBtn = document.getElementById("homeNewsOpenBtn");
+if (homeNewsOpenBtn) homeNewsOpenBtn.onclick = () => document.getElementById("newsBtn").click();
+const homeClosedOpenBtn = document.getElementById("homeClosedOpenBtn");
+if (homeClosedOpenBtn) homeClosedOpenBtn.onclick = () => document.getElementById("closedBtn").click();
+
+// Update top page live pills
+(function updateHomeDatePill(){
+  const d = new Date();
+  const wds = ["日","月","火","水","木","金","土"];
+  const jst = new Date(d.toLocaleString("en-US", { timeZone: "Asia/Tokyo" }));
+  const el = document.getElementById("shDateText");
+  if (el) el.textContent = (jst.getMonth()+1) + "月" + jst.getDate() + "日（" + wds[jst.getDay()] + "）";
+})();
+
+// Sync dedicated Dinner view (#view-staff-dinner) with dinnerState
+function renderDinnerPage(){
+  const badge = document.getElementById("dnSyncBadge");
+  const clk = document.getElementById("dnSyncClock");
+  const homeTxt = document.getElementById("shDinnerText");
+  const homePill = document.getElementById("shDinnerPill");
+  let statusText = "自動（RB連動）";
+  if (dinnerState.manualOverride) {
+    const m = { full:"手動：× 満席", counter_only:"手動：△ カウンターのみ", open:"手動：◎ 余裕あり" };
+    statusText = m[dinnerState.manualOverride] || "手動上書き中";
+  } else if (dinnerState.source === "rb-ext") {
+    statusText = dinnerState.rbStatus === "auth_expired" ? "⚠ RBログイン切れ" : "🟢 RB自動連動中";
+  }
+  if (homeTxt) homeTxt.textContent = statusText;
+  if (homePill) homePill.classList.toggle("is-alert", dinnerState.manualOverride === "full");
+  if (badge) badge.textContent = statusText;
+  if (clk) {
+    clk.textContent = dinnerState.updatedAt
+      ? new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(dinnerState.updatedAt)) + " 更新"
+      : "";
+  }
+  document.querySelectorAll("#dnOvGrid .dov-btn").forEach(b => {
+    b.className = "dov-btn";
+    const ov = b.dataset.ov;
+    if (ov === dinnerState.manualOverride) {
+      if (ov === "open") b.classList.add("on-open");
+      else if (ov === "counter_only") b.classList.add("on-counter");
+      else if (ov === "full") b.classList.add("on-full");
+      else b.classList.add("on-auto");
+    }
+  });
+  const makeDnBtn = id => {
+    const x = dinnerState.seats[id] || { status: "free" };
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "dn-seat st-" + x.status;
+    b.dataset.seat = id;
+    const stLbl = x.status === "occupied" ? "来店中" : (x.status === "reserved" ? ("予約" + (x.nextResTime ? " " + x.nextResTime : "")) : "空席");
+    b.innerHTML = DINNER_LABELS[id] + "<small>" + stLbl + "</small>";
+    b.onclick = () => {
+      const nextSt = x.status === "free" ? "occupied" : (x.status === "occupied" ? "reserved" : "free");
+      const nextObj = { status: nextSt };
+      if (nextSt === "reserved") {
+        const tm = (document.getElementById("dnResTime").value || "").trim();
+        if (/^\d{1,2}:\d{2}$/.test(tm)) nextObj.nextResTime = tm;
+      }
+      dinnerState.seats[id] = nextObj;
+      dinnerState.source = "staff";
+      dinnerState.updatedAt = Date.now();
+      saveDinnerState().then(() => {
+        const stEl = document.getElementById("dnSaveState");
+        if (stEl) stEl.textContent = DEMO ? "デモ保存しました（本番には書き込みません）" : "アプリ・ホームページに反映しました";
+      });
+    };
+    return b;
+  };
+  const tg = document.getElementById("dnTablesGrid");
+  const cg = document.getElementById("dnCountersGrid");
+  if (tg && cg) {
+    tg.innerHTML = "";
+    DINNER_SEAT_IDS.slice(0,3).forEach(id => tg.appendChild(makeDnBtn(id)));
+    cg.innerHTML = "";
+    DINNER_SEAT_IDS.slice(3).forEach(id => cg.appendChild(makeDnBtn(id)));
+  }
+}
+
+document.querySelectorAll("#dnOvGrid .dov-btn").forEach(b => {
+  b.onclick = () => {
+    dinnerState.manualOverride = b.dataset.ov;
+    dinnerState.manualOverrideAt = Date.now();
+    dinnerState.source = b.dataset.ov ? "staff" : (dinnerState.source || "staff");
+    dinnerState.updatedAt = Date.now();
+    saveDinnerState().then(() => {
+      const stEl = document.getElementById("dnSaveState");
+      if (stEl) stEl.textContent = DEMO ? "デモ保存しました（本番には書き込みません）" : "アプリ・ホームページに反映しました";
+    });
+  };
+});
+
+// Hook existing renderDinnerModal & renderClosure so top page & dinner page stay in sync
+const _origRenderDinnerModal = renderDinnerModal;
+renderDinnerModal = function(){
+  _origRenderDinnerModal();
+  renderDinnerPage();
+};
+const _origRenderClosure = renderClosure;
+renderClosure = function(){
+  _origRenderClosure();
+  const cp = document.getElementById("shClosedPill");
+  if (cp) cp.style.display = (closures && closures[DAY] && closures[DAY].closed) ? "inline-flex" : "none";
+};
+renderDinnerPage();
+
+/* ===================== ③ スタッフ用ポイントカード操作（Firebase customers 完全互換） ===================== */
+const PC_DEFAULT_PIN = "5555";
+const PC_DEFAULT_INITIAL = 130;
+const PC_MAX_POINTS = 500;
+const PC_DEMO_KEY = "area55-demo-customers";
+const PC_DEMO_SEED = [
+  { id: "demo-c1", name: "田中 太郎", points: 120, initialPoints: 130, history: [{ date: "2026-12-18", amount: 5000, deduct: 5, remaining: 120 }, { date: "2026-12-10", amount: 5000, deduct: 5, remaining: 125 }] },
+  { id: "demo-c2", name: "佐藤 花子", points: 85, initialPoints: 130, history: [{ date: "2026-12-15", amount: 3000, deduct: 3, remaining: 85 }] },
+  { id: "demo-c3", name: "鈴木 一郎", points: 130, initialPoints: 130, history: [] },
+  { id: "demo-c4", name: "高橋 健太", points: 42, initialPoints: 100, history: [{ date: "2026-12-19", amount: 4000, deduct: 4, remaining: 42 }] }
+];
+
+let pcUnlocked = false;
+let pcCustomers = [];
+let pcCurrentId = null;
+let pcEditingId = null;
+let pcListUnsub = null;
+let pcInitialized = false;
+
+function pcFmt(n){ return Number(n || 0).toLocaleString("ja-JP"); }
+function pcLoadDemo(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(PC_DEMO_KEY) || "null");
+    if (Array.isArray(raw) && raw.length) return raw;
+  } catch(e){}
+  const seed = JSON.parse(JSON.stringify(PC_DEMO_SEED));
+  try { localStorage.setItem(PC_DEMO_KEY, JSON.stringify(seed)); } catch(e){}
+  return seed;
+}
+function pcSaveDemo(list){
+  try { localStorage.setItem(PC_DEMO_KEY, JSON.stringify(list)); } catch(e){}
+}
+
+function pcShowSub(which){
+  document.getElementById("pcPinScreen").style.display = which === "pin" ? "block" : "none";
+  document.getElementById("pcListScreen").style.display = which === "list" ? "block" : "none";
+  document.getElementById("pcDetailScreen").style.display = which === "detail" ? "block" : "none";
+}
+
+function pcRenderList(){
+  const q = (document.getElementById("pcSearchInput").value || "").trim().toLowerCase();
+  const list = pcCustomers
+    .slice()
+    .sort((a,b) => String(a.name||"").localeCompare(String(b.name||""), "ja"))
+    .filter(c => !q || String(c.name||"").toLowerCase().includes(q));
+  document.getElementById("pcCountLabel").textContent = "登録お客様：" + pcCustomers.length + "名" + (q ? "（絞り込み " + list.length + "名）" : "");
+  const box = document.getElementById("pcCustomerList");
+  box.innerHTML = "";
+  if (!list.length) {
+    box.innerHTML = '<div class="muted" style="padding:16px;text-align:center">該当するお客様がいません</div>';
+    return;
+  }
+  list.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pc-item";
+    b.innerHTML = '<div class="pn"></div><div class="pp">' + (c.points || 0) + 'pt<small>' + pcFmt((c.points||0)*1000) + '円分</small></div>';
+    b.querySelector(".pn").textContent = c.name || "名前なし";
+    b.onclick = () => pcOpenDetail(c.id);
+    box.appendChild(b);
+  });
+}
+
+function pcRenderDetail(){
+  const c = pcCustomers.find(x => x.id === pcCurrentId);
+  if (!c) { pcShowSub("list"); return; }
+  document.getElementById("pcDetailName").textContent = (c.name || "名前なし") + " 様";
+  document.getElementById("pcPointsDisplay").textContent = c.points || 0;
+  document.getElementById("pcYenDisplay").textContent = pcFmt((c.points || 0) * 1000);
+  const max = c.initialPoints || PC_DEFAULT_INITIAL;
+  const pct = Math.max(0, Math.min(100, ((c.points || 0) / max) * 100));
+  document.getElementById("pcProgressBar").style.width = pct + "%";
+  const ul = document.getElementById("pcHistoryList");
+  ul.innerHTML = "";
+  const hist = (c.history || []).slice(0, 10);
+  if (!hist.length) {
+    ul.innerHTML = '<li class="muted">まだ利用履歴がありません</li>';
+  } else {
+    hist.forEach(item => {
+      const li = document.createElement("li");
+      li.innerHTML = '<span>' + String(item.date||"") + '</span><span><strong>' + pcFmt(item.amount) + '円</strong> (-' + item.deduct + 'pt)</span>';
+      ul.appendChild(li);
+    });
+  }
+}
+
+function pcOpenDetail(id){
+  pcCurrentId = id;
+  pcRenderDetail();
+  pcShowSub("detail");
+}
+
+function pcStartListening(){
+  const st = document.getElementById("pcSyncStatus");
+  if (DEMO || !ALLOW_WRITE || !db) {
+    pcCustomers = pcLoadDemo();
+    if (st) st.textContent = "デモ同期中 ✓";
+    pcRenderList();
+    if (pcCurrentId) pcRenderDetail();
+    return;
+  }
+  if (pcListUnsub) pcListUnsub();
+  if (st) st.textContent = "同期中...";
+  pcListUnsub = db.collection("customers").orderBy("name").onSnapshot(snap => {
+    pcCustomers = [];
+    snap.forEach(doc => pcCustomers.push(Object.assign({ id: doc.id }, doc.data())));
+    if (st) st.textContent = "Firebase同期中 ✓";
+    pcRenderList();
+    if (pcCurrentId) pcRenderDetail();
+  }, err => {
+    if (st) st.textContent = "接続エラー";
+    console.error(err);
+  });
+}
+
+function initPointCardView(){
+  if (!pcInitialized) {
+    pcInitialized = true;
+    document.getElementById("pcUseDate").value = DAY;
+    try { if (sessionStorage.getItem("area55-pc-ok") === "1") pcUnlocked = true; } catch(e){}
+  }
+  if (pcUnlocked) {
+    pcShowSub(pcCurrentId ? "detail" : "list");
+    pcStartListening();
+  } else {
+    pcShowSub("pin");
+  }
+}
+
+document.getElementById("pcPinBtn").onclick = () => {
+  const val = document.getElementById("pcPinInput").value.trim();
+  if (val === PC_DEFAULT_PIN) {
+    pcUnlocked = true;
+    try { sessionStorage.setItem("area55-pc-ok", "1"); } catch(e){}
+    document.getElementById("pcPinErr").textContent = "";
+    document.getElementById("pcPinInput").value = "";
+    pcShowSub("list");
+    pcStartListening();
+  } else {
+    document.getElementById("pcPinErr").textContent = "PINが違います（初期値：5555）";
+  }
+};
+document.getElementById("pcPinInput").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("pcPinBtn").click(); });
+document.getElementById("pcLockBtn").onclick = () => {
+  pcUnlocked = false;
+  pcCurrentId = null;
+  try { sessionStorage.removeItem("area55-pc-ok"); } catch(e){}
+  pcShowSub("pin");
+};
+document.getElementById("pcSearchInput").oninput = pcRenderList;
+document.getElementById("pcBackToList").onclick = () => { pcCurrentId = null; pcShowSub("list"); };
+
+function pcOpenModal(title, name, pts){
+  document.getElementById("pcModalTitle").textContent = title;
+  document.getElementById("pcModalName").value = name || "";
+  document.getElementById("pcModalPoints").value = pts !== undefined ? pts : PC_DEFAULT_INITIAL;
+  document.getElementById("pcModalBg").classList.add("show");
+}
+document.getElementById("pcAddBtn").onclick = () => { pcEditingId = null; pcOpenModal("新規お客様を追加", "", PC_DEFAULT_INITIAL); };
+document.getElementById("pcEditBtn").onclick = () => {
+  const c = pcCustomers.find(x => x.id === pcCurrentId);
+  if (!c) return;
+  pcEditingId = c.id;
+  pcOpenModal("初期ポイント変更", c.name, c.initialPoints || PC_DEFAULT_INITIAL);
+};
+document.getElementById("pcModalCancel").onclick = () => document.getElementById("pcModalBg").classList.remove("show");
+document.getElementById("pcModalBg").onclick = e => { if (e.target.id === "pcModalBg") document.getElementById("pcModalBg").classList.remove("show"); };
+
+document.getElementById("pcModalSave").onclick = async () => {
+  const name = document.getElementById("pcModalName").value.trim() || "名前なし";
+  let pts = parseInt(document.getElementById("pcModalPoints").value, 10);
+  if (isNaN(pts) || pts < 0) pts = PC_DEFAULT_INITIAL;
+  if (pts > PC_MAX_POINTS) pts = PC_MAX_POINTS;
+
+  if (DEMO || !ALLOW_WRITE || !db) {
+    if (pcEditingId) {
+      const c = pcCustomers.find(x => x.id === pcEditingId);
+      if (c) { c.name = name; c.initialPoints = pts; if ((c.points||0) > pts) c.points = pts; }
+    } else {
+      pcCustomers.push({ id: "demo-" + Date.now(), name, points: pts, initialPoints: pts, history: [] });
+    }
+    pcSaveDemo(pcCustomers);
+    pcRenderList();
+    if (pcCurrentId) pcRenderDetail();
+    document.getElementById("pcModalBg").classList.remove("show");
+    showToast("デモ保存しました");
+    return;
+  }
+
+  try {
+    if (pcEditingId) {
+      const ref = db.collection("customers").doc(pcEditingId);
+      const snap = await ref.get();
+      const c = snap.data() || {};
+      const upd = { name, initialPoints: pts };
+      if ((c.points || 0) > pts) upd.points = pts;
+      await ref.update(upd);
+    } else {
+      await db.collection("customers").add({ name, points: pts, initialPoints: pts, history: [] });
+    }
+    document.getElementById("pcModalBg").classList.remove("show");
+    showToast("保存しました");
+  } catch(e) {
+    showToast("保存に失敗しました");
+  }
+};
+
+document.getElementById("pcUseForm").onsubmit = e => {
+  e.preventDefault();
+  const c = pcCustomers.find(x => x.id === pcCurrentId);
+  if (!c) return;
+  const date = document.getElementById("pcUseDate").value || DAY;
+  const amount = parseInt(document.getElementById("pcUseAmount").value, 10);
+  const deduct = Math.floor(amount / 1000);
+  if (!deduct || deduct <= 0) { showToast("1,000円以上でポイントが消費されます"); return; }
+  if ((c.points || 0) < deduct) { showToast("ポイントが不足しています"); return; }
+  openDeleteModal(c.name + " 様：" + date + " に " + pcFmt(amount) + "円利用（" + deduct + "pt消費）で確定しますか？", async () => {
+    const newPoints = (c.points || 0) - deduct;
+    const hist = (c.history || []).slice();
+    hist.unshift({ date, amount, deduct, remaining: newPoints });
+    if (DEMO || !ALLOW_WRITE || !db) {
+      c.points = newPoints;
+      c.history = hist.slice(0, 50);
+      pcSaveDemo(pcCustomers);
+      pcRenderList();
+      pcRenderDetail();
+      document.getElementById("pcUseAmount").value = "";
+      showToast(deduct + "pt消費しました（デモ）");
+      return;
+    }
+    await db.collection("customers").doc(c.id).update({ points: newPoints, history: hist.slice(0, 50) });
+    document.getElementById("pcUseAmount").value = "";
+    showToast(deduct + "pt消費しました");
+  });
+  const okBtn = document.getElementById("delModalOk");
+  if (okBtn) okBtn.textContent = "確定する";
+};
+
+document.getElementById("pcDeleteBtn").onclick = () => {
+  const c = pcCustomers.find(x => x.id === pcCurrentId);
+  if (!c) return;
+  const okBtn = document.getElementById("delModalOk");
+  if (okBtn) okBtn.textContent = "削除する";
+  openDeleteModal(c.name + " 様のポイントカードデータを削除しますか？", async () => {
+    if (DEMO || !ALLOW_WRITE || !db) {
+      pcCustomers = pcCustomers.filter(x => x.id !== c.id);
+      pcSaveDemo(pcCustomers);
+      pcCurrentId = null;
+      pcRenderList();
+      pcShowSub("list");
+      showToast("削除しました（デモ）");
+      return;
+    }
+    await db.collection("customers").doc(c.id).delete();
+    pcCurrentId = null;
+    pcShowSub("list");
+    showToast("削除しました");
+  });
+};
+
+/* ===================== ④ 新シフト組み立て（既存 shift_kumitate.html 時間・曜日設定100%準拠） ===================== */
+const SF_WD = ["日","月","火","水","木","金","土"];
+const SF_DEFAULT_CONFIG = {
+  // shift_kumitate.html (TPL.rest) から抽出した正確な時間枠・パターン・曜日別必要人数
+  slots: [
+    { id: "lunch", name: "ランチ", st: "11:00", en: "15:00" },
+    { id: "dinner", name: "ディナー", st: "17:00", en: "23:00" }
+  ],
+  pats: [
+    { id: "a", short: "昼", name: "ランチ", st: "10:30", en: "15:00", br: 0, slots: ["lunch"] },
+    { id: "b", short: "夜早", name: "ディナー早め", st: "16:30", en: "23:00", br: 0, slots: ["dinner"] },
+    { id: "c", short: "夜", name: "ディナー", st: "18:00", en: "23:00", br: 0, slots: ["dinner"] },
+    { id: "d", short: "通", name: "通し", st: "10:30", en: "23:00", br: 60, slots: ["lunch","dinner"] }
+  ],
+  // 曜日順: 日, 月, 火, 水, 木, 金, 土, 祝 (shift_kumitate.html TPL.rest)
+  req: {
+    lunch:  [2, 1, 1, 1, 1, 1, 2, 2],
+    dinner: [3, 2, 2, 2, 2, 3, 3, 3]
+  },
+  // 定休日（エリア55定休: 日・月を初期設定、店長設定から1タップで変更可）
+  closedWeekdays: [true, true, false, false, false, false, false],
+  staffList: ["さくら", "ゆうと", "みお", "けんた"]
+};
+
+const SF_DEMO_CFG_KEY = "area55-demo-shift-config";
+const sfDemoMonthKey = ym => "area55-demo-shift-" + ym;
+
+let sfConfig = JSON.parse(JSON.stringify(SF_DEFAULT_CONFIG));
+let sfMonth = DAY.slice(0, 7); // YYYY-MM
+let sfMonthData = { month: sfMonth, subs: {}, assign: {} };
+let sfActiveTab = "submit";
+let sfSelectedPat = "c"; // デフォルトは「夜 18:00〜23:00」
+let sfDraftDays = {};
+let sfUnsubCfg = null;
+let sfUnsubMonth = null;
+let sfInitialized = false;
+
+function sfDaysInMonth(ymStr){
+  const [y, m] = ymStr.split("-").map(Number);
+  return new Date(y, m, 0).getDate();
+}
+function sfWeekday(ymStr, d){
+  const [y, m] = ymStr.split("-").map(Number);
+  return new Date(y, m - 1, d).getDay();
+}
+function sfAddMonth(ymStr, diff){
+  const [y, m] = ymStr.split("-").map(Number);
+  const dt = new Date(y, m - 1 + diff, 1);
+  return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0");
+}
+function sfMonthTitle(ymStr){
+  const [y, m] = ymStr.split("-").map(Number);
+  return y + "年" + m + "月";
+}
+function sfPatInfo(code){
+  if (!code) return null;
+  if (code === "O") return { id: "O", short: "◎", name: "どこでもOK", hours: 5.5, slots: ["lunch","dinner"] };
+  if (code === "X") return { id: "X", short: "×", name: "休み", hours: 0, slots: [] };
+  if (code.startsWith("T:")) {
+    const rng = code.slice(2);
+    const [st, en] = rng.split("-");
+    const toM = t => { const p = (t||"").split(":").map(Number); return (p[0]||0)*60 + (p[1]||0); };
+    const sm = toM(st), em = toM(en);
+    const h = em > sm ? (em - sm) / 60 : 4;
+    const sl = [];
+    if (sm < 15*60 && em > 11*60) sl.push("lunch");
+    if (em > 17*60) sl.push("dinner");
+    return { id: "T", short: rng, name: "時間指定 " + rng, hours: h, slots: sl };
+  }
+  const p = sfConfig.pats.find(x => x.id === code);
+  if (!p) return null;
+  const toM = t => { const q = t.split(":").map(Number); return q[0]*60 + q[1]; };
+  const h = Math.max(0, (toM(p.en) - toM(p.st) - (p.br || 0)) / 60);
+  return { id: p.id, short: p.short, name: p.name + " " + p.st + "〜" + p.en, hours: h, slots: p.slots || [] };
+}
+
+function sfMakeDemoMonth(ymStr){
+  const n = sfDaysInMonth(ymStr);
+  const subs = {};
+  const assign = {};
+  const patterns = {
+    "さくら": ["a","a","O","d","c"],
+    "ゆうと": ["c","b","c","O","X"],
+    "みお":   ["a","c","X","b","O"],
+    "けんた": ["b","c","O","c","a"]
+  };
+  sfConfig.staffList.forEach((nm, si) => {
+    const days = {};
+    const seq = patterns[nm] || ["a","c","O","X"];
+    for (let d = 1; d <= n; d++) {
+      const wd = sfWeekday(ymStr, d);
+      if (sfConfig.closedWeekdays[wd]) continue;
+      const pick = seq[(d + si) % seq.length];
+      if (pick) days[String(d)] = pick;
+    }
+    subs[nm] = { days, memo: nm === "みお" ? "土曜は22:00上がり希望です" : "", updatedAt: Date.now() };
+  });
+  // いくつか確定済みサンプルを入れる
+  for (let d = 1; d <= Math.min(7, n); d++) {
+    const wd = sfWeekday(ymStr, d);
+    if (sfConfig.closedWeekdays[wd]) continue;
+    assign[String(d)] = {};
+    if (subs["さくら"] && subs["さくら"].days[String(d)] && subs["さくら"].days[String(d)] !== "X") assign[String(d)]["さくら"] = subs["さくら"].days[String(d)];
+    if (subs["ゆうと"] && subs["ゆうと"].days[String(d)] && subs["ゆうと"].days[String(d)] !== "X") assign[String(d)]["ゆうと"] = subs["ゆうと"].days[String(d)];
+  }
+  return { month: ymStr, subs, assign };
+}
+
+function sfLoadMonth(){
+  document.getElementById("sfMonthLabel").textContent = sfMonthTitle(sfMonth);
+  if (DEMO || !ALLOW_WRITE || !db) {
+    try {
+      const cfg = JSON.parse(localStorage.getItem(SF_DEMO_CFG_KEY) || "null");
+      if (cfg && Array.isArray(cfg.pats)) sfConfig = cfg;
+    } catch(e){}
+    try {
+      const md = JSON.parse(localStorage.getItem(sfDemoMonthKey(sfMonth)) || "null");
+      if (md && md.subs) sfMonthData = md;
+      else {
+        sfMonthData = sfMakeDemoMonth(sfMonth);
+        localStorage.setItem(sfDemoMonthKey(sfMonth), JSON.stringify(sfMonthData));
+      }
+    } catch(e) { sfMonthData = sfMakeDemoMonth(sfMonth); }
+    sfRenderAll();
+    return;
+  }
+
+  if (sfUnsubCfg) sfUnsubCfg();
+  sfUnsubCfg = db.collection("lunchSeatStatus").doc("shift-config").onSnapshot(doc => {
+    if (doc.exists && doc.data()) {
+      sfConfig = Object.assign(JSON.parse(JSON.stringify(SF_DEFAULT_CONFIG)), doc.data());
+    }
+    sfRenderAll();
+  });
+
+  if (sfUnsubMonth) sfUnsubMonth();
+  sfUnsubMonth = db.collection("lunchSeatStatus").doc("shift-" + sfMonth).onSnapshot(doc => {
+    if (doc.exists && doc.data()) {
+      const d = doc.data();
+      sfMonthData = { month: sfMonth, subs: d.subs || {}, assign: d.assign || {} };
+    } else {
+      sfMonthData = { month: sfMonth, subs: {}, assign: {} };
+    }
+    sfRenderAll();
+  });
+}
+
+async function sfSaveConfig(){
+  if (DEMO || !ALLOW_WRITE || !db) {
+    try { localStorage.setItem(SF_DEMO_CFG_KEY, JSON.stringify(sfConfig)); } catch(e){}
+    return;
+  }
+  await db.collection("lunchSeatStatus").doc("shift-config").set(sfConfig, { merge: true });
+}
+
+async function sfSaveMonth(){
+  if (DEMO || !ALLOW_WRITE || !db) {
+    try { localStorage.setItem(sfDemoMonthKey(sfMonth), JSON.stringify(sfMonthData)); } catch(e){}
+    return;
+  }
+  await db.collection("lunchSeatStatus").doc("shift-" + sfMonth).set({
+    month: sfMonth,
+    subs: sfMonthData.subs || {},
+    assign: sfMonthData.assign || {},
+    updatedAt: Date.now()
+  }, { merge: true });
+}
+
+function sfRenderStaffSelect(){
+  const sel = document.getElementById("sfStaffSelect");
+  const prev = sel.value || localStorage.getItem("area55-sf-me") || "";
+  const allNames = Array.from(new Set([].concat(sfConfig.staffList || [], Object.keys(sfMonthData.subs || {}))));
+  sel.innerHTML = "";
+  allNames.forEach(nm => {
+    const opt = document.createElement("option");
+    opt.value = nm; opt.textContent = nm;
+    sel.appendChild(opt);
+  });
+  if (prev && allNames.includes(prev)) sel.value = prev;
+  sfLoadDraftForCurrentStaff();
+}
+
+function sfLoadDraftForCurrentStaff(){
+  const nm = document.getElementById("sfStaffSelect").value;
+  const sub = (sfMonthData.subs && sfMonthData.subs[nm]) || null;
+  sfDraftDays = sub && sub.days ? Object.assign({}, sub.days) : {};
+  document.getElementById("sfStaffMemo").value = (sub && sub.memo) || "";
+  sfRenderCalendar();
+}
+
+function sfRenderPalette(){
+  const box = document.getElementById("sfPalette");
+  box.innerHTML = "";
+  const items = sfConfig.pats.map(p => ({ id: p.id, label: p.short, sub: p.st + "〜" + p.en, cls: "p-" + p.id })).concat([
+    { id: "O", label: "◎ どこでも", sub: "昼・夜OK", cls: "p-O" },
+    { id: "T", label: "⏰ 時間指定", sub: "時刻入力", cls: "p-T" },
+    { id: "X", label: "× 休み", sub: "出勤不可", cls: "p-X" }
+  ]);
+  items.forEach(it => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "sf-pat " + it.cls + (sfSelectedPat === it.id ? " on" : "");
+    b.innerHTML = it.label + "<small>" + it.sub + "</small>";
+    b.onclick = () => {
+      sfSelectedPat = it.id;
+      document.getElementById("sfCustomTimeRow").style.display = it.id === "T" ? "block" : "none";
+      sfRenderPalette();
+    };
+    box.appendChild(b);
+  });
+}
+
+function sfRenderCalendar(){
+  const box = document.getElementById("sfCalendar");
+  box.innerHTML = "";
+  SF_WD.forEach((w, i) => {
+    const hd = document.createElement("div");
+    hd.className = "sf-cal-wd" + (i === 0 ? " sun" : (i === 6 ? " sat" : ""));
+    hd.textContent = w;
+    box.appendChild(hd);
+  });
+  const firstWd = sfWeekday(sfMonth, 1);
+  for (let i = 0; i < firstWd; i++) {
+    const em = document.createElement("div");
+    em.className = "sf-day empty";
+    box.appendChild(em);
+  }
+  const n = sfDaysInMonth(sfMonth);
+  for (let d = 1; d <= n; d++) {
+    const wd = sfWeekday(sfMonth, d);
+    const closed = !!sfConfig.closedWeekdays[wd];
+    const code = sfDraftDays[String(d)] || "";
+    const cell = document.createElement("button");
+    cell.type = "button";
+    cell.className = "sf-day" + (wd === 0 ? " sun" : (wd === 6 ? " sat" : "")) + (closed ? " closed" : "");
+    let pillHtml = "";
+    if (closed && !code) {
+      pillHtml = '<span class="dp c-closed">定休</span>';
+    } else if (code) {
+      const info = sfPatInfo(code);
+      const cls = code.startsWith("T:") ? "c-T" : ("c-" + code);
+      pillHtml = '<span class="dp ' + cls + '">' + (info ? info.short : code) + '</span>';
+    } else {
+      pillHtml = '<span class="dp" style="color:#d1d5db">−</span>';
+    }
+    cell.innerHTML = '<span class="dn">' + d + '</span>' + pillHtml;
+    cell.onclick = () => {
+      const val = sfSelectedPat === "T"
+        ? "T:" + (document.getElementById("sfCustomStart").value || "18:30") + "-" + (document.getElementById("sfCustomEnd").value || "22:00")
+        : sfSelectedPat;
+      if (sfDraftDays[String(d)] === val) delete sfDraftDays[String(d)];
+      else sfDraftDays[String(d)] = val;
+      sfRenderCalendar();
+    };
+    box.appendChild(cell);
+  }
+}
+
+function sfRenderBuildTable(){
+  const tbl = document.getElementById("sfBuildTable");
+  const staffNames = Array.from(new Set([].concat(sfConfig.staffList || [], Object.keys(sfMonthData.subs || {}))));
+  const n = sfDaysInMonth(sfMonth);
+  const submittedCount = Object.keys(sfMonthData.subs || {}).length;
+  document.getElementById("sfBuildSummary").textContent =
+    "提出済み：" + submittedCount + "名 / 登録スタッフ：" + staffNames.length + "名";
+
+  // Precompute staff assigned days & hours
+  const stats = {};
+  staffNames.forEach(nm => { stats[nm] = { days: 0, hours: 0 }; });
+  for (let d = 1; d <= n; d++) {
+    const asg = (sfMonthData.assign && sfMonthData.assign[String(d)]) || {};
+    staffNames.forEach(nm => {
+      const c = asg[nm];
+      if (c && c !== "X") {
+        const inf = sfPatInfo(c);
+        stats[nm].days += 1;
+        stats[nm].hours += inf ? inf.hours : 0;
+      }
+    });
+  }
+
+  let html = "<thead><tr><th>日付</th><th>昼 / 夜 充足</th>";
+  staffNames.forEach(nm => {
+    const st = stats[nm];
+    const hasSub = !!(sfMonthData.subs && sfMonthData.subs[nm]);
+    html += "<th>" + nm + (hasSub ? "" : " (未)") + "<small>" + st.days + "日 / 約" + Math.round(st.hours * 10) / 10 + "h</small></th>";
+  });
+  html += "</tr></thead><tbody>";
+
+  for (let d = 1; d <= n; d++) {
+    const wd = sfWeekday(sfMonth, d);
+    const closed = !!sfConfig.closedWeekdays[wd];
+    const asg = (sfMonthData.assign && sfMonthData.assign[String(d)]) || {};
+    let lunchCnt = 0, dinnerCnt = 0;
+    Object.values(asg).forEach(code => {
+      const inf = sfPatInfo(code);
+      if (inf && inf.slots.includes("lunch")) lunchCnt++;
+      if (inf && inf.slots.includes("dinner")) dinnerCnt++;
+    });
+    const reqL = closed ? 0 : (sfConfig.req.lunch[wd] || 0);
+    const reqD = closed ? 0 : (sfConfig.req.dinner[wd] || 0);
+
+    const rowCls = closed ? "is-closed" : (wd === 0 ? "is-sun" : (wd === 6 ? "is-sat" : ""));
+    html += '<tr class="' + rowCls + '"><td class="sf-day-col">' + d + '日(' + SF_WD[wd] + ')' + (closed ? ' 休' : '') + '</td>';
+    html += '<td class="sf-need-col">';
+    if (closed) {
+      html += '<span class="muted">定休日</span>';
+    } else {
+      html += '<span class="sf-badge ' + (lunchCnt >= reqL ? "ok" : "short") + '">昼 ' + lunchCnt + '/' + reqL + '</span>';
+      html += '<span class="sf-badge ' + (dinnerCnt >= reqD ? "ok" : "short") + '">夜 ' + dinnerCnt + '/' + reqD + '</span>';
+    }
+    html += '</td>';
+
+    staffNames.forEach(nm => {
+      const wish = sfMonthData.subs && sfMonthData.subs[nm] && sfMonthData.subs[nm].days ? (sfMonthData.subs[nm].days[String(d)] || "") : "";
+      const assigned = asg[nm] || "";
+      const wInf = sfPatInfo(wish);
+      const aInf = sfPatInfo(assigned);
+      let cls = "sf-cell-btn";
+      let label = "−";
+      if (assigned) {
+        cls += " assigned";
+        label = "✓ " + (aInf ? aInf.short : assigned);
+      } else if (wish) {
+        cls += " wish w-" + (wish.startsWith("T:") ? "T" : wish);
+        label = (wInf ? wInf.short : wish) + (wish === "X" ? "" : "<small>希望</small>");
+      }
+      html += '<td><button type="button" class="' + cls + '" data-d="' + d + '" data-nm="' + nm.replace(/"/g, "&quot;") + '">' + label + '</button></td>';
+    });
+    html += "</tr>";
+  }
+  html += "</tbody>";
+  tbl.innerHTML = html;
+
+  tbl.querySelectorAll(".sf-cell-btn").forEach(btn => {
+    btn.onclick = async () => {
+      const d = btn.dataset.d;
+      const nm = btn.dataset.nm;
+      if (!sfMonthData.assign) sfMonthData.assign = {};
+      if (!sfMonthData.assign[d]) sfMonthData.assign[d] = {};
+      const cur = sfMonthData.assign[d][nm];
+      const wish = sfMonthData.subs && sfMonthData.subs[nm] && sfMonthData.subs[nm].days ? (sfMonthData.subs[nm].days[d] || "") : "";
+      if (cur) {
+        delete sfMonthData.assign[d][nm];
+      } else {
+        sfMonthData.assign[d][nm] = (wish && wish !== "X") ? wish : "c";
+      }
+      sfRenderBuildTable();
+      await sfSaveMonth();
+    };
+  });
+}
+
+function sfRenderConfigPanel(){
+  const wdBox = document.getElementById("sfClosedWdChecks");
+  wdBox.innerHTML = "";
+  SF_WD.forEach((w, i) => {
+    const lbl = document.createElement("label");
+    lbl.innerHTML = '<input type="checkbox" data-wd="' + i + '" ' + (sfConfig.closedWeekdays[i] ? "checked" : "") + '> ' + w + '曜';
+    wdBox.appendChild(lbl);
+  });
+  const rt = document.getElementById("sfReqTable");
+  let html = '<table class="sf-table" style="min-width:400px"><thead><tr><th>枠</th>';
+  ["日","月","火","水","木","金","土","祝"].forEach(w => { html += "<th>" + w + "</th>"; });
+  html += "</tr></thead><tbody>";
+  [["lunch","ランチ(11-15)"],["dinner","ディナー(17-23)"]].forEach(([k, label]) => {
+    html += "<tr><td style='font-weight:900;text-align:left'>" + label + "</td>";
+    for (let i = 0; i < 8; i++) {
+      html += '<td><input type="number" min="0" max="9" data-reqk="' + k + '" data-reqi="' + i + '" value="' + (sfConfig.req[k][i] || 0) + '" style="width:40px;text-align:center;padding:4px;border:1px solid #d1d5db;border-radius:6px;font-weight:800"></td>';
+    }
+    html += "</tr>";
+  });
+  html += "</tbody></table>";
+  rt.innerHTML = html;
+}
+
+function sfRenderAll(){
+  sfRenderPalette();
+  sfRenderStaffSelect();
+  sfRenderBuildTable();
+  sfRenderConfigPanel();
+}
+
+function sfSwitchTab(tab){
+  sfActiveTab = tab;
+  document.querySelectorAll(".sf-tab").forEach(b => b.classList.toggle("on", b.dataset.sftab === tab));
+  document.getElementById("sfPanelSubmit").style.display = tab === "submit" ? "block" : "none";
+  document.getElementById("sfPanelBuild").style.display = tab === "build" ? "block" : "none";
+  if (tab === "build") sfRenderBuildTable();
+}
+
+function initShiftView(){
+  if (!sfInitialized) {
+    sfInitialized = true;
+    sfLoadMonth();
+  } else {
+    sfRenderAll();
+  }
+}
+
+document.querySelectorAll(".sf-tab").forEach(b => {
+  b.onclick = () => sfSwitchTab(b.dataset.sftab);
+});
+document.getElementById("sfPrevMonth").onclick = () => { sfMonth = sfAddMonth(sfMonth, -1); sfLoadMonth(); };
+document.getElementById("sfNextMonth").onclick = () => { sfMonth = sfAddMonth(sfMonth, 1); sfLoadMonth(); };
+document.getElementById("sfStaffSelect").onchange = () => {
+  try { localStorage.setItem("area55-sf-me", document.getElementById("sfStaffSelect").value); } catch(e){}
+  sfLoadDraftForCurrentStaff();
+};
+document.getElementById("sfAddStaffBtn").onclick = async () => {
+  const inp = document.getElementById("sfNewStaffName");
+  const nm = inp.value.trim();
+  if (!nm) return;
+  if (!sfConfig.staffList.includes(nm)) sfConfig.staffList.push(nm);
+  inp.value = "";
+  await sfSaveConfig();
+  sfRenderStaffSelect();
+  document.getElementById("sfStaffSelect").value = nm;
+  try { localStorage.setItem("area55-sf-me", nm); } catch(e){}
+  sfLoadDraftForCurrentStaff();
+  showToast(nm + " さんを追加しました");
+};
+document.getElementById("sfClearMonthBtn").onclick = () => {
+  sfDraftDays = {};
+  sfRenderCalendar();
+};
+document.getElementById("sfSubmitBtn").onclick = async () => {
+  const nm = document.getElementById("sfStaffSelect").value;
+  if (!nm) { showToast("名前を選択してください"); return; }
+  if (!sfMonthData.subs) sfMonthData.subs = {};
+  sfMonthData.subs[nm] = {
+    days: Object.assign({}, sfDraftDays),
+    memo: document.getElementById("sfStaffMemo").value.trim(),
+    updatedAt: Date.now()
+  };
+  await sfSaveMonth();
+  sfRenderBuildTable();
+  const cnt = Object.keys(sfDraftDays).filter(k => sfDraftDays[k] && sfDraftDays[k] !== "X").length;
+  document.getElementById("sfSubmitStatus").textContent = "✅ " + nm + " さんの " + sfMonthTitle(sfMonth) + " シフト希望（出勤希望 " + cnt + "日）を提出しました！";
+  showToast("シフト希望を提出しました！");
+};
+document.getElementById("sfCopySubmitUrlBtn").onclick = async () => {
+  const u = new URL(location.href);
+  u.searchParams.set("view", "shift-submit");
+  u.searchParams.delete("demo");
+  const txt = u.toString();
+  try { await navigator.clipboard.writeText(txt); showToast("スタッフ提出用URLをコピーしました！LINEに貼れます"); }
+  catch(e) { showToast("URL: " + txt); }
+};
+document.getElementById("sfToggleCfgBtn").onclick = () => {
+  const p = document.getElementById("sfCfgPanel");
+  p.style.display = p.style.display === "none" ? "block" : "none";
+};
+document.getElementById("sfSaveCfgBtn").onclick = async () => {
+  document.querySelectorAll("#sfClosedWdChecks input[data-wd]").forEach(ch => {
+    sfConfig.closedWeekdays[Number(ch.dataset.wd)] = ch.checked;
+  });
+  document.querySelectorAll("#sfReqTable input[data-reqk]").forEach(inp => {
+    sfConfig.req[inp.dataset.reqk][Number(inp.dataset.reqi)] = Math.max(0, parseInt(inp.value, 10) || 0);
+  });
+  await sfSaveConfig();
+  sfRenderAll();
+  document.getElementById("sfCfgPanel").style.display = "none";
+  showToast("時間枠・定休日設定を保存しました");
+};
+document.getElementById("sfCopyLineBtn").onclick = async () => {
+  const n = sfDaysInMonth(sfMonth);
+  const lines = ["【エリア55 確定シフト " + sfMonthTitle(sfMonth) + "】"];
+  for (let d = 1; d <= n; d++) {
+    const wd = sfWeekday(sfMonth, d);
+    if (sfConfig.closedWeekdays[wd]) continue;
+    const asg = (sfMonthData.assign && sfMonthData.assign[String(d)]) || {};
+    const entries = Object.entries(asg).filter(([,c]) => c && c !== "X");
+    if (!entries.length) continue;
+    const txt = entries.map(([nm, c]) => {
+      const inf = sfPatInfo(c);
+      return nm + "(" + (inf ? inf.short : c) + ")";
+    }).join("・");
+    lines.push(d + "日(" + SF_WD[wd] + ") " + txt);
+  }
+  const out = lines.join("\n");
+  try { await navigator.clipboard.writeText(out); showToast("LINE共有用シフトをコピーしました！"); }
+  catch(e) { showToast("コピー完了（" + lines.length + "行）"); }
+};
+
+// Initial route via ?view= parameter
+(function bootStaffRoute(){
+  const v = (new URLSearchParams(location.search).get("view") || "").toLowerCase();
+  if (v === "shift-submit") {
+    isShiftSubmitOnly = true;
+    document.getElementById("sfTabsBar").style.display = "none";
+    document.getElementById("sfBackHomeBtn").style.display = "none";
+    document.getElementById("newsBtn").style.display = "none";
+    document.getElementById("closedBtn").style.display = "none";
+    switchStaffView("shift");
+    sfSwitchTab("submit");
+  } else if (v === "lunch" || v === "dinner" || v === "point" || v === "shift" || v === "recipe") {
+    switchStaffView(v);
+  } else {
+    switchStaffView("home");
+  }
+})();
+
+
+
+/* ===================== ⑤ エリア55 レシピ（Firebase area55-recipe 名前付きインスタンス完全互換） ===================== */
+const RC_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDvRRjh_2gm7-QBNic_QGXv_JRCKBLzMK4",
+  authDomain: "area55-recipe.firebaseapp.com",
+  projectId: "area55-recipe",
+  storageBucket: "area55-recipe.firebasestorage.app",
+  messagingSenderId: "115616245989",
+  appId: "1:115616245989:web:1f609cf35bdb7b84064c0c",
+  measurementId: "G-F06S9JPFZR"
+};
+const RC_DEMO_KEY = "area55-demo-recipes";
+const RC_FOOD_SUBCATS = {
+  recommend: "エリア55のオススメ",
+  sake: "酒の肴",
+  ippin: "一品もん",
+  takoyaki: "たこ焼き",
+  age: "揚げもん",
+  menmai: "麺と米",
+  ouchi: "おうちごはん",
+  lunch: "ランチメニュー",
+  lunchprep: "ランチ時の仕込みとタレ"
+};
+const RC_DRINK_SUBCATS = {
+  beer: "ビール",
+  whisky: "ウィスキー",
+  sour: "果実酒とサワー",
+  shochu: "焼酎",
+  wine: "ワイン",
+  nihonshu: "日本酒",
+  cocktail: "カクテル",
+  soft: "ソフトドリンク"
+};
+
+const RC_DEFAULT_RECIPES = [
+  {
+    id: 'rec1',
+    name: 'ツマミになるポテトサラダ',
+    category: 'food',
+    subcategory: 'recommend',
+    emoji: '🥔',
+    ingredients: ['ポテトサラダ 適量', 'ブラックペッパー 適量'],
+    prep: [],
+    steps: ['木皿小にアイスディッシャーですくって盛る', 'ブラックペッパーをかける'],
+    notes: 'エリア55のオススメ。'
+  },
+  {
+    id: 'rec2',
+    name: '砂肝の直火焼き',
+    category: 'food',
+    subcategory: 'recommend',
+    emoji: '🔥',
+    ingredients: ['砂肝 適量', 'ネギ 適量', '一味 適量'],
+    prep: [],
+    steps: ['花型の皿小にまんべんなく乗せる', '600Wで3分20秒レンジアップ', 'バーナーで炙る', 'ネギと一味をかけてそのまま出す'],
+    notes: 'エリア55のオススメ。'
+  },
+  {
+    id: 'rec3',
+    name: 'あさりの唐揚げ（中国産）',
+    category: 'food',
+    subcategory: 'recommend',
+    emoji: '🐚',
+    ingredients: ['あさり ひとつかみ半', 'マキシマム 多め', '唐揚げ粉 小さじ1', '片栗粉 小さじ1', '一味マヨ 適量'],
+    prep: [],
+    steps: ['あさりを流水解凍する', 'キッチンペーパーで水気を拭き取る', 'マキシマムを多めにかける', '唐揚げ粉小さじ1、片栗粉小さじ1で30秒揚げる', '花型の皿中に一味マヨを添えて完成'],
+    notes: 'エリア55のオススメ。'
+  },
+  {
+    id: 'rec4',
+    name: '炙りチャーシューネギまみれ',
+    category: 'food',
+    subcategory: 'recommend',
+    emoji: '🥩',
+    ingredients: ['チャーシュー 適量', 'ネギ 多め', 'ブラックペッパー 適量'],
+    prep: [],
+    steps: ['ラップでくるんで600W1分レンジアップ', '5等分にスライスして焦げ目がつくくらい焼く', 'バーナーで皮目を炙る', 'スキレット小に花柄に並べ、中央に多めのネギ、ブラックペッパーをかけて完成'],
+    notes: 'エリア55のオススメ。'
+  },
+  {
+    id: 'rec5',
+    name: '鶏皮おろしポン酢',
+    category: 'food',
+    subcategory: 'recommend',
+    emoji: '🐔',
+    ingredients: ['鶏皮串 2本', 'マキシマム 適量', '片栗粉 適量', '大根おろし 適量', 'ネギ 適量', 'ポン酢 適量', '一味 適量'],
+    prep: [],
+    steps: ['鶏皮串2本を600W1分レンジアップ', '串から外しマキシマムで下味', '片栗粉で1分揚げる', '黒皿に鶏皮、大根おろし、ネギの順で乗せる', 'ポン酢をかけて一味で完成'],
+    notes: 'エリア55のオススメ。2本分。'
+  },
+  {
+    id: 'rec6',
+    name: 'トウモロコシの天ぷら',
+    category: 'food',
+    subcategory: 'recommend',
+    emoji: '🌽',
+    ingredients: ['トウモロコシ 5個', '塩 適量'],
+    prep: [],
+    steps: ['5個を2分揚げる', '楕円の木皿小に乗せる', '塩を振って完成'],
+    notes: 'エリア55のオススメ。5個分。'
+  },
+  {
+    id: 'rec7',
+    name: 'うずらの燻製',
+    category: 'food',
+    subcategory: 'recommend',
+    emoji: '🥚',
+    ingredients: ['うずら燻製 7個'],
+    prep: [],
+    steps: ['白の花型の皿に7個入れて完成'],
+    notes: 'エリア55のオススメ。7個分。'
+  },
+  {
+    id: 'rec8',
+    name: 'わさび香る大人の枝豆',
+    category: 'food',
+    subcategory: 'recommend',
+    emoji: '🫛',
+    ingredients: ['枝豆 ひとつかみ弱', '皮入れ 適量'],
+    prep: [],
+    steps: ['ひとつかみ弱を流水解凍する', '木皿に乗せて完成', '皮入れも添える'],
+    notes: 'エリア55のオススメ。'
+  },
+  {
+    id: 'sake1',
+    name: '安定のミックスナッツ',
+    category: 'food',
+    subcategory: 'sake',
+    emoji: '🥜',
+    ingredients: ['ミックスナッツ 約4杯分'],
+    prep: [],
+    steps: ['ナッツ用の器にスコップ約4杯分入れる'],
+    notes: '酒の肴。'
+  },
+  {
+    id: 'sake2',
+    name: '塩えだまめ',
+    category: 'food',
+    subcategory: 'sake',
+    emoji: '🫛',
+    ingredients: ['枝豆 ひとつかみ', '塩 適量', '皮入れ 適量'],
+    prep: [],
+    steps: ['ひとつかみを流水解凍する', '塩をふって木皿へ乗せる', '皮入れを添える'],
+    notes: '酒の肴。'
+  },
+  {
+    id: 'sake3',
+    name: '鰯となめ茸の冷奴',
+    category: 'food',
+    subcategory: 'sake',
+    emoji: '🐟',
+    ingredients: ['豆腐 1丁', 'オイルサーディン 1缶', 'なめ茸 1瓶', '醤油 少々', 'ネギ 適量'],
+    prep: ['オイルサーディン1缶、なめ茸1瓶、醤油少々を混ぜ合わせる'],
+    steps: ['豆腐1丁を黒皿へ乗せる', '鰯となめ茸をかけてネギをのせる', '醤油をかける'],
+    notes: '酒の肴。'
+  },
+  {
+    id: 'sake4',
+    name: 'ショウガイッパイ冷奴',
+    category: 'food',
+    subcategory: 'sake',
+    emoji: '🧊',
+    ingredients: ['豆腐 1丁', 'ジャンツオージャン 適量', 'ネギ 適量', '醤油 適量'],
+    prep: [],
+    steps: ['豆腐1丁を黒皿へ乗せる', 'ジャンツオージャン、ネギ、醤油で完成'],
+    notes: '酒の肴。'
+  },
+  {
+    id: 'sake5',
+    name: 'クリームチーズの醤油漬け',
+    category: 'food',
+    subcategory: 'sake',
+    emoji: '🧀',
+    ingredients: ['クリームチーズ 適量', '醤油 200ml', 'みりん 100ml', '粉わさび 小さじ1', 'ブラックペッパー 適量'],
+    prep: [
+      'クリームチーズを5ミリ幅にスライスする',
+      '醤油200ml・みりん100mlを沸騰寸前まで熱して酒を飛ばし冷ます',
+      '粉わさび小さじ1を入れてタッパーに漬け込む'
+    ],
+    steps: ['楕円の木皿に3枚乗せる', 'ブラックペッパーをかけて完成'],
+    notes: '酒の肴。'
+  },
+  {
+    id: 'sake6',
+    name: 'おろしなめ茸',
+    category: 'food',
+    subcategory: 'sake',
+    emoji: '🍄',
+    ingredients: ['大根おろし 適量', 'なめ茸 適量', '醤油 適量'],
+    prep: [],
+    steps: ['ガラスの小鉢に大根おろしを入れる', 'なめ茸をかけて醤油をかけて完成'],
+    notes: '酒の肴。'
+  },
+  {
+    id: 'ip1',
+    name: '雲仙ハムのソテー',
+    category: 'food',
+    subcategory: 'ippin',
+    emoji: '🍖',
+    ingredients: ['雲仙ハム 1/4本（5枚スライス）', '野菜 適量', 'マヨネーズ 適量'],
+    prep: [],
+    steps: ['ハム1本の4分の1を5枚にスライスし両面焼きつける', '花型の皿中に野菜を乗せマヨを添えて出す'],
+    notes: '一品もん。'
+  },
+  {
+    id: 'ip2',
+    name: 'オイルサーディン',
+    category: 'food',
+    subcategory: 'ippin',
+    emoji: '🐟',
+    ingredients: ['オイルサーディン 1缶', 'ブラックペッパー 適量', 'ネギ 適量', '糸唐辛子 適量'],
+    prep: [],
+    steps: ['スキレットに1缶分並べ、ブラックペッパーを振って火が通るまで焼く', '上にネギ、糸唐辛子を乗せて完成'],
+    notes: '一品もん。'
+  },
+  {
+    id: 'ip3',
+    name: '究極のもやし炒め',
+    category: 'food',
+    subcategory: 'ippin',
+    emoji: '🌱',
+    ingredients: ['もやし 1袋', 'ごま油 適量', '鶏がらの素 小さじ1.5', 'ブラックペッパー 多め', 'ネギ 適量'],
+    prep: [],
+    steps: ['もやし1袋をごま油で炒め、鶏がらの素小さじ1.5とブラックペッパーを多めに振る', 'スキレットに移し替えネギをのせて完成'],
+    notes: '一品もん。'
+  },
+  {
+    id: 'ip4',
+    name: '油揚げのおつまみ',
+    category: 'food',
+    subcategory: 'ippin',
+    emoji: '🟨',
+    ingredients: ['油揚げ 4枚', 'ごま油 適量', '白だし 少量', '醤油 適量', 'ショウガ 適量', 'ネギ 適量'],
+    prep: [],
+    steps: ['油揚げ4枚をごま油で焦げ目がつくまで焼く', '重ねて4等分に切り、少量の白だしを回しかけ、醤油も回しかける', '黒皿に花びらのように並べ、ショウガとネギを中央に乗せて完成'],
+    notes: '一品もん。'
+  },
+  {
+    id: 'ip5',
+    name: '旨辛チョリソー',
+    category: 'food',
+    subcategory: 'ippin',
+    emoji: '🌭',
+    ingredients: ['チョリソー 2本', '野菜 適量', 'マスタード 適量'],
+    prep: [],
+    steps: ['2本を熱湯で湯がく', '楕円の木皿に野菜を敷いてマスタードを添えて完成'],
+    notes: '一品もん。2本分。'
+  },
+  {
+    id: 'ip6',
+    name: '極太ハーブソーセージ',
+    category: 'food',
+    subcategory: 'ippin',
+    emoji: '🌭',
+    ingredients: ['極太ハーブソーセージ 1本', '野菜 適量', 'マスタード 適量'],
+    prep: [],
+    steps: ['1本を熱湯で15分程度湯がく', '切りやすいように黒の平皿に野菜とマスタードを添えて完成'],
+    notes: '一品もん。1本分。※ナイフとフォーク必須。'
+  },
+  {
+    id: 'ip7',
+    name: '牛ハラミの和風ソース',
+    category: 'food',
+    subcategory: 'ippin',
+    emoji: '🥩',
+    ingredients: ['牛ハラミ 適量', 'ブラックペッパー 適量', 'ステーキソース 適量', 'ベビーリーフ 適量', 'ニンニクチップ 適量'],
+    prep: [],
+    steps: ['レンジで30秒ほど解凍', 'フライパンに油をひかずに焼き、ブラックペッパーを振りステーキソースを絡める', '楕円の木皿大にベビーリーフを敷き上に盛り付け、ニンニクチップを散らす'],
+    notes: '一品もん。'
+  },
+  {
+    id: 'ip8',
+    name: '豚とキャベツの辛みそ炒め',
+    category: 'food',
+    subcategory: 'ippin',
+    emoji: '🥬',
+    ingredients: ['豚肉 100g', 'キャベツ 適量', 'ごま油 適量', '辛みそ 小さじ1'],
+    prep: [],
+    steps: ['豚肉100グラム、キャベツ適量をごま油で炒める', '辛みそ小さじ1を絡めて完成'],
+    notes: '一品もん。定食の場合は豚肉が150グラム。'
+  },
+  {
+    id: 'ip9',
+    name: '豚キムチ',
+    category: 'food',
+    subcategory: 'ippin',
+    emoji: '🌶️',
+    ingredients: ['豚肉 100g', 'キムチ 適量', 'ごま油 適量', 'キムチの素 少量', '醤油 少量', 'もやし 適量'],
+    prep: [],
+    steps: ['豚肉100グラム、キムチ適量をごま油で炒める', 'キムチの素、醤油を少量加えもやし投入'],
+    notes: '一品もん。定食の場合は豚肉が150グラム。'
+  },
+  {
+    id: 'ip10',
+    name: '豚の生姜焼き',
+    category: 'food',
+    subcategory: 'ippin',
+    emoji: '🥩',
+    ingredients: ['豚肉 120g', '玉ねぎスライス（玉スラ） ひとつかみ', 'ごま油 適量', 'タレ 大さじ2'],
+    prep: [],
+    steps: ['豚120グラム、玉スラひとつかみをごま油で炒める', 'タレを大さじ2入れて炒めれば完成'],
+    notes: '一品もん。定食の場合は豚肉が180グラム。'
+  },
+  {
+    id: 'ip11',
+    name: 'ささみの一夜干し',
+    category: 'food',
+    subcategory: 'ippin',
+    emoji: '🐔',
+    ingredients: ['ささみ 2本', '醤油 200ml', '酒 100ml', 'みりん 100ml', '一味マヨ 適量'],
+    prep: [
+      '醤油200ミリ、酒100ミリ、みりん100ミリを混ぜ合わせる',
+      '開いたささみが浸るように並べ一日漬け込む',
+      '冷蔵庫でラップなしで保存'
+    ],
+    steps: ['2本をトースターで9分炙り、ひっくり返して2分', '斜めにスライスし、花型の皿に並べ一味マヨを添えて完成'],
+    notes: '一品もん。'
+  },
+  {
+    id: 'ip12',
+    name: '映画館サイズのポップコーン',
+    category: 'food',
+    subcategory: 'ippin',
+    emoji: '🍿',
+    ingredients: ['ポップコーン（レンジ用） 1袋'],
+    prep: [],
+    steps: ['向きに注意しレンジに入れ600Wで6分40秒加熱', '一番大きいかごに天紙を敷いて入れたら完成'],
+    notes: '一品もん。'
+  },
+  {
+    id: 'ip13',
+    name: '冷しゃぶサラダ',
+    category: 'food',
+    subcategory: 'ippin',
+    emoji: '🥗',
+    ingredients: ['豚肉 80g', '野菜 適量', 'ドレッシング 適量', 'フライドオニオン 適量'],
+    prep: [],
+    steps: ['豚肉80グラムを湯がき冷水で締める', '丸の木皿に野菜と肉を乗せドレッシング、フライドオニオンをかける'],
+    notes: '一品もん。'
+  },
+  {
+    id: 'tako1',
+    name: 'たこ焼き',
+    category: 'food',
+    subcategory: 'takoyaki',
+    emoji: '🐙',
+    ingredients: [
+      'たこ焼き粉 300g',
+      'あごだし顆粒 10g（2袋）',
+      '片栗粉 大さじ2',
+      'たまご 2個',
+      '昆布つゆ（3倍濃縮） 大さじ2',
+      '水 1100cc'
+    ],
+    prep: ['上記材料を混ぜ合わせて生地を作る'],
+    steps: [
+      '【出し方・皿の目安】',
+      '5個の場合：黒の長方形の皿',
+      '10個の場合：白の楕円の皿',
+      '20個の場合：白の正方形の白皿',
+      '【トッピング例】',
+      'ソース：マヨネーズ、ソースをかけて鰹節',
+      'ネギ塩マヨ：マヨネーズをかけて塩を振ってネギを盛る',
+      'レモンペッパー：マヨネーズをかけてレモン汁を振ってブラックペッパー',
+      '醤油マヨ：マヨネーズをかけて醤油少量と鰹節'
+    ],
+    notes: 'たこ焼き。個数に応じて皿を変える。トッピングは好みで。'
+  },
+  {
+    id: 'age1',
+    name: '鶏の唐揚げ',
+    category: 'food',
+    subcategory: 'age',
+    emoji: '🍗',
+    ingredients: ['薄口醤油 120ml', '料理酒 80ml', 'マキシマム 5振り', '味の素 5振り', 'ホワイトペッパー 大さじ1', '鶏もも肉 適量'],
+    prep: ['薄口醤油120ミリ、料理酒80ミリ、マキシマム5振り、味の素5振り、ホワイトペッパー大さじ1で下味をつける'],
+    steps: ['3個の場合は3分揚げて花型の皿小に野菜とマヨを添えて出す', '6個の場合は4分揚げてランチ用の皿に野菜とマヨを添えて出す'],
+    notes: '揚げもん。個数で揚げ時間と皿が変わる。'
+  },
+  {
+    id: 'age2',
+    name: 'マキシマム手羽唐',
+    category: 'food',
+    subcategory: 'age',
+    emoji: '🍗',
+    ingredients: ['手羽先（または手羽） 1本', 'マキシマム 適量'],
+    prep: [],
+    steps: ['レンジで1分ほど解凍し、マキシマムを振って6分揚げる'],
+    notes: '揚げもん。1本分。皿は本数に応じてなんでも。'
+  },
+  {
+    id: 'age3',
+    name: '昔ながらのハムカツ',
+    category: 'food',
+    subcategory: 'age',
+    emoji: '🍖',
+    ingredients: ['ハムカツ 1個', '野菜 適量', 'とんかつソース 適量'],
+    prep: [],
+    steps: ['5分揚げる', '花型の皿小に野菜を添える', 'ハムカツを3等分にカットしてとんかつソースをかけて完成'],
+    notes: '揚げもん。1個分。'
+  },
+  {
+    id: 'age4',
+    name: '大根の唐揚げ',
+    category: 'food',
+    subcategory: 'age',
+    emoji: '🥕',
+    ingredients: ['大根 2個分', '片栗粉 適量', '塩 適量', 'パセリ 適量'],
+    prep: [],
+    steps: ['大根の水分をキッチンペーパーでよく取る', '大根を重ねて4等分にカットし片栗粉をつけて3分揚げる', '塩とパセリを振って花型の皿中に天紙をひいて出す'],
+    notes: '揚げもん。2個分。'
+  },
+  {
+    id: 'age5',
+    name: 'フライドポテト',
+    category: 'food',
+    subcategory: 'age',
+    emoji: '🍟',
+    ingredients: ['フライドポテト 適量', 'ケチャップ 適量'],
+    prep: [],
+    steps: ['M：ひとつかみを3分揚げて楕円の木皿中にケチャップを添えて出す', 'L：ふたにぎりを4分揚げてかごに入れて出す'],
+    notes: '揚げもん。サイズで時間と提供方法が異なる。'
+  },
+  {
+    id: 'age6',
+    name: 'チキンナゲット',
+    category: 'food',
+    subcategory: 'age',
+    emoji: '🍗',
+    ingredients: ['チキンナゲット 適量', 'ケチャップ 適量', 'マスタード 適量'],
+    prep: [],
+    steps: ['M：5個を4分揚げて正方形の木皿に', '熱盛：12個を4分揚げてかごに入れて出す', '共通でケチャップとマスタードを添える'],
+    notes: '揚げもん。'
+  },
+  {
+    id: 'age7',
+    name: 'ポテナゲバスケット',
+    category: 'food',
+    subcategory: 'age',
+    emoji: '🍟',
+    ingredients: ['フライドポテト M', 'チキンナゲット M'],
+    prep: [],
+    steps: ['ポテトMとナゲットMをかごにまとめて入れる'],
+    notes: '揚げもん。セットメニュー。'
+  },
+  {
+    id: 'age8',
+    name: 'タルタルアジフライ',
+    category: 'food',
+    subcategory: 'age',
+    emoji: '🐟',
+    ingredients: ['アジフライ 1枚', '野菜 適量', 'タルタルソース 適量', 'ウスターソース 適量'],
+    prep: [],
+    steps: ['4分揚げる', '野菜とタルタルを添える', '別皿にウスターソースを！'],
+    notes: '揚げもん。1枚分。皿は枚数に応じてなんでもOK。'
+  },
+  {
+    id: 'age9',
+    name: 'フィッシュアンドチップス',
+    category: 'food',
+    subcategory: 'age',
+    emoji: '🐟',
+    ingredients: ['フライドポテト 適量', '白身フライ 適量'],
+    prep: [],
+    steps: ['M：ポテトひとつかみと白身フライ1枚を4分揚げ', 'L：ポテトひとつかみと白身フライ2枚を4分揚げ', '※白身フライは3等分にカット'],
+    notes: '揚げもん。'
+  },
+  {
+    id: 'age10',
+    name: 'フライドれんこん',
+    category: 'food',
+    subcategory: 'age',
+    emoji: '🌱',
+    ingredients: ['れんこん 5本分', '塩 適量', '片栗粉 適量', 'パセリ 適量'],
+    prep: [],
+    steps: ['れんこんのホールを縦半部にカットし、半身を5等分にする', '先に塩を振って片栗粉をまぶして2分揚げる', '楕円の木皿に盛り付けてパセリを振って完成'],
+    notes: '揚げもん。5本分。'
+  },
+  {
+    id: 'age11',
+    name: '揚げがんす',
+    category: 'food',
+    subcategory: 'age',
+    emoji: '🍥',
+    ingredients: ['がんす 1枚', '野菜 適量', '一味マヨ 適量'],
+    prep: [],
+    steps: ['1枚を片面1分ずつ揚げる', '3等分にして花型の皿中に野菜と一味マヨを添えて出す'],
+    notes: '揚げもん。1枚分。'
+  },
+  {
+    id: 'men1',
+    name: 'ランチのカレー',
+    category: 'food',
+    subcategory: 'menmai',
+    emoji: '🍛',
+    ingredients: ['カレー 適量'],
+    prep: [],
+    steps: ['ランチ用の皿大に盛るだけ'],
+    notes: '麺と米。'
+  },
+  {
+    id: 'men2',
+    name: '唐揚げチャーハン',
+    category: 'food',
+    subcategory: 'menmai',
+    emoji: '🍚',
+    ingredients: ['ご飯 茶碗1杯', '卵 2個', 'ごま油 多め', '鶏がらの素 小さじ1ちょい', 'マキシマム 3振り', 'ネギ 適量', '唐揚げ 5個', 'ベビーリーフ 適量', 'マヨネーズ 適量', '糸唐辛子 適量'],
+    prep: [],
+    steps: ['茶碗1杯に対し、卵2個を使い卵ご飯を作る', '煙が出るまで熱した鉄鍋に多めのごま油を敷き、卵ご飯がパラパラになるまで炒める', '鶏がらの素小さじ1ちょい、マキシマム3振り程度、ネギを入れてなじめば完成', 'ランチ用の皿大にチャーハンを敷いて片側にベビーリーフを上から敷いて唐揚げを乗せて、マヨと糸唐辛子を添えて完成'],
+    notes: '麺と米。唐揚げは5個。'
+  },
+  {
+    id: 'men3',
+    name: 'しょうが焼きチャーハン',
+    category: 'food',
+    subcategory: 'menmai',
+    emoji: '🍚',
+    ingredients: ['チャーハン 適量', '生姜焼き 150g', 'マヨネーズ 適量', '糸唐辛子 適量'],
+    prep: [],
+    steps: ['チャーハンと生姜焼きを作る', 'チャーハンの上に生姜焼きをのせる', 'マヨと糸唐辛子を添えて完成'],
+    notes: '麺と米。しょうが焼きは150グラム。'
+  },
+  {
+    id: 'men4',
+    name: '太麺ソース焼きそば',
+    category: 'food',
+    subcategory: 'menmai',
+    emoji: '🍜',
+    ingredients: ['中華麺 1袋', '豚肉 80g', '玉ねぎスライス（玉スラ） ひとつかみ', 'キャベツ 適量', 'もやし 1/3袋', 'サラダ油 適量', '塩コショウ 適量', '焼きそばソース 適量', 'ネギ 適量', '鰹節 適量', 'マヨネーズ 適量'],
+    prep: [],
+    steps: ['中華麺は30秒レンジアップ', 'サラダ油で豚肉80グラム、麺1袋、玉スラひとつかみを炒め、少しだけ焦げ目をつける', 'キャベツ適量、もやし3分の1袋を入れて塩コショウで炒め焼きそばソースを投入し味つけ', 'ランチ用の皿大に盛り付け、ネギと鰹節をかけ、マヨを添えて完成'],
+    notes: '麺と米。1人前。爆盛りはもやし1袋を使い、他の野菜も多めに入れて作る。'
+  },
+  {
+    id: 'men5',
+    name: '広島風油そば',
+    category: 'food',
+    subcategory: 'menmai',
+    emoji: '🍜',
+    ingredients: ['中華麺 1袋', '豚肉 適量', '玉ねぎスライス 適量', 'つけ麺のタレ 適量', 'ネギ 適量', '糸唐辛子 適量', 'マヨネーズ 適量'],
+    prep: [],
+    steps: ['基本的に焼きそばと同じ作り方でキャベツを入れない', '最後のソースにつけ麺のタレをフライパン1周分回しかけて炒める', '盛り付けはネギと糸唐辛子をのせ、マヨを添えれば完成'],
+    notes: '麺と米。'
+  },
+  {
+    id: 'men6',
+    name: '和風ぺぺたまパスタ',
+    category: 'food',
+    subcategory: 'menmai',
+    emoji: '🍝',
+    ingredients: ['パスタ 適量', 'チョリソー 1本', 'オリーブオイル 適量', 'ニンニクチップ 適量', '昆布つゆ 大さじ2', '卵 2個', 'ブラックペッパー 多め', 'ネギ 適量', '刻みのり 適量'],
+    prep: [],
+    steps: ['パスタを7分茹でる。その中にチョリソー1本一緒に入れて途中で取り出し斜めスライスしておく', 'オリーブオイルでニンニクチップ、カットしたチョリソーを弱火で炒め昆布つゆ大さじ2を加える', '麺と②を合わせて和えたら溶き卵2個分をソース代わりにいれて混ぜ合わせてブラックペッパーを多めにかける', '船型の皿に盛り、ネギと刻みのりを乗せれば完成'],
+    notes: '麺と米。'
+  },
+  {
+    id: 'ouchi1',
+    name: 'スープ',
+    category: 'food',
+    subcategory: 'ouchi',
+    emoji: '🥣',
+    ingredients: ['水 300ml', '鶏がらの素 大さじ1', 'ブラックペッパー 適量', 'ごま油 少量', '玉ねぎスライス（玉スラ） 適量', '乾燥わかめ 適量'],
+    prep: [],
+    steps: ['鍋に水・鶏がらの素・ブラックペッパー・ごま油を入れる', '玉ねぎスライスと乾燥わかめを加える', '沸騰したら完成'],
+    notes: 'おうちごはん。'
+  },
+  {
+    id: 'ouchi2',
+    name: '唐揚げ（おうちごはん）',
+    category: 'food',
+    subcategory: 'ouchi',
+    emoji: '🍗',
+    ingredients: ['唐揚げ 6個'],
+    prep: [],
+    steps: ['6個を4分揚げる'],
+    notes: 'おうちごはん。ランチ用の皿に野菜と副菜を盛る。唐揚げにはマヨネーズを添える。'
+  },
+  {
+    id: 'ouchi3',
+    name: 'アジと白身フライ（おうちごはん）',
+    category: 'food',
+    subcategory: 'ouchi',
+    emoji: '🐟',
+    ingredients: ['アジフライ 2枚', '白身フライ 1枚'],
+    prep: [],
+    steps: ['アジフライ2枚、白身フライ1枚を4分揚げる'],
+    notes: 'おうちごはん。ランチ用の皿に野菜と副菜を盛る。フライにはタルタルソースとウスターソースを添える。'
+  },
+  {
+    id: 'ouchi4',
+    name: '豚キムチ（おうちごはん）',
+    category: 'food',
+    subcategory: 'ouchi',
+    emoji: '🌶️',
+    ingredients: ['豚肉 150g', 'キムチ 適量'],
+    prep: [],
+    steps: ['豚肉150グラムを使用して豚キムチを作る'],
+    notes: 'おうちごはん。ランチ用の皿に野菜と副菜を盛る。'
+  },
+  {
+    id: 'ouchi5',
+    name: '豚とキャベツの辛みそ炒め（おうちごはん）',
+    category: 'food',
+    subcategory: 'ouchi',
+    emoji: '🥬',
+    ingredients: ['豚肉 150g', 'キャベツ 適量', '辛みそ 適量'],
+    prep: [],
+    steps: ['豚肉150グラムを使用して作る'],
+    notes: 'おうちごはん。ランチ用の皿に野菜と副菜を盛る。'
+  },
+  {
+    id: 'ouchi6',
+    name: '豚の生姜焼き（おうちごはん）',
+    category: 'food',
+    subcategory: 'ouchi',
+    emoji: '🥩',
+    ingredients: ['豚肉 180g', '玉ねぎスライス 適量', 'タレ 適量'],
+    prep: [],
+    steps: ['豚肉180グラムを使用して生姜焼きを作る'],
+    notes: 'おうちごはん。ランチ用の皿に野菜と副菜を盛る。'
+  }
+];
+
+let rcDb = null;
+let rcUnsub = null;
+let rcInitialized = false;
+let rcRecipes = [];
+
+function rcEsc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function rcLoadDemo(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(RC_DEMO_KEY) || "null");
+    if (Array.isArray(raw) && raw.length) return raw;
+  } catch(e){}
+  const seed = JSON.parse(JSON.stringify(RC_DEFAULT_RECIPES));
+  try { localStorage.setItem(RC_DEMO_KEY, JSON.stringify(seed)); } catch(e){}
+  return seed;
+}
+function rcSaveDemo(){
+  try { localStorage.setItem(RC_DEMO_KEY, JSON.stringify(rcRecipes)); } catch(e){}
+}
+function rcInitFirebase(){
+  if (rcDb || typeof firebase === "undefined") return;
+  try {
+    const existing = firebase.apps.find(a => a.name === "recipeApp");
+    const app = existing || firebase.initializeApp(RC_FIREBASE_CONFIG, "recipeApp");
+    rcDb = app.firestore();
+  } catch(e) {
+    console.warn("recipeApp Firebase init error:", e);
+  }
+}
+
+function rcSave(){
+  if (DEMO || !ALLOW_WRITE || !rcDb) {
+    rcSaveDemo();
+    return;
+  }
+  rcDb.collection("recipes").doc("main").set({
+    items: rcRecipes,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).catch(err => {
+    console.warn("recipeApp save error:", err);
+    showToast("レシピの保存に失敗しました");
+  });
+}
+
+function rcRender(){
+  const q = (document.getElementById("rcSearchInput").value || "").trim().toLowerCase();
+  const cat = document.getElementById("rcCategorySelect").value || "all";
+  const grid = document.getElementById("rcGrid");
+  const filtered = rcRecipes.filter(r => {
+    let matchCat = true;
+    if (cat.startsWith("food:")) matchCat = r.category === "food" && r.subcategory === cat.slice(5);
+    else if (cat.startsWith("drink:")) matchCat = r.category === "drink" && r.subcategory === cat.slice(6);
+    const ingStr = Array.isArray(r.ingredients) ? r.ingredients.join(" ") : "";
+    const matchQ = !q || String(r.name||"").toLowerCase().includes(q) || ingStr.toLowerCase().includes(q) || String(r.notes||"").toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  document.getElementById("rcCountLabel").textContent =
+    "レシピ：" + rcRecipes.length + "件" + (filtered.length !== rcRecipes.length ? "（表示中 " + filtered.length + "件）" : "");
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="sub-card" style="grid-column:1/-1;text-align:center;color:#4b5563">該当するレシピがありません</div>';
+    return;
+  }
+
+  grid.innerHTML = "";
+  filtered.forEach(r => {
+    const isDrink = r.category === "drink";
+    const badgeText = isDrink ? (RC_DRINK_SUBCATS[r.subcategory] || "ドリンク") : (RC_FOOD_SUBCATS[r.subcategory] || "フード");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "rc-card";
+    btn.dataset.rcid = r.id;
+    const ingPreview = (Array.isArray(r.ingredients) ? r.ingredients : []).slice(0, 3).join(" / ") + ((r.ingredients && r.ingredients.length > 3) ? "..." : "");
+    btn.innerHTML =
+      '<div class="rc-card-img">' + (r.image ? '<img src="' + rcEsc(r.image) + '" alt="' + rcEsc(r.name) + '">' : rcEsc(r.emoji || "🍽️")) + '</div>' +
+      '<div class="rc-card-body">' +
+        '<span class="rc-badge ' + (isDrink ? "drink" : "food") + '">' + rcEsc(badgeText) + '</span>' +
+        '<div class="rc-card-title">' + rcEsc(r.name) + '</div>' +
+        '<div class="rc-card-meta">' + rcEsc(ingPreview) + '</div>' +
+      '</div>';
+    btn.onclick = () => rcShowDetail(r.id);
+    grid.appendChild(btn);
+  });
+}
+
+function rcShowDetail(id){
+  const r = rcRecipes.find(x => x.id === id);
+  if (!r) return;
+  const isDrink = r.category === "drink";
+  const badgeText = isDrink ? (RC_DRINK_SUBCATS[r.subcategory] || "ドリンク") : (RC_FOOD_SUBCATS[r.subcategory] || "フード");
+  document.getElementById("rcDetailTitle").textContent = (r.emoji ? r.emoji + " " : "") + (r.name || "レシピ詳細");
+  const ings = Array.isArray(r.ingredients) ? r.ingredients : [];
+  const prep = Array.isArray(r.prep) ? r.prep : [];
+  const steps = Array.isArray(r.steps) ? r.steps : [];
+
+  const body = document.getElementById("rcDetailBody");
+  body.innerHTML =
+    (r.image ? '<img class="rc-detail-img" src="' + rcEsc(r.image) + '" alt="' + rcEsc(r.name) + '">' : '') +
+    '<span class="rc-badge ' + (isDrink ? "drink" : "food") + '">' + rcEsc(badgeText) + '</span>' +
+    '<div class="rc-sec"><h4>材料</h4>' +
+      (ings.length ? '<ul class="rc-ing-list">' + ings.map(i => '<li>' + rcEsc(i) + '</li>').join('') + '</ul>' : '<p class="muted">（未入力）</p>') +
+    '</div>' +
+    (!isDrink ? '<div class="rc-sec"><h4>仕込み</h4>' + (prep.length ? '<ol class="rc-step-list">' + prep.map(s => '<li>' + rcEsc(s) + '</li>').join('') + '</ol>' : '<p class="muted">（未入力）</p>') + '</div>' : '') +
+    '<div class="rc-sec"><h4>手順</h4>' +
+      (steps.length ? '<ol class="rc-step-list">' + steps.map(s => '<li>' + rcEsc(s) + '</li>').join('') + '</ol>' : '<p class="muted">（未入力）</p>') +
+    '</div>' +
+    (r.notes ? '<div class="rc-sec"><h4>メモ・ポイント</h4><div class="rc-notes-box">' + rcEsc(r.notes) + '</div></div>' : '') +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px">' +
+      '<button type="button" class="pc-btn green" id="rcBtnEdit">✏️ 編集</button>' +
+      '<button type="button" class="pc-btn ghost" id="rcBtnUp">↑ 上へ</button>' +
+      '<button type="button" class="pc-btn ghost" id="rcBtnDown">↓ 下へ</button>' +
+      '<button type="button" class="pc-btn ghost" id="rcBtnDel" style="color:#b91c1c;border-color:#fca5a5;margin-left:auto">🗑️ 削除</button>' +
+    '</div>';
+
+  document.getElementById("rcBtnEdit").onclick = () => {
+    document.getElementById("rcDetailModal").classList.remove("show");
+    rcOpenForm(r);
+  };
+  document.getElementById("rcBtnUp").onclick = () => rcMoveRecipe(r.id, -1);
+  document.getElementById("rcBtnDown").onclick = () => rcMoveRecipe(r.id, 1);
+  document.getElementById("rcBtnDel").onclick = () => {
+    const okBtn = document.getElementById("delModalOk");
+    if (okBtn) okBtn.textContent = "削除する";
+    openDeleteModal("「" + r.name + "」のレシピを削除しますか？", () => {
+      rcRecipes = rcRecipes.filter(x => x.id !== r.id);
+      rcSave();
+      rcRender();
+      document.getElementById("rcDetailModal").classList.remove("show");
+      showToast("レシピを削除しました");
+    });
+  };
+  document.getElementById("rcDetailModal").classList.add("show");
+}
+
+function rcMoveRecipe(id, dir){
+  const idx = rcRecipes.findIndex(r => r.id === id);
+  if (idx < 0) return;
+  const cur = rcRecipes[idx];
+  const same = rcRecipes.map((r, i) => ({ r, i })).filter(x => x.r.category === cur.category && x.r.subcategory === cur.subcategory);
+  const pos = same.findIndex(x => x.r.id === id);
+  const nextPos = pos + dir;
+  if (nextPos < 0 || nextPos >= same.length) return;
+  const targetIdx = same[nextPos].i;
+  const tmp = rcRecipes[idx]; rcRecipes[idx] = rcRecipes[targetIdx]; rcRecipes[targetIdx] = tmp;
+  rcSave();
+  rcRender();
+  showToast(dir < 0 ? "上に移動しました" : "下に移動しました");
+}
+
+function rcUpdateSubcatOptions(selected){
+  const cat = document.getElementById("rcCat").value;
+  const sel = document.getElementById("rcSubcat");
+  const map = cat === "drink" ? RC_DRINK_SUBCATS : RC_FOOD_SUBCATS;
+  sel.innerHTML = "";
+  Object.entries(map).forEach(([k, v]) => {
+    const o = document.createElement("option");
+    o.value = k; o.textContent = v;
+    sel.appendChild(o);
+  });
+  if (selected && map[selected]) sel.value = selected;
+  document.getElementById("rcPrepGroup").style.display = cat === "food" ? "block" : "none";
+}
+
+function rcSetPreview(dataUrl){
+  document.getElementById("rcImageData").value = dataUrl || "";
+  const prev = document.getElementById("rcImagePreview");
+  if (!dataUrl) { prev.innerHTML = ""; return; }
+  prev.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><img src="' + rcEsc(dataUrl) + '" style="max-height:90px;border-radius:8px;border:1px solid #cbd5e1"><button type="button" class="pc-btn ghost" id="rcClearImgBtn" style="font-size:12px;padding:6px 10px">写真を消す</button></div>';
+  document.getElementById("rcClearImgBtn").onclick = () => {
+    document.getElementById("rcImageFile").value = "";
+    rcSetPreview("");
+  };
+}
+
+function rcOpenForm(recipe){
+  document.getElementById("rcFormTitle").textContent = recipe ? "レシピを編集" : "新しいレシピを追加";
+  document.getElementById("rcEditId").value = recipe ? recipe.id : "";
+  document.getElementById("rcName").value = recipe ? (recipe.name || "") : "";
+  document.getElementById("rcCat").value = recipe ? (recipe.category || "food") : "food";
+  rcUpdateSubcatOptions(recipe ? recipe.subcategory : null);
+  document.getElementById("rcEmoji").value = recipe ? (recipe.emoji || "🍽️") : "🍽️";
+  document.getElementById("rcImageFile").value = "";
+  rcSetPreview(recipe ? (recipe.image || "") : "");
+  document.getElementById("rcIngredients").value = recipe && Array.isArray(recipe.ingredients) ? recipe.ingredients.join("\n") : "";
+  document.getElementById("rcPrep").value = recipe && Array.isArray(recipe.prep) ? recipe.prep.join("\n") : "";
+  document.getElementById("rcSteps").value = recipe && Array.isArray(recipe.steps) ? recipe.steps.join("\n") : "";
+  document.getElementById("rcNotes").value = recipe ? (recipe.notes || "") : "";
+  document.getElementById("rcFormModal").classList.add("show");
+}
+
+function initRecipeView(){
+  const st = document.getElementById("rcSyncStatus");
+  if (!rcInitialized) {
+    rcInitialized = true;
+    document.getElementById("rcSearchInput").oninput = rcRender;
+    document.getElementById("rcCategorySelect").onchange = rcRender;
+    document.getElementById("rcAddBtn").onclick = () => rcOpenForm(null);
+    document.getElementById("rcCat").onchange = () => rcUpdateSubcatOptions(null);
+    document.getElementById("rcDetailClose").onclick = () => document.getElementById("rcDetailModal").classList.remove("show");
+    document.getElementById("rcDetailModal").onclick = e => { if (e.target.id === "rcDetailModal") document.getElementById("rcDetailModal").classList.remove("show"); };
+    document.getElementById("rcFormClose").onclick = () => document.getElementById("rcFormModal").classList.remove("show");
+    document.getElementById("rcFormCancel").onclick = () => document.getElementById("rcFormModal").classList.remove("show");
+    document.getElementById("rcFormModal").onclick = e => { if (e.target.id === "rcFormModal") document.getElementById("rcFormModal").classList.remove("show"); };
+    document.getElementById("rcImageFile").onchange = e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > 800 || h > 800) { const ratio = Math.min(800 / w, 800 / h); w = Math.round(w * ratio); h = Math.round(h * ratio); }
+          const cv = document.createElement("canvas");
+          cv.width = w; cv.height = h;
+          cv.getContext("2d").drawImage(img, 0, 0, w, h);
+          let q = 0.6, url = cv.toDataURL("image/jpeg", q);
+          while (url.length > 100 * 1024 * 1.37 && q > 0.3) { q -= 0.1; url = cv.toDataURL("image/jpeg", q); }
+          rcSetPreview(url);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+    document.getElementById("rcForm").onsubmit = e => {
+      e.preventDefault();
+      const editId = document.getElementById("rcEditId").value;
+      const cat = document.getElementById("rcCat").value;
+      const rec = {
+        id: editId || ("rec_" + Date.now()),
+        name: document.getElementById("rcName").value.trim(),
+        category: cat,
+        subcategory: document.getElementById("rcSubcat").value,
+        emoji: document.getElementById("rcEmoji").value.trim() || (cat === "drink" ? "🍺" : "🍽️"),
+        image: document.getElementById("rcImageData").value || "",
+        ingredients: document.getElementById("rcIngredients").value.split("\n").map(s => s.trim()).filter(Boolean),
+        prep: cat === "food" ? document.getElementById("rcPrep").value.split("\n").map(s => s.trim()).filter(Boolean) : [],
+        steps: document.getElementById("rcSteps").value.split("\n").map(s => s.trim()).filter(Boolean),
+        notes: document.getElementById("rcNotes").value.trim()
+      };
+      if (editId) {
+        const idx = rcRecipes.findIndex(x => x.id === editId);
+        if (idx >= 0) rcRecipes[idx] = rec;
+      } else {
+        rcRecipes.unshift(rec);
+      }
+      rcSave();
+      rcRender();
+      document.getElementById("rcFormModal").classList.remove("show");
+      showToast(editId ? "レシピを更新しました" : "新しいレシピを追加しました");
+    };
+  }
+
+  if (DEMO || !ALLOW_WRITE) {
+    rcRecipes = rcLoadDemo();
+    if (st) st.textContent = "デモ同期中 ✓";
+    rcRender();
+    return;
+  }
+
+  rcInitFirebase();
+  if (!rcDb) {
+    rcRecipes = JSON.parse(JSON.stringify(RC_DEFAULT_RECIPES));
+    if (st) st.textContent = "オフライン表示";
+    rcRender();
+    return;
+  }
+  if (rcUnsub) return;
+  if (st) st.textContent = "同期中...";
+  rcUnsub = rcDb.collection("recipes").doc("main").onSnapshot(doc => {
+    if (doc.exists && doc.data() && Array.isArray(doc.data().items) && doc.data().items.length) {
+      rcRecipes = doc.data().items;
+    } else {
+      rcRecipes = JSON.parse(JSON.stringify(RC_DEFAULT_RECIPES));
+    }
+    if (st) st.textContent = "Firebase同期中 ✓";
+    rcRender();
+  }, err => {
+    console.warn("recipeApp snapshot error:", err);
+    rcRecipes = JSON.parse(JSON.stringify(RC_DEFAULT_RECIPES));
+    if (st) st.textContent = "接続エラー（初期データ表示）";
+    rcRender();
+  });
+}
+
 </script>
 </body>
 </html>

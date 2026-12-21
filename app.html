@@ -4,15 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#1a5c3a">
+<meta name="theme-color" content="#07140f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="エリア55">
 <title>大衆酒場エリア55 公式アプリ</title>
-<link rel="apple-touch-icon" sizes="180x180" href="/area55/home-icon-180.png">
-<link rel="apple-touch-icon-precomposed" sizes="180x180" href="/area55/home-icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/area55/home-icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="logo.png" data-orig="/area55/home-icon-180.png">
+<link rel="apple-touch-icon-precomposed" sizes="180x180" href="logo.png" data-orig="/area55/home-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="logo.png" data-orig="/area55/home-icon-192.png">
 <link rel="manifest" href="/area55/manifest.webmanifest?v=3">
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -254,11 +257,269 @@ h2.vt{font-size:18px;margin:2px 0 10px;color:var(--green-dark)}
 .dres-hours{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:13px;color:#374151;line-height:1.65}
 .dres-hours b{color:#111827}
 
+
+/* ===== v10: ホームページ統一 黒×赤×金カッコいいトップページデザイン ===== */
+body.is-home{
+  padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 36px);
+  background-color:#090708;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(215,38,61,.32), transparent 52%),
+    radial-gradient(circle at 12% 14%, rgba(245,197,24,.10), transparent 36%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 26px);
+  color:#f5f0ef;
+}
+.appbar{
+  background:linear-gradient(90deg,#1a070b 0%,#0d090a 58%,#16080b 100%);
+  border-bottom:3px solid #d7263d;
+  box-shadow:0 4px 18px rgba(0,0,0,.45), inset 0 -1px 0 rgba(245,197,24,.45);
+}
+.appbar .brand{
+  display:flex;align-items:center;gap:10px;
+  font-family:"Dela Gothic One","Noto Sans JP",sans-serif;
+  font-weight:400;font-size:17px;letter-spacing:.05em;color:#fff;
+}
+.appbar .brand img{
+  height:36px;width:auto;border-radius:6px;
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));
+}
+.appbar .brand small{
+  font-family:"Oswald","Noto Sans JP",sans-serif;
+  font-weight:700;font-size:10px;letter-spacing:.14em;color:#f5c518;opacity:1;
+}
+.appbar .mode{
+  background:rgba(215,38,61,.24);border:1px solid rgba(245,197,24,.5);color:#fff6d6;
+}
+.appbar .mode.demo{background:#f5c518;color:#1a070b;border-color:#f5c518}
+
+body.is-home .demobar{color:#f5c518;opacity:.92}
+
+/* Stadium Hero on #view-home */
+body.is-home .home-hero{
+  position:relative;overflow:hidden;
+  background:
+    linear-gradient(160deg, rgba(26,7,11,.88) 0%, rgba(10,7,8,.94) 68%, rgba(36,9,14,.92) 100%),
+    url("inside-web.jpg") center/cover no-repeat;
+  border:2px solid #d7263d;
+  border-top:4px solid #f5c518;
+  border-radius:16px;
+  padding:18px 16px 16px;
+  box-shadow:0 14px 34px rgba(0,0,0,.55), 0 0 0 1px rgba(245,197,24,.18) inset;
+}
+body.is-home .home-hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% -10%, rgba(255,246,201,.22), transparent 56%);
+}
+body.is-home .home-hero.is-dinner{
+  border-color:#e11d48;
+  background:
+    linear-gradient(160deg, rgba(48,8,15,.90) 0%, rgba(10,6,7,.95) 70%, rgba(28,7,11,.94) 100%),
+    url("inside-web.jpg") center/cover no-repeat;
+}
+body.is-home .home-hero > *{position:relative;z-index:1}
+.hh-brand-row{
+  display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:10px;
+  border-bottom:1px solid rgba(255,255,255,.12);
+}
+.hh-brand-row img{height:40px;width:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.7))}
+.hh-kicker{
+  font-family:"Oswald",sans-serif;font-size:11px;font-weight:700;letter-spacing:.18em;
+  color:#f5c518;line-height:1.1;text-transform:uppercase;
+}
+.hh-shop{
+  font-family:"Dela Gothic One","Noto Sans JP",sans-serif;font-size:17px;color:#fff;
+  letter-spacing:.05em;line-height:1.25;margin-top:2px;
+}
+body.is-home .home-hero .hh-badge{
+  background:rgba(215,38,61,.3);border:1px solid rgba(245,197,24,.55);color:#fff6d6;
+}
+body.is-home .home-hero .hh-upd{color:#e2d5d8;font-family:"Oswald","Noto Sans JP",sans-serif;letter-spacing:.04em}
+body.is-home .home-hero .hh-main{
+  font-size:18px;font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5);
+}
+body.is-home .home-hero .hh-sub{color:#e7dce0}
+body.is-home .home-hero .hh-btn{
+  background:linear-gradient(135deg,#f5c518,#e5a900);color:#140608;
+  box-shadow:0 4px 12px rgba(245,197,24,.28);padding:9px 14px;font-size:12.5px;
+}
+body.is-home .home-hero .hh-btn.ghost{
+  background:rgba(215,38,61,.25);color:#fff;border:1.5px solid rgba(215,38,61,.75);
+}
+
+/* Latest News Ticker on #view-home */
+body.is-home .home-news-pick{
+  background:linear-gradient(160deg,#1a1113 0%,#100a0c 100%);
+  border:1px solid rgba(245,197,24,.32);
+  border-left:5px solid #f5c518;
+  box-shadow:0 6px 18px rgba(0,0,0,.38);
+}
+body.is-home .home-news-pick.is-alert{
+  border-color:rgba(215,38,61,.55);border-left-color:#d7263d;
+  background:linear-gradient(160deg,#2a0d12 0%,#12080a 100%);
+}
+body.is-home .home-news-pick .hnp-tag{background:#f5c518;color:#140608}
+body.is-home .home-news-pick.is-alert .hnp-tag{background:#d7263d;color:#fff}
+body.is-home .home-news-pick .hnp-date{color:#d4b483;font-family:"Oswald","Noto Sans JP",sans-serif}
+body.is-home .home-news-pick .hnp-title{color:#fff}
+body.is-home .home-news-pick .hnp-ar{color:#f5c518}
+
+/* 7-Menu Grid on #view-home */
+.home-sec-label{
+  display:flex;align-items:center;gap:8px;margin:2px 0 10px;
+  font-family:"Oswald","Noto Sans JP",sans-serif;font-size:11.5px;font-weight:700;
+  letter-spacing:.16em;color:#f5c518;text-transform:uppercase;
+}
+.home-sec-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(245,197,24,.45),transparent)}
+
+body.is-home .menu-card{
+  background:linear-gradient(160deg,#191215 0%,#0f0a0c 100%);
+  border:1px solid rgba(255,255,255,.12);
+  color:#fff;
+  box-shadow:0 6px 18px rgba(0,0,0,.42);
+  position:relative;overflow:hidden;
+}
+body.is-home .menu-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 100% 0%, rgba(215,38,61,.12), transparent 55%);
+}
+body.is-home .menu-card:active{background:#23161a;transform:scale(.98)}
+body.is-home .menu-card .mc-title{color:#fff;font-size:15px}
+body.is-home .menu-card .mc-sub{color:#c9bcc0}
+body.is-home .menu-card.mc-news{border-top:3px solid #f5c518}
+body.is-home .menu-card.mc-lunch{border-top:3px solid #f5c518}
+body.is-home .menu-card.mc-dinner{border-top:3px solid #d7263d}
+body.is-home .menu-card.mc-point{border-top:3px solid #f5c518}
+body.is-home .menu-card.mc-hp{
+  background:linear-gradient(135deg,#2c0a11 0%,#14080a 60%,#1f1406 100%);
+  border:1.5px solid #d7263d;border-left:5px solid #f5c518;
+}
+body.is-home .menu-card.mc-hp .mc-ar{color:#f5c518}
+
+/* Bottom tabs on #view-home */
+body.is-home .tabs{
+  background:rgba(14,10,11,.96);
+  border-top:1.5px solid rgba(215,38,61,.55);
+  box-shadow:0 -6px 20px rgba(0,0,0,.5);
+}
+body.is-home .tabs button{color:#a89a9e}
+body.is-home .tabs button.on{color:#f5c518}
+
+
+/* ===== v10b: 通常ホームページ（緑ベース・ナイター球場）モチーフ ===== */
+body{
+  background-color:#07140f;
+  background-image:radial-gradient(ellipse at 50% 0,rgba(20,102,74,.28),transparent 55%),repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 28px);
+  color:#e6f1ea;
+}
+body.is-home{
+  background-color:#07140f;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(20,102,74,.40), transparent 55%),
+    radial-gradient(circle at 12% 14%, rgba(245,197,24,.10), transparent 36%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 28px);
+  color:#e6f1ea;
+}
+.appbar{
+  background:linear-gradient(90deg,#04100b 0%,#0a3d2c 55%,#071f16 100%);
+  border-bottom:3px solid #f5c518;
+  box-shadow:0 4px 18px rgba(0,0,0,.45);
+}
+.appbar .brand small{color:#f5c518}
+.appbar .mode{background:rgba(255,255,255,.10);border:1px solid rgba(245,197,24,.55);color:#fff6c9}
+.appbar .mode.demo{background:#f5c518;color:#0a3d2c;border-color:#f5c518}
+body .demobar{color:#f5c518;opacity:.92}
+
+/* Hero */
+body.is-home .home-hero{
+  background:
+    linear-gradient(180deg, rgba(2,14,9,.82) 0%, rgba(3,26,17,.62) 40%, rgba(7,20,15,.92) 100%),
+    url("inside-web.jpg") center 35%/cover no-repeat #06130e;
+  border:1px solid #1f5a40;border-top:4px solid #f5c518;border-radius:12px;
+  box-shadow:0 14px 34px rgba(0,0,0,.5), 0 0 0 1px rgba(245,197,24,.12) inset;
+}
+body.is-home .home-hero::before{background:
+  radial-gradient(circle at 8% 0,rgba(255,246,201,.30),transparent 30%),
+  radial-gradient(circle at 92% 0,rgba(255,246,201,.26),transparent 30%),
+  radial-gradient(ellipse at 50% -10%, rgba(160,255,200,.16), transparent 55%);}
+body.is-home .home-hero.is-dinner{
+  border-color:#1f5a40;border-top-color:#f5c518;
+  background:
+    linear-gradient(180deg, rgba(2,14,9,.80) 0%, rgba(10,31,23,.66) 45%, rgba(7,20,15,.94) 100%),
+    url("inside-web.jpg") center 35%/cover no-repeat #06130e;
+}
+.hh-brand-row{border-bottom:1px dashed rgba(255,255,255,.28)}
+body.is-home .home-hero .hh-badge{background:rgba(10,61,44,.55);border:1px solid rgba(245,197,24,.6);color:#fff6c9}
+body.is-home .home-hero .hh-upd{color:#b4cdbd}
+body.is-home .home-hero .hh-sub{color:#e6f1ea}
+body.is-home .home-hero .hh-btn{background:#f5c518;color:#0a3d2c;border:2px solid #f5c518;border-radius:6px;box-shadow:0 0 18px rgba(245,197,24,.28)}
+body.is-home .home-hero .hh-btn.ghost{background:rgba(0,0,0,.28);color:#fff;border:2px solid #fff}
+
+/* News pick */
+body.is-home .home-news-pick{background:linear-gradient(160deg,#0d4130,#08170f);border:1px solid #1f5a40;border-left:5px solid #f5c518;border-radius:10px}
+body.is-home .home-news-pick.is-alert{background:linear-gradient(160deg,#0d4130,#08170f);border-color:#1f5a40;border-left-color:#d7263d}
+body.is-home .home-news-pick .hnp-tag{background:#f5c518;color:#0a3d2c}
+body.is-home .home-news-pick.is-alert .hnp-tag{background:#d7263d;color:#fff}
+body.is-home .home-news-pick .hnp-date{color:#b4cdbd}
+body.is-home .home-news-pick .hnp-title{color:#fff}
+
+/* Menu cards */
+body.is-home .menu-card{background:linear-gradient(160deg,#0d4130,#08170f);border:1px solid #1f5a40;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+body.is-home .menu-card::after{background:radial-gradient(circle at 100% 0%, rgba(245,197,24,.08), transparent 55%)}
+body.is-home .menu-card:active{background:#0f4a37}
+body.is-home .menu-card .mc-sub{color:#b4cdbd}
+body.is-home .menu-card.mc-news{border-top:3px solid #f5c518}
+body.is-home .menu-card.mc-lunch{border-top:3px solid #f5c518}
+body.is-home .menu-card.mc-dinner{border-top:3px solid #7ee0a2}
+body.is-home .menu-card.mc-point{border-top:3px solid #f5c518}
+body.is-home .menu-card.mc-hp{background:linear-gradient(135deg,#0f4a37 0%,#08170f 70%);border:2px solid #f5c518;border-left:5px solid #f5c518;box-shadow:0 0 24px rgba(245,197,24,.16),0 10px 30px rgba(0,0,0,.4)}
+
+/* Bottom tabs */
+.tabs,body.is-home .tabs{background:rgba(4,16,11,.97);border-top:2px solid #1f5a40;box-shadow:0 -6px 20px rgba(0,0,0,.45)}
+.tabs button{color:#8fb3a1}
+.tabs button.on,body.is-home .tabs button.on{color:#f5c518}
+body.is-home .tabs button{color:#8fb3a1}
+
+/* Inner pages chrome */
+h2.vt{font-family:"Dela Gothic One","Noto Sans JP",sans-serif;font-weight:400;color:#fff;padding-bottom:.4rem;border-bottom:2px dashed rgba(255,255,255,.3);display:flex;align-items:center;gap:.55em}
+h2.vt::before{content:"";flex:none;width:.6em;height:.6em;background:#f5c518;transform:rotate(45deg);box-shadow:0 0 12px rgba(245,197,24,.6)}
+.backtop{background:rgba(10,61,44,.7);border:1.5px solid #f5c518;color:#f5c518;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.backtop:active{background:#0f4a37}
+.card{background:linear-gradient(160deg,#0d4130,#08170f);border:1px solid #1f5a40;color:#e6f1ea;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.summary .txt .big{color:#fff}
+.muted,.note-box,.summary .upd,.dinner-sync-meta{color:#b4cdbd}
+.pushbox{background:linear-gradient(160deg,#0d4130,#08170f);border:1px solid #1f5a40}
+.pushbox button{background:#f5c518;border-color:#f5c518;color:#0a3d2c}
+.pushbox .pstate{color:#b4cdbd}
+.pushbox .phint{background:rgba(0,0,0,.28);color:#e6f1ea}
+.legend{color:#e6f1ea}
+.cta{background:#f5c518;color:#0a3d2c;border:2px solid #f5c518;border-radius:6px;box-shadow:0 0 20px rgba(245,197,24,.22)}
+.cta:disabled{background:#6b7280;border-color:#6b7280;color:#fff}
+.btn2{background:rgba(0,0,0,.28);border-color:#f5c518;color:#f5c518}
+.done{background:linear-gradient(160deg,#0d4130,#08170f);border:1px solid #1f5a40;color:#e6f1ea}
+.done h3{color:#f5c518}
+.done dt{color:#b4cdbd}
+.field label.fl{color:#f5c518}
+.rules{color:#e6f1ea}
+.pc-wrap{background:transparent;padding:4px 0}
+.news-card{background:linear-gradient(160deg,#0d4130,#08170f);border:1px solid #1f5a40;border-left:5px solid #f5c518;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.news-card.is-alert{background:linear-gradient(160deg,#0d4130,#08170f);border-left-color:#d7263d}
+.news-card .nc-date{color:#b4cdbd}
+.news-card .nc-tag{background:#f5c518;color:#0a3d2c}
+.news-card.is-alert .nc-tag{background:#d7263d;color:#fff}
+.news-card .nc-title{color:#fff}
+.news-card .nc-body{color:#e6f1ea}
+.dres-card{background:linear-gradient(160deg,#0d4130,#08170f);border:1px solid #1f5a40;color:#e6f1ea;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.dres-card h3{color:#fff}
+.dres-card p{color:#e6f1ea}
+.dres-hours{background:rgba(0,0,0,.25);border-color:#1f5a40;color:#e6f1ea}
+.dres-hours b{color:#f5c518}
+.dres-btn.tel{background:#f5c518;color:#0a3d2c}
+.dinner-sync-pill{background:rgba(255,255,255,.10);color:#e6f1ea}
+
 </style>
 </head>
 <body>
 <header class="appbar">
-  <div class="brand">大衆酒場 エリア55<small>公式アプリ</small></div>
+  <div class="brand"><img src="logo.png" alt="エリア55"><div>大衆酒場 エリア55<small>OFFICIAL APP</small></div></div>
   <div class="mode" id="modeBadge">接続中</div>
 </header>
 
@@ -268,6 +529,13 @@ h2.vt{font-size:18px;margin:2px 0 10px;color:var(--green-dark)}
   <!-- ⓪ トップページ -->
   <section class="view" id="view-home">
     <div class="home-hero" id="homeHero">
+      <div class="hh-brand-row">
+        <img src="logo.png" alt="エリア55">
+        <div>
+          <div class="hh-kicker">SPORTS IZAKAYA • KUMAMOTO</div>
+          <div class="hh-shop">大衆酒場 エリア55</div>
+        </div>
+      </div>
       <div class="hh-top">
         <span class="hh-badge" id="homeHeroBadge">リアルタイム営業状況</span>
         <span class="hh-upd" id="homeHeroUpd">読み込み中...</span>
@@ -286,6 +554,7 @@ h2.vt{font-size:18px;margin:2px 0 10px;color:var(--green-dark)}
       <span class="hnp-ar" aria-hidden="true">›</span>
     </button>
 
+    <div class="home-sec-label">MENU — メニュー</div>
     <div class="menu-grid" aria-label="アプリメニュー">
       <button class="menu-card mc-news" type="button" data-go="news">
         <span class="mc-ic">📢</span>
@@ -1160,6 +1429,7 @@ function fillProfile(){
 function showTab(name){
   if (!["home","news","seats","reserve","dinner","dinner-reserve","point"].includes(name)) name = "home";
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+  document.body.classList.toggle("is-home", name === "home");
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   try { history.replaceState(null, "", location.pathname + location.search + "#" + name); } catch(e){}
   window.scrollTo(0, 0);
