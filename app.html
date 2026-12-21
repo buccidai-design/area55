@@ -2089,7 +2089,9 @@ const dnForm = {
   confirmCancelId: null
 };
 let dnDateReservations = []; // public reservations for dnForm.date (NO name/phone)
+let dnDateDinner = null;     // lunchSeatStatus/{dnForm.date}.dinner (RB synced rbSlots & seats for ANY date)
 let dnResUnsub = null;
+let dnDateStatusUnsub = null;
 let dnSubDate = "";
 
 function addDaysYmd(ymd, diff){
@@ -2153,13 +2155,23 @@ function subscribeDinnerDateRes(date){
   if (dnSubDate === date && (DEMO || dnResUnsub)) return;
   dnSubDate = date;
   if (dnResUnsub) { try { dnResUnsub(); } catch(e){} dnResUnsub = null; }
+  if (dnDateStatusUnsub) { try { dnDateStatusUnsub(); } catch(e){} dnDateStatusUnsub = null; }
   if (DEMO || !ALLOW_WRITE || !db) {
     dnDateReservations = loadDemoDinnerRes(date).map(r => ({
       id: r.id, date: r.date, seat: r.seat, seats: r.seats || [r.seat], time: r.time, people: r.people, status: r.status || "booked"
     }));
+    dnDateDinner = (date === DAY && demoState.status && demoState.status.dinner) ? demoState.status.dinner : null;
     renderDinnerReserve();
     return;
   }
+  dnDateDinner = (date === DAY && store.status && store.status.dinner) ? store.status.dinner : null;
+  dnDateStatusUnsub = db.collection("lunchSeatStatus").doc(date).onSnapshot(s => {
+    dnDateDinner = (s.exists && s.data() && s.data().dinner) ? s.data().dinner : null;
+    renderDinnerReserve();
+  }, () => {
+    dnDateDinner = null;
+    renderDinnerReserve();
+  });
   dnResUnsub = db.collection("lunchSeatStatus").doc(date).collection("dinnerReservations").onSnapshot(qs => {
     const arr = [];
     qs.forEach(d => {
@@ -2177,6 +2189,10 @@ function subscribeDinnerDateRes(date){
 function dnIsSeatFree(seatId, date, timeStr){
   const tMin = hm2min(timeStr);
   if (tMin == null) return false;
+  const dateDinner = (date === DAY)
+    ? ((store.status && store.status.dinner) || dnDateDinner)
+    : dnDateDinner;
+
   // 1. Check same-day live dinner seat status & manual override
   if (date === DAY) {
     const info = getDinnerSummary();
@@ -2192,7 +2208,29 @@ function dnIsSeatFree(seatId, date, timeStr){
       if (rMin != null && Math.abs(tMin - rMin) < DN_OVERLAP_MIN) return false;
     }
   }
-  // 2. Check existing active dinner reservations on this date
+
+  // 1.5. Check Restaurant Board synced slots (rbSlots) for ANY date (today or future)
+  if (dateDinner && Array.isArray(dateDinner.rbSlots) && dateDinner.rbSlots.length) {
+    for (const slot of dateDinner.rbSlots) {
+      if (!slot || slot.seatId !== seatId) continue;
+      const sMin = hm2min(slot.start);
+      if (sMin == null) continue;
+      const parsedEnd = hm2min(slot.end);
+      const eMin = (parsedEnd != null && parsedEnd > sMin) ? parsedEnd : (sMin + DN_OVERLAP_MIN);
+      // 2-hour booking window [tMin, tMin + DN_OVERLAP_MIN) overlaps [sMin, eMin)
+      if (tMin < eMin && (tMin + DN_OVERLAP_MIN) > sMin) return false;
+    }
+  } else if (date !== DAY && dateDinner && dateDinner.seats && dateDinner.seats[seatId]) {
+    // Fallback for future date if only dinner.seats is present without rbSlots
+    const raw = normDinnerSeat(dateDinner.seats[seatId]);
+    if (raw.status === "reserved") {
+      if (!raw.nextResTime) return false;
+      const rMin = hm2min(raw.nextResTime);
+      if (rMin != null && Math.abs(tMin - rMin) < DN_OVERLAP_MIN) return false;
+    }
+  }
+
+  // 2. Check existing active app dinner reservations on this date
   for (const r of dnDateReservations) {
     if ((r.status || "booked") !== "booked") continue;
     if (!dnSeatIdsOf(r).includes(seatId)) continue;
