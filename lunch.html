@@ -2897,7 +2897,8 @@ function publishSeatStatus(){
   const key = JSON.stringify(data);
   if (key === lastPublished) return;
   lastPublished = key;
-  db.collection("lunchSeatStatus").doc(DAY).set({...data, updatedAt: Date.now()}, {merge:true}).catch(() => { lastPublished = ""; });
+  // 会計で消えた席が残らないよう、seats / links / updatedAt は丸ごと置き換える（merge:true だと入れ子の seats が統合され、消えた席が残る）。dinner・closed・resRev など他の項目はそのまま残る
+  db.collection("lunchSeatStatus").doc(DAY).set({...data, updatedAt: Date.now()}, {mergeFields:["seats","links","updatedAt"]}).catch(() => { lastPublished = ""; });
 }
 function startReservationSync(){
   if (DEMO || !db) return;
