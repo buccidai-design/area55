@@ -2641,7 +2641,9 @@ function startSync(){
   db = firebase.firestore();
   startReservationSync();
   dayRef = db.collection("lunchDays").doc(DAY);
-  dayRef.onSnapshot(snap => {
+  dayRef.onSnapshot({includeMetadataChanges: true}, snap => {
+    // サーバー確認済みの内容のときだけ席状況を書き出す（キャッシュだけの段階で空席を書き出さない）
+    const fromServer = !snap.metadata.fromCache;
     if (!snap.exists) {
       const local = load();
       if (!ALLOW_WRITE) {
@@ -2652,17 +2654,18 @@ function startSync(){
       } else {
         state = {orders:[], seq:1, links:[]};
         saveLocal();
+        if (fromServer) syncReady = true;
         renderAll();
       }
       setSync("共有中");
-      syncReady = true;
+      if (fromServer) syncReady = true;
       return;
     }
     state = normalize(snap.data());
     saveLocal();
+    if (fromServer) syncReady = true; // 描き直し（publishSeatStatus）より前に有効にする
     renderAll();
     setSync("共有中");
-    syncReady = true;
   }, () => setSync("共有できません"));
 }
 
