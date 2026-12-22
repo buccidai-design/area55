@@ -1277,6 +1277,7 @@ function startData(){
   ref.onSnapshot(s => {
     store.statusMissing = !s.exists;
     store.status = s.exists ? {seats: s.data().seats || {}, links: s.data().links || [], closed: !!s.data().closed, closedMessage: s.data().closedMessage || "", dinner: s.data().dinner || null} : {seats:{}, links:[], dinner: null};
+    dnStaffHeldIdsDay = (s.exists && Array.isArray(s.data().dinnerStaffSeatedIds)) ? s.data().dinnerStaffSeatedIds : [];
     badge.textContent = s.exists ? "リアルタイム" : "準備中";
     store.emit();
   }, () => { badge.textContent = "接続エラー"; });
@@ -2200,7 +2201,7 @@ function getDinnerSummary(){
   let free = 0, occ = 0, res = 0, tablesFree = 0, countersFree = 0;
   DINNER_SEATS.forEach((s, idx) => {
     const info = normDinnerSeat(seatsMap[s.id]);
-    if (info.status === "occupied") occ++;
+    if (info.status === "occupied" || dnIsSeatOccupiedNow(s.id, DAY, dinner, dnTodayResList())) occ++;
     else if (info.status === "reserved") res++;
     else {
       free++;
@@ -2247,7 +2248,10 @@ function renderDinner(){
 
   // Render 10-seat map
   const draw = (s, counter) => {
-    const x = normDinnerSeat(info.seatsMap[s.id]);
+    let x = normDinnerSeat(info.seatsMap[s.id]);
+    // T-67: アプリ側だけ来店中（seated）・スタッフ手動来店中の席も「来店中」と出す
+    if (x.status !== "occupied" && dnIsSeatOccupiedNow(s.id, DAY, info.dinner, dnTodayResList())) x = { status: "occupied", nextResTime: x.nextResTime };
+
     const cls = x.status === "occupied" ? "busy" : (x.status === "reserved" ? "reserved" : "free");
     const el = document.createElement("div");
     el.className = "seat " + cls;
@@ -2437,6 +2441,22 @@ let dnDateDinner = null;     // lunchSeatStatus/{dnForm.date}.dinner (RB synced 
 let dnResUnsub = null;
 let dnDateStatusUnsub = null;
 let dnSubDate = "";
+// T-67: 本日の公開夜予約（個人情報なし）。席マップで「来店中（アプリ側 seated）」を出すため、予約フォームの選択日とは別に購読する
+let dnTodayPubRes = [];
+let dnTodayPubUnsub = null;
+function subscribeTodayDinnerPub(){
+  if (DEMO || !ALLOW_WRITE || !db || dnTodayPubUnsub) return;
+  dnTodayPubUnsub = db.collection("lunchSeatStatus").doc(DAY).collection("dinnerReservations").onSnapshot(qs => {
+    const arr = [];
+    qs.forEach(d => {
+      const r = d.data() || {};
+      arr.push({ id: d.id, date: r.date || DAY, seat: r.seat, seats: r.seats || (r.seat ? [r.seat] : []), time: r.time, people: r.people, status: r.status || "booked" });
+    });
+    dnTodayPubRes = arr;
+    renderDinner();
+    renderDinnerReserve();
+  }, () => {});
+}
 
 function addDaysYmd(ymd, diff){
   const t = Date.parse(ymd + "T12:00:00+09:00") + diff * 86400000;
@@ -2575,12 +2595,113 @@ function subscribeDinnerDateRes(date){
   });
 }
 
+let dnStaffHeldIdsDay = []; // T-67: lunchSeatStatus/{DAY}.dinnerStaffSeatedIds（スタッフが手動で来店中にした席）
+function dnStaffHeldIdsToday(){
+  if (DEMO) { try { const h = JSON.parse(localStorage.getItem(DEMO_DINNER_KEY + "-held") || "[]"); return Array.isArray(h) ? h : []; } catch(e){ return []; } }
+  return Array.isArray(dnStaffHeldIdsDay) ? dnStaffHeldIdsDay : [];
+}
+function dnDinnerDataFor(date){
+  return (date === DAY) ? ((store.status && store.status.dinner) || dnDateDinner) : dnDateDinner;
+}
+function dnTodayResList(){
+  if (DEMO || !ALLOW_WRITE || !db) {
+    return loadDemoDinnerRes(DAY).map(r => ({ id: r.id, seat: r.seat, seats: r.seats || [r.seat], time: r.time, status: r.status || "booked" }));
+  }
+  return (dnSubDate === DAY) ? dnDateReservations : dnTodayPubRes;
+}
+/* T-67: 営業日の「いま」（0〜5時は前日の続きとして 24〜29時で数える。レストランボードの営業日は5時区切り） */
+function dnBizNowMin(){ const n = nowMin(); return n < 5 * 60 ? n + 24 * 60 : n; }
+/* T-67: レストランボード側で「来店済み」(50) の席か
+   拡張機能は、当日で予約時間内（開始〜終了）の「来店待ち」も occupied として書く。
+   そのため occupied でも、いま が予約時間内なら来店済みとは限らない。
+   - occupied の枠があり、いま がその枠の時間外（終了後、または開始前の早着）→ 来店済み
+   - 予約時間内は区別できないので、予約どおりの2時間扱いにする（予約終了後も occupied のままなら来店済みと分かる）
+   - rbSlots が無く seats だけ occupied（画面読み取りの同期など）→ 来店中とみなす
+   - スタッフが席ボタンで空席に戻した席（seats が free）は、rbSlots が occupied でも解除扱いにする
+     （拡張が止まっている・ログイン切れのときに席が止まり続けないようにするため） */
+function dnRbSeatArrived(seatId, dinner){
+  if (!dinner) return false;
+  const seatSt = dinner.seats ? normDinnerSeat(dinner.seats[seatId]).status : "free";
+  if (seatSt === "free") return false;
+  const slots = Array.isArray(dinner.rbSlots) ? dinner.rbSlots.filter(sl => sl && sl.seatId === seatId) : [];
+  // 新拡張: arrived が付いていれば、その値だけで判断（true = 来店済み）
+  if (slots.some(sl => sl.arrived === true)) return true;
+  const now = dnBizNowMin();
+  let anyOccupied = false;
+  for (const sl of slots) {
+    if (sl.arrived === false) continue; // 新拡張で未来店 → 予約の時間だけ止める
+    if (sl.status !== "occupied") continue;
+    anyOccupied = true;
+    const st = hm2min(sl.start);
+    if (st == null) return true;
+    const pe = hm2min(sl.end);
+    const en = (pe != null && pe > st) ? pe : st + DN_OVERLAP_MIN;
+    if (!(now >= st && now < en)) return true;
+  }
+  if (anyOccupied) return false;
+  // rbSlots が無いのに seats だけ occupied（画面読み取りの同期など）→ 来店中とみなす
+  if (slots.some(sl => sl.arrived === false)) return false;
+  return seatSt === "occupied" && !slots.some(sl => sl.status === "occupied");
+}
+/* T-67: 新拡張で「未来店」と分かる occupied（予約時間内の来店待ち）だけの席か。
+   この席は seats が occupied でも、予約の時間だけ止めればよい */
+function dnRbOnlyNotArrived(seatId, dinner){
+  if (!dinner || !Array.isArray(dinner.rbSlots)) return false;
+  const slots = dinner.rbSlots.filter(sl => sl && sl.seatId === seatId);
+  if (!slots.length) return false;
+  if (slots.some(sl => sl.arrived === true)) return false;
+  return slots.some(sl => sl.arrived === false && sl.status === "occupied") && !slots.some(sl => sl.arrived === undefined && sl.status === "occupied");
+}
+
+/* T-67: 当日「来店中」の席か
+   - レストランボードで来店済み（上の dnRbSeatArrived）
+   - スタッフが席ボタンで手動来店中にした席（dinnerStaffSeatedIds。拡張の同期では消えない）
+   - アプリ予約が seated（スタッフ用アプリで来店にした）
+   来店中の席は、その営業日の残りの枠をすべて予約不可にする */
+function dnIsSeatOccupiedNow(seatId, date, dinner, reservations){
+  if (date !== DAY) return false;
+  if (dnStaffHeldIdsToday().includes(seatId)) return true;
+  if ((reservations || []).some(r => (r.status || "booked") === "seated" && dnSeatIdsOf(r).includes(seatId))) return true;
+  return dnRbSeatArrived(seatId, dinner);
+}
+
+async function dnRefreshLatestForCheck(date){
+  if (DEMO || !ALLOW_WRITE || !db) {
+    if (dnSubDate === date) {
+      dnDateReservations = loadDemoDinnerRes(date).map(r => ({
+        id: r.id, date: r.date, seat: r.seat, seats: r.seats || [r.seat], time: r.time, people: r.people, status: r.status || "booked"
+      }));
+    }
+    return;
+  }
+  const docRef = db.collection("lunchSeatStatus").doc(date);
+  const [docSnap, qs] = await Promise.all([
+    docRef.get({ source: "server" }),
+    docRef.collection("dinnerReservations").get({ source: "server" })
+  ]);
+  const dinner = (docSnap.exists && docSnap.data() && docSnap.data().dinner) ? docSnap.data().dinner : null;
+  if (date === DAY) dnStaffHeldIdsDay = (docSnap.exists && Array.isArray(docSnap.data().dinnerStaffSeatedIds)) ? docSnap.data().dinnerStaffSeatedIds : [];
+  if (dnSubDate === date) dnDateDinner = dinner;
+  if (date === DAY) {
+    if (!store.status) store.status = { seats: {}, links: [], dinner: null };
+    store.status.dinner = dinner;
+  }
+  const arr = [];
+  qs.forEach(d => {
+    const r = d.data() || {};
+    arr.push({ id: d.id, date: r.date || date, seat: r.seat, seats: r.seats || (r.seat ? [r.seat] : []), time: r.time, people: r.people, status: r.status || "booked" });
+  });
+  if (dnSubDate === date) dnDateReservations = arr;
+  if (date === DAY) dnTodayPubRes = arr;
+}
+
 function dnIsSeatFree(seatId, date, timeStr){
   const tMin = hm2min(timeStr);
   if (tMin == null) return false;
-  const dateDinner = (date === DAY)
-    ? ((store.status && store.status.dinner) || dnDateDinner)
-    : dnDateDinner;
+  const dateDinner = dnDinnerDataFor(date);
+
+  // 0. T-67: 当日来店中の席は、この営業日の残りの枠をすべて塞ぐ
+  if (date === DAY && dnIsSeatOccupiedNow(seatId, date, dateDinner, dnTodayResList())) return false;
 
   // 1. Check same-day live dinner seat status & manual override
   if (date === DAY) {
@@ -2588,7 +2709,9 @@ function dnIsSeatFree(seatId, date, timeStr){
     if (info.ov === "full") return false;
     if (info.ov === "counter_only" && !seatId.startsWith("C")) return false;
     const raw = normDinnerSeat(info.seatsMap[seatId]);
-    if (raw.status === "occupied") {
+    // T-67: rbSlots があり、レストランボード側で来店済みではない席（未来店、または旧拡張で予約時間内）は「いま来店中」扱いにしない
+    const rbNotArrivedWithSlots = !!(dateDinner && Array.isArray(dateDinner.rbSlots) && dateDinner.rbSlots.some(sl => sl && sl.seatId === seatId) && !dnRbSeatArrived(seatId, dateDinner));
+    if (raw.status === "occupied" && !(rbNotArrivedWithSlots && !dnStaffHeldIdsToday().includes(seatId) && !dnTodayResList().some(r => (r.status || "booked") === "seated" && dnSeatIdsOf(r).includes(seatId)))) {
       // Occupied right now: block slots within next 2 hours
       if (tMin - nowMin() < DN_OVERLAP_MIN) return false;
     } else if (raw.status === "reserved") {
@@ -3354,6 +3477,28 @@ function initDinnerReserve(){
       submitBtn.disabled = true;
       submitBtn.textContent = "予約を登録しています...";
 
+      // T-67: 送信直前に最新データで再確認（画面を開いたままの間に来店になった席・入った予約を弾く）
+      try {
+        await dnRefreshLatestForCheck(dnForm.date);
+        const stillOk = assigned.every(sid => dnIsSeatFree(sid, dnForm.date, dnForm.time));
+        const sameSel = dnForm.seatMode !== "manual" || dnIsCharterNow() || assigned.every(sid => dnForm.manualSeats.includes(sid));
+        if (!stillOk || !sameSel) {
+          errEl.textContent = "申し訳ありません、ちょうどこのお席が予約・来店で埋まりました。別のお席か別の時間をお選びください。";
+          dnForm.submitting = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = "この内容で夜の席を予約する";
+          renderDinnerReserve();
+          return;
+        }
+      } catch (e) {
+        console.warn("dinner pre-submit check failed:", e && e.code);
+        errEl.textContent = "最新の空席状況を確認できませんでした。通信環境をご確認のうえ、もう一度お試しください。";
+        dnForm.submitting = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "この内容で夜の席を予約する";
+        return;
+      }
+
       const id = "dn_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
       const cancelToken = Math.random().toString(36).slice(2, 10);
       const nowTs = Date.now();
@@ -3440,6 +3585,7 @@ function initDinnerReserve(){
     };
   }
   subscribeDinnerDateRes(dnForm.date);
+  subscribeTodayDinnerPub();
 }
 
 

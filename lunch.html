@@ -762,6 +762,10 @@ body:not(.staff-home-mode){
 .dn-staff-acts .btn-seat{background:#10b981;color:#052e16;border-color:#34d399}
 .dn-staff-acts .btn-cncl{background:rgba(215,38,61,.16);color:#fecaca;border-color:#f87171}
 .dn-staff-acts .btn-cncl.confirm{background:#d7263d;color:#fff;border-color:#d7263d}
+.dn-staff-acts .btn-leave{background:#2563eb;color:#fff;border-color:#60a5fa}
+.dn-staff-acts .btn-leave.confirm{background:#1e3a8a;color:#fff;border-color:#facc15}
+.dn-staff-item.st-left{border-left-color:#60a5fa;opacity:.8}
+.dn-staff-item.st-left .dn-staff-st{background:#dbeafe;color:#1e40af}
 .dn-staff-empty{text-align:center;padding:18px 10px;color:#b4cdbd;font-size:13px;font-weight:700}
 
 /* ===== v12: 一斉メッセージ送信・利用状況分析 ===== */
@@ -3344,6 +3348,7 @@ function emptyDinnerObj(){
   return { updatedAt: 0, source: "staff", rbStatus: "unknown", manualOverride: "", manualOverrideAt: 0, seats: s };
 }
 let dinnerState = emptyDinnerObj();
+let dnStaffHeldIds = []; // T-67: スタッフが手動で来店中にした席（lunchSeatStatus/{DAY}.dinnerStaffSeatedIds。配列は保存時に丸ごと置き換わる）
 let siteNewsItems = DEFAULT_SITE_NEWS.slice();
 
 function normDinnerData(raw){
@@ -3355,7 +3360,8 @@ function normDinnerData(raw){
   base.manualOverride = raw.manualOverride || "";
   base.manualOverrideAt = raw.manualOverrideAt || 0;
   const rs = raw.seats || {};
-  if (rs.T3 && typeof rs.T3 === "object") base.seats.T3 = rs.T3; // 拡張機能が書いたT3は消さずに保持（夜は表示しない）
+  if (rs.T3 && typeof rs.T3 === "object") base.seats.T3 = rs.T3;
+  if (Array.isArray(raw.rbSlots)) base.rbSlots = raw.rbSlots; // T-67: keep RB slots (incl. arrived) on staff save // 拡張機能が書いたT3は消さずに保持（夜は表示しない）
   DINNER_SEAT_IDS.forEach(id => {
     const x = rs[id] || {};
     const st = x.status === "busy" ? "occupied" : (x.status || "free");
@@ -3363,6 +3369,42 @@ function normDinnerData(raw){
     if (x.nextResTime) base.seats[id].nextResTime = String(x.nextResTime);
   });
   return base;
+}
+
+// T-67: スタッフが手動で「来店中」にした席は dinner.staffSeated に記録する（拡張機能は dinner.seats を上書きするが staffSeated は触らない）
+function dnStaffHeld(id){ return Array.isArray(dnStaffHeldIds) && dnStaffHeldIds.includes(id); }
+function dnStaffSeatShown(id){
+  const x = dinnerState.seats[id] || { status: "free" };
+  if (x.status !== "occupied" && dnStaffHeld(id)) return { status: "occupied", nextResTime: x.nextResTime || "" };
+  return x;
+}
+function dnStaffApplySeatTap(id){
+  if (!Array.isArray(dnStaffHeldIds)) dnStaffHeldIds = [];
+  const raw = dinnerState.seats[id] || { status: "free" };
+  const shown = dnStaffSeatShown(id);
+  if (shown.status === "occupied" && raw.status !== "occupied") {
+    // 手動来店中（拡張の同期で seats は空席に戻っている）→ タップで解放
+    dnStaffHeldIds = dnStaffHeldIds.filter(x => x !== id);
+    dinnerState.seats[id] = { status: "free" };
+    return;
+  }
+  const nextSt = raw.status === "free" ? "occupied" : (raw.status === "occupied" ? "reserved" : "free");
+  const nextObj = { status: nextSt };
+  if (nextSt === "occupied") { if (!dnStaffHeldIds.includes(id)) dnStaffHeldIds.push(id); }
+  else dnStaffHeldIds = dnStaffHeldIds.filter(x => x !== id);
+  if (nextSt === "reserved") {
+    const tmEl = document.getElementById("dnResTime") || document.getElementById("dinnerResTime");
+    const tm = ((tmEl && tmEl.value) || "").trim();
+    if (/^\d{1,2}:\d{2}$/.test(tm)) nextObj.nextResTime = tm;
+  }
+  dinnerState.seats[id] = nextObj;
+}
+function dnStaffSetHeld(ids, on){
+  if (!Array.isArray(dnStaffHeldIds)) dnStaffHeldIds = [];
+  (ids || []).forEach(sid => {
+    if (on) { if (!dnStaffHeldIds.includes(sid)) dnStaffHeldIds.push(sid); }
+    else dnStaffHeldIds = dnStaffHeldIds.filter(x => x !== sid);
+  });
 }
 
 function renderDinnerModal(){
@@ -3399,7 +3441,7 @@ function renderDinnerModal(){
   });
 
   const makeSeatBtn = id => {
-    const x = dinnerState.seats[id] || { status: "free" };
+    const x = dnStaffSeatShown(id);
     const b = document.createElement("button");
     b.type = "button";
     b.className = "dseat-btn st-" + x.status;
@@ -3407,13 +3449,7 @@ function renderDinnerModal(){
     const stLbl = x.status === "occupied" ? "来店中" : (x.status === "reserved" ? ("予約" + (x.nextResTime ? " " + x.nextResTime : "")) : "空席");
     b.innerHTML = DINNER_LABELS[id] + "<small>" + stLbl + "</small>";
     b.onclick = () => {
-      const nextSt = x.status === "free" ? "occupied" : (x.status === "occupied" ? "reserved" : "free");
-      const nextObj = { status: nextSt };
-      if (nextSt === "reserved") {
-        const tm = (document.getElementById("dinnerResTime").value || "").trim();
-        if (/^\d{1,2}:\d{2}$/.test(tm)) nextObj.nextResTime = tm;
-      }
-      dinnerState.seats[id] = nextObj;
+      dnStaffApplySeatTap(id);
       dinnerState.source = "staff";
       dinnerState.updatedAt = Date.now();
       saveDinnerState();
@@ -3434,14 +3470,18 @@ async function saveDinnerState(){
   const stEl = document.getElementById("dinnerSaveState");
   renderDinnerModal();
   if (DEMO || !ALLOW_WRITE) {
-    try { localStorage.setItem(DEMO_DINNER_KEY, JSON.stringify(dinnerState)); } catch(e){}
+    try { localStorage.setItem(DEMO_DINNER_KEY, JSON.stringify(dinnerState)); localStorage.setItem(DEMO_DINNER_KEY + "-held", JSON.stringify(dnStaffHeldIds || [])); } catch(e){}
     if (stEl) stEl.textContent = "デモ保存しました（本番には書き込みません）";
     return;
   }
   if (!db) { if (stEl) stEl.textContent = "共有できません"; return; }
   if (stEl) stEl.textContent = "保存中...";
   try {
-    await db.collection("lunchSeatStatus").doc(DAY).set({ dinner: dinnerState }, { merge: true });
+    // T-67: 拡張機能が書く rbSlots / rbStatus は読み取り専用。古い値を書き戻して拡張の新しい値を上書きしないよう、保存データから除く
+    const dinnerOut = Object.assign({}, dinnerState);
+    delete dinnerOut.rbSlots;
+    delete dinnerOut.rbStatus;
+    await db.collection("lunchSeatStatus").doc(DAY).set({ dinner: dinnerOut, dinnerStaffSeatedIds: (dnStaffHeldIds || []).slice() }, { merge: true });
     if (stEl) stEl.textContent = "アプリ・ホームページに反映しました";
   } catch(e) {
     if (stEl) stEl.textContent = "保存に失敗しました";
@@ -3538,6 +3578,7 @@ function startV9StaffSync(){
     try {
       const d = JSON.parse(localStorage.getItem(DEMO_DINNER_KEY) || "null");
       if (d) dinnerState = normDinnerData(d);
+      try { const h = JSON.parse(localStorage.getItem(DEMO_DINNER_KEY + "-held") || "[]"); dnStaffHeldIds = Array.isArray(h) ? h : []; } catch(e){}
       const n = JSON.parse(localStorage.getItem(DEMO_NEWS_KEY) || "null");
       if (Array.isArray(n) && n.length) siteNewsItems = n;
     } catch(e){}
@@ -3549,7 +3590,9 @@ function startV9StaffSync(){
   db.collection("lunchSeatStatus").doc(DAY).onSnapshot(s => {
     if (s.exists && s.data().dinner) {
       dinnerState = normDinnerData(s.data().dinner);
+      dnStaffHeldIds = Array.isArray(s.data().dinnerStaffSeatedIds) ? s.data().dinnerStaffSeatedIds.slice() : [];
       renderDinnerModal();
+      if (typeof renderStaffDinnerAllRoutes === "function") renderStaffDinnerAllRoutes();
     }
   }, () => {});
   db.collection("lunchSeatStatus").doc("site-news").onSnapshot(s => {
@@ -3561,10 +3604,11 @@ function startV9StaffSync(){
 }
 
 startClosureSync();
-startV9StaffSync();
 tick(); setInterval(tick, 30000);
 renderAll();
 startSync();
+// T-67: startSync() で db を作ったあとに購読する（以前は db が null のまま return し、夜の席状態 dinner を読み込めていなかった）
+startV9StaffSync();
 
 
 /* ===================== v10: トップページ遷移・夜専用画面・ポイントカード・新シフト組み立て ===================== */
@@ -3680,7 +3724,7 @@ function renderDinnerPage(){
     }
   });
   const makeDnBtn = id => {
-    const x = dinnerState.seats[id] || { status: "free" };
+    const x = dnStaffSeatShown(id);
     const b = document.createElement("button");
     b.type = "button";
     b.className = "dn-seat st-" + x.status;
@@ -3688,13 +3732,7 @@ function renderDinnerPage(){
     const stLbl = x.status === "occupied" ? "来店中" : (x.status === "reserved" ? ("予約" + (x.nextResTime ? " " + x.nextResTime : "")) : "空席");
     b.innerHTML = DINNER_LABELS[id] + "<small>" + stLbl + "</small>";
     b.onclick = () => {
-      const nextSt = x.status === "free" ? "occupied" : (x.status === "occupied" ? "reserved" : "free");
-      const nextObj = { status: nextSt };
-      if (nextSt === "reserved") {
-        const tm = (document.getElementById("dnResTime").value || "").trim();
-        if (/^\d{1,2}:\d{2}$/.test(tm)) nextObj.nextResTime = tm;
-      }
-      dinnerState.seats[id] = nextObj;
+      dnStaffApplySeatTap(id);
       dinnerState.source = "staff";
       dinnerState.updatedAt = Date.now();
       saveDinnerState().then(() => {
@@ -5576,7 +5614,7 @@ function renderStaffDinnerReservations(){
   listEl.innerHTML = "";
   rows.forEach(r => {
     const st = r.status || "booked";
-    const stLabel = st === "seated" ? "来店済" : (st === "cancelled" ? "キャンセル" : "予約中");
+    const stLabel = st === "seated" ? "来店済" : (st === "left" ? "会計・退店済" : (st === "cancelled" ? "キャンセル" : "予約中"));
     const div = document.createElement("div");
     div.className = "dn-staff-item st-" + st + (r.charter ? " is-charter" : "") + (r.counterOver2Alert ? " is-counter-alert" : "");
     const phoneDigits = String(r.phone || "").replace(/[^0-9+]/g, "");
@@ -5620,8 +5658,49 @@ function renderStaffDinnerReservations(){
       acts.appendChild(seatBtn);
       acts.appendChild(cnclBtn);
       div.appendChild(acts);
+    } else if (st === "seated") {
+      // T-67: 来店済みの予約に「会計・退店」ボタン（2回タップで確定）。押すとこの予約の席の来店中を解除する
+      const acts = document.createElement("div");
+      acts.className = "dn-staff-acts";
+      const leaveBtn = document.createElement("button");
+      leaveBtn.type = "button";
+      const isConf = dnStaffPendingLeave === r.id;
+      leaveBtn.className = "btn-leave" + (isConf ? " confirm" : "");
+      leaveBtn.textContent = isConf ? "もう一度タップで会計・退店を確定" : "会計・退店（席を空ける）";
+      leaveBtn.onclick = () => {
+        if (dnStaffPendingLeave !== r.id) {
+          dnStaffPendingLeave = r.id;
+          renderStaffDinnerReservations();
+          setTimeout(() => { if (dnStaffPendingLeave === r.id) { dnStaffPendingLeave = null; renderStaffDinnerReservations(); } }, 4000);
+          return;
+        }
+        dnStaffPendingLeave = null;
+        setStaffDinnerResStatus(r.id, "left");
+      };
+      acts.appendChild(leaveBtn);
+      div.appendChild(acts);
     }
     listEl.appendChild(div);
+  });
+}
+
+let dnStaffPendingLeave = null;
+// T-67: 会計・退店で席を解放するとき、その席に別の来店中（seated）予約が残っていれば手動来店中を残す
+function dnStaffReleaseHeld(arr, id, seatIds){
+  const others = (arr || []).filter(r => r.id !== id && r.status === "seated");
+  dnStaffSetHeld(seatIds.filter(sid => !others.some(r => dnStaffSeatIds(r).includes(sid))), false);
+  seatIds.forEach(sid => {
+    const cur = dinnerState.seats[sid] || { status: "free" };
+    if (cur.status === "occupied" && !dnStaffHeld(sid)) {
+      const remain = (arr || []).filter(r => r.id !== id && (r.status || "booked") === "booked" && dnStaffSeatIds(r).includes(sid)).sort((a,b) => (hm2minL(a.time)||0) - (hm2minL(b.time)||0));
+      // レストランボード側がまだ occupied（来店済み、または予約時間内）なら occupied のまま残す。
+      // 空席にすると、お客様アプリが「スタッフが解除した」とみなしてレストランボードの来店中まで外れてしまうため
+      // arrived === false（新拡張・未来店）の枠だけなら occupied のまま残す必要はない
+      const rbSrc = (dnStaffDateDinner && Array.isArray(dnStaffDateDinner.rbSlots)) ? dnStaffDateDinner : dinnerState;
+      const rbOcc = !!(rbSrc && Array.isArray(rbSrc.rbSlots) && rbSrc.rbSlots.some(sl => sl && sl.seatId === sid && (sl.arrived === true || (sl.arrived === undefined && sl.status === "occupied"))));
+      if (rbOcc) dinnerState.seats[sid] = { status: "occupied" };
+      else dinnerState.seats[sid] = remain.length ? { status: "reserved", nextResTime: remain[0].time } : { status: "free" };
+    }
   });
 }
 
@@ -5638,6 +5717,9 @@ async function setStaffDinnerResStatus(id, status){
     if (dnStaffDate === DAY) {
       if (status === "seated") {
         seatIds.forEach(sid => { dinnerState.seats[sid] = { status: "occupied" }; });
+        dnStaffSetHeld(seatIds, true);
+      } else if (status === "left") {
+        dnStaffReleaseHeld(arr, id, seatIds);
       } else if (status === "cancelled") {
         const remain = arr.filter(r => (r.status || "booked") === "booked");
         seatIds.forEach(sid => {
@@ -5653,13 +5735,13 @@ async function setStaffDinnerResStatus(id, status){
     }
     renderStaffDinnerReservations();
     const stEl = document.getElementById("dnSaveState");
-    if (stEl) stEl.textContent = status === "seated" ? "来店・着席を反映しました（デモ）" : "夜予約をキャンセルしました（デモ）";
+    if (stEl) stEl.textContent = status === "seated" ? "来店・着席を反映しました（デモ）" : (status === "left" ? "会計・退店を反映し、席を空けました（デモ）" : "夜予約をキャンセルしました（デモ）");
     return;
   }
 
   try {
     const batch = db.batch();
-    const extra = status === "seated" ? { seatedAt: Date.now() } : { cancelledAt: Date.now() };
+    const extra = status === "seated" ? { seatedAt: Date.now() } : (status === "left" ? { leftAt: Date.now() } : { cancelledAt: Date.now() });
     batch.set(db.collection("dinnerReservations").doc(dnStaffDate).collection("items").doc(id), { status, ...extra }, { merge:true });
     batch.set(db.collection("lunchSeatStatus").doc(dnStaffDate).collection("dinnerReservations").doc(id), { status }, { merge:true });
     await batch.commit();
@@ -5667,6 +5749,9 @@ async function setStaffDinnerResStatus(id, status){
     if (dnStaffDate === DAY) {
       if (status === "seated") {
         seatIds.forEach(sid => { dinnerState.seats[sid] = { status: "occupied" }; });
+        dnStaffSetHeld(seatIds, true);
+      } else if (status === "left") {
+        dnStaffReleaseHeld(dnStaffReservations, id, seatIds);
       } else if (status === "cancelled") {
         const remain = dnStaffReservations.filter(r => r.id !== id && (r.status || "booked") === "booked");
         seatIds.forEach(sid => {
@@ -5681,7 +5766,7 @@ async function setStaffDinnerResStatus(id, status){
       await saveDinnerState();
     }
     const stEl = document.getElementById("dnSaveState");
-    if (stEl) stEl.textContent = status === "seated" ? "来店・着席を空席ボードへ反映しました" : "夜予約をキャンセルしました";
+    if (stEl) stEl.textContent = status === "seated" ? "来店・着席を空席ボードへ反映しました" : (status === "left" ? "会計・退店を反映し、席を空けました" : "夜予約をキャンセルしました");
   } catch(e) {
     console.error("staff dinner status update error:", e);
     alert("夜予約の更新に失敗しました。通信環境をご確認ください。");
@@ -5940,11 +6025,12 @@ function renderStaffDinnerAllRoutes(){
   const rows = dnStaffReservations || [];
   const cancelled = rows.filter(r => r.status === "cancelled").length;
   const seated = rows.filter(r => r.status === "seated").length;
+  const leftN = rows.filter(r => r.status === "left").length;
 
   totalEl.textContent = dnStaffFmtDate(ymd) + "　全経路 合計" + total + "件";
   subEl.textContent = "（アプリ直接 " + appN + "件 ／ レストランボード等 " + rbN + "件）";
   if (pill) pill.textContent = "全経路 合計" + total + "件";
-  if (lbl) lbl.textContent = dnStaffFmtDate(ymd) + " の夜予約（アプリ直接 予約中" + dnStaffActiveApp(rows) + "件／全" + rows.length + "件" + (seated ? "・来店済" + seated + "件" : "") + (cancelled ? "・キャンセル" + cancelled + "件" : "") + "）";
+  if (lbl) lbl.textContent = dnStaffFmtDate(ymd) + " の夜予約（アプリ直接 予約中" + dnStaffActiveApp(rows) + "件／全" + rows.length + "件" + (seated ? "・来店済" + seated + "件" : "") + (leftN ? "・会計退店済" + leftN + "件" : "") + (cancelled ? "・キャンセル" + cancelled + "件" : "") + "）";
 
   // RB予約枠一覧（席・時間帯・状態のみ。個人情報は含まない）
   if (rbCnt) rbCnt.textContent = rbN + "件";
@@ -5978,7 +6064,9 @@ function renderStaffDinnerAllRoutes(){
       let cls = "st-unknown", txt = loaded || ymd === DAY ? "情報なし" : "読込中";
       if (seats && seats[id]) {
         const x = seats[id] || {};
-        const st = x.status || "free";
+        let st = x.status || "free";
+        // T-67: 本日は、スタッフ手動来店中・アプリ予約 seated の席も来店中と表示
+        if (st !== "occupied" && ymd === DAY && (dnStaffHeld(id) || (dnStaffReservations || []).some(r => r.status === "seated" && dnStaffSeatIds(r).includes(id)))) st = "occupied";
         cls = "st-" + st;
         txt = st === "occupied" ? "来店中" : (st === "reserved" ? ("予約" + (x.nextResTime ? " " + x.nextResTime : "")) : "空席");
       } else if (seats) { cls = "st-free"; txt = "空席"; }
