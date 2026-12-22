@@ -5481,6 +5481,16 @@ var dnStaffPubCounts = {};       // { ymd: 公開サブコレクションの予�
 var dnStaffCal = { year: Number(DAY.slice(0,4)), month: Number(DAY.slice(5,7)), rb: {}, app: {}, loadedKey: "", loading: false, seq: 0 };
 
 function dnStaffWd(ymd){ return new Date(ymd + "T12:00:00+09:00").getUTCDay(); }
+/* v24: 年末年始スケジュール（お客様アプリ app.html と同じ判定）
+  12/27（日）12:00〜21:00 特別営業／12/28（月）年末特別営業（月曜だが営業）／12/31（木）〜1/4（月）正月休み */
+function dnStaffIsNewYearHoliday(ymd){ return !!ymd && ymd >= "2026-12-31" && ymd <= "2027-01-04"; }
+function dnStaffIsDinnerClosed(ymd){
+  if (!ymd) return false;
+  if (dnStaffIsNewYearHoliday(ymd)) return true;
+  if (ymd === "2026-12-27" || ymd === "2026-12-28") return false;
+  return dnStaffWd(ymd) === 1;
+}
+function dnStaffSpecialLabel(ymd){ return (ymd === "2026-12-27" || ymd === "2026-12-28") ? "特別営業" : ""; }
 function dnStaffYmKey(y, m){ return y + "-" + String(m).padStart(2, "0"); }
 function dnStaffDaysInMonth(y, m){ return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
 function dnStaffYmd(y, m, d){ return dnStaffYmKey(y, m) + "-" + String(d).padStart(2, "0"); }
@@ -5616,13 +5626,14 @@ function renderStaffDinnerCalendar(){
       (isPast ? " is-past" : "") +
       (ymd === DAY ? " is-today" : "") +
       (ymd === dnStaffDate ? " is-selected" : "") +
-      (wd === 1 ? " is-mon" : "") +
+      (dnStaffIsDinnerClosed(ymd) ? " is-mon" : "") +
       (wd === 0 ? " is-sun" : "") +
       (wd === 6 ? " is-sat" : "") +
       (!isPast && cnt > 0 ? " has-res" : "");
     btn.dataset.caldate = ymd;
     let sub = "";
-    if (wd === 1) sub = '<span class="dc-off">休</span>';
+    if (dnStaffIsDinnerClosed(ymd)) sub = '<span class="dc-off">休</span>';
+    else if (!isPast && dnStaffSpecialLabel(ymd)) sub = '<span class="dc-sun-note">' + dnStaffSpecialLabel(ymd) + '</span>' + (cnt > 0 ? '<span class="dc-res">予約' + cnt + '件</span>' : '');
     else if (!isPast && cnt > 0) sub = '<span class="dc-res">予約' + cnt + '件</span>';
     else if (!isPast && wd === 0) sub = '<span class="dc-sun-note">要相談</span>';
     else if (isPast && cnt > 0) sub = '<span class="dc-off">予約' + cnt + '件</span>';
