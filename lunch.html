@@ -6510,7 +6510,7 @@ function dnStaffExtraOfDay(ymd){
       return d ? { held: Array.isArray(d.dinnerStaffSeatedIds) ? d.dinnerStaffSeatedIds : [], halves: d.t1Halves || null } : null;
     }
     const dd = (ymd === dnStaffDate && dnStaffDateLoaded === ymd) ? null : dnStaffCalDocs[ymd];
-    if (ymd === dnStaffDate && dnStaffDateLoaded === ymd) return { held: [], halves: (dnStaffDateDinner && dnStaffDateDinner.t1Halves) || null };
+    if (ymd === dnStaffDate && dnStaffDateLoaded === ymd) { const sd = dnStaffCalDocs[ymd]; return { held: (sd && Array.isArray(sd.dinnerStaffSeatedIds)) ? sd.dinnerStaffSeatedIds : [], halves: (dnStaffDateDinner && dnStaffDateDinner.t1Halves) || null }; }
     return dd ? { held: Array.isArray(dd.dinnerStaffSeatedIds) ? dd.dinnerStaffSeatedIds : [], halves: (dd.dinner && dd.dinner.t1Halves) || null } : null;
   } catch(e) { return null; }
 }
@@ -6579,7 +6579,7 @@ async function dnStaffCalRecord(ymd){
       const adv = calSplitAdvance(data.calSplit || null, slots, dnStaffCalNow(), ymd);
       let led = adv.ledger;
       let staffChanged = false;
-      if (led && ymd === DAY) {
+      if (led && (ymd === DAY || ymd === calSplitBizYmd(dnStaffCalNow()))) { // 0:00〜4:59 は前営業日の続き（閉店 25:00）
         const apps = [];
         try { const qs = await tx.get(ref.collection("dinnerReservations")); qs.forEach(d => apps.push(d.data() || {})); } catch(e) {}
         const noted = calSplitNoteStaff(led, data.dinnerStaffSeatedIds, data.dinner && data.dinner.t1Halves, slots, apps, ymd);
@@ -6600,6 +6600,9 @@ async function dnStaffCalRecordRange(){
   const now = dnStaffCalNow();
   // 今日（オープン前なら集合の更新、オープン後なら来店の記録）
   await dnStaffCalRecord(DAY);
+  // 0:00〜4:59：まだ営業中の前営業日（24:00〜25:00 に来た組もこの日）も記録を続ける
+  const bizPrev = calSplitBizYmd(now);
+  if (bizPrev < DAY) await dnStaffCalRecord(bizPrev);
   // 先の日付：オープン前のあいだ、見えている枠を記録しておく（前日までにスタッフアプリが開いていれば残る）
   try {
     const end = dnStaffAddDays(DAY, 40);
@@ -6797,7 +6800,8 @@ function renderStaffDinnerCalendar(){
     else if (!isPast && cnt > 0) sub = '<span class="dc-res">予約' + cnt + '件</span>' + wHtml;
     else if (!isPast && wcnt > 0) sub = wHtml;
     else if (!isPast && wd === 0) sub = '<span class="dc-sun-note">要相談</span>';
-    else if (isPast && cnt > 0) sub = '<span class="dc-off">予約' + cnt + '件</span>';
+    else if (isPast && cnt > 0) sub = '<span class="dc-off">予約' + cnt + '件</span>' + wHtml;
+    else if (isPast && wcnt > 0) sub = wHtml;
     btn.innerHTML = '<span class="dc-day">' + d + '</span>' + sub;
     btn.setAttribute("aria-label", dnStaffFmtDate(ymd) + (cnt > 0 ? " 予約" + cnt + "件" : "") + (wcnt > 0 ? " 来店" + wcnt + "件" : ""));
     btn.onclick = () => { selectStaffDinnerDate(ymd); };
@@ -6913,7 +6917,7 @@ function renderStaffDinnerAllRoutes(){
   dnStaffV16Ready = true;
   subscribeStaffDinnerDateDoc(dnStaffDate);
   dnStaffCalSyncClock().then(() => dnStaffCalRecordRange());
-  setInterval(() => { dnStaffCalSyncClock().then(() => dnStaffCalRecord(DAY)); }, 60 * 1000);
+  setInterval(() => { dnStaffCalSyncClock().then(() => { dnStaffCalRecord(DAY); const bp = calSplitBizYmd(dnStaffCalNow()); if (bp < DAY) dnStaffCalRecord(bp); }); }, 60 * 1000);
   setInterval(() => { dnStaffCalRecordRange(); if (dnStaffCal.loadedKey) loadStaffDinnerCalendarMonth(dnStaffCal.year, dnStaffCal.month, true); }, 5 * 60 * 1000);
   loadStaffDinnerCalendarMonth(dnStaffCal.year, dnStaffCal.month, true);
 })();
