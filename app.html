@@ -682,6 +682,17 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
 .dn-policy-fold[open] .dn-policy-fold-open{display:inline}
 .dn-policy-fold[open] .dn-policy-fold-closed{display:none}
 .dn-policy-fold[open] .dn-policy-fold-sum{margin-bottom:6px}
+
+/* ===== seat-name legibility: dark, bold seat labels on the light seat cards (lunch + night) ===== */
+.seat .nm{color:#0b1f16;font-weight:900}
+.seat .sub{color:#0b1f16;font-weight:900}
+.counters .seat .nm{font-size:15px}
+.seat .cap{color:#374151;font-weight:700}
+.seat.busy .st{color:#9a3412}
+.seat.busy .sub{color:#7c2d12}
+/* night seat picker: reserved (disabled) seats stay readable; still distinct by dashed border + muted fill */
+.dn-mseat:disabled{opacity:1;background:#1c2a24;border-style:dashed;border-color:#6b7280;color:#d1d5db}
+.dn-mseat:disabled small{color:#d1d5db}
 </style>
 </head>
 <body>
