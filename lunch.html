@@ -3597,7 +3597,13 @@ function dnSetHalf(h, obj){
   dinnerState.t1Halves[h] = obj;
   const hv = dnT1Halves();
   if (hv) dinnerState.seats.T1 = dnT1CombinedStatus(hv);
-  else { dinnerState.seats.T1 = { status: "free" }; dnStaffHeldIds = (dnStaffHeldIds || []).filter(x => x !== "T1"); }
+  else {
+    // T-71: 半分をやめたとき、レストランボードで T1 がまだ来店中なら occupied のまま残す（空席にすると、お客様アプリが解除とみなして来店中が消える）
+    const rbSrc = (typeof dnStaffDateDinner !== "undefined" && dnStaffDateDinner && Array.isArray(dnStaffDateDinner.rbSlots)) ? dnStaffDateDinner : dinnerState;
+    const rbOcc = !!(rbSrc && Array.isArray(rbSrc.rbSlots) && rbSrc.rbSlots.some(sl => sl && sl.seatId === "T1" && (sl.arrived === true || (sl.arrived === undefined && sl.status === "occupied"))));
+    dinnerState.seats.T1 = rbOcc ? { status: "occupied" } : { status: "free" };
+    dnStaffHeldIds = (dnStaffHeldIds || []).filter(x => x !== "T1");
+  }
 }
 function dnHalfTap(h){
   const hv = dnT1Halves() || { L: {status:"free"}, R: {status:"free"} };
