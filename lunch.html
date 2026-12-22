@@ -116,7 +116,10 @@ button{font:inherit;cursor:pointer}
 .t1halfchoice .t1halflabel{font-weight:900;font-size:13px}
 .t1halfchoice .t1halfbtn{min-height:40px;padding:6px 12px;font-weight:900}
 .t1halfchoice .t1halfbtn.on{background:#0b5d3b;color:#fff;border-color:#0b5d3b}
-.seat.t1halfbusy{background:#fff4e5}
+.seat.t1halfbusy{background:#fff4e5;color:#111111}
+.seat.t1half.on{background:#0b5d3b;color:#ffffff;border-color:#0b5d3b}
+.seat.t1half small{color:inherit}
+.t1halfchoice.t1halfhold{visibility:hidden}
 .seat small{display:block;font-weight:600;font-size:11px}
 .tables{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .counters{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
@@ -2121,8 +2124,10 @@ function renderT1HalfChoice(){
   }
   const split = t1IsSplit();
   const show = !togetherMode && (seat === "T1" || split);
-  box.style.display = show ? "" : "none";
-  if (!show) { box.innerHTML = ""; return; }
+  // 表示・非表示でメニューボタンがずれないよう、隠すときも場所は確保する
+  box.style.display = "";
+  box.classList.toggle("t1halfhold", !show);
+  box.setAttribute("aria-hidden", show ? "false" : "true");
   box.innerHTML = "";
   const lab = document.createElement("span");
   lab.className = "t1halflabel";
