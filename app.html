@@ -1304,7 +1304,7 @@ function startData(){
   const ref = db.collection("lunchSeatStatus").doc(DAY);
   ref.onSnapshot(s => {
     store.statusMissing = !s.exists;
-    store.status = s.exists ? {seats: s.data().seats || {}, links: s.data().links || [], closed: !!s.data().closed, closedMessage: s.data().closedMessage || "", dinner: s.data().dinner || null, t1Halves: s.data().t1Halves || null} : {seats:{}, links:[], dinner: null};
+    store.status = s.exists ? {seats: s.data().seats || {}, links: s.data().links || [], closed: !!s.data().closed, closedMessage: s.data().closedMessage || "", dinner: s.data().dinner || null} : {seats:{}, links:[], dinner: null};
     dnStaffHeldIdsDay = (s.exists && Array.isArray(s.data().dinnerStaffSeatedIds)) ? s.data().dinnerStaffSeatedIds : [];
     badge.textContent = s.exists ? "リアルタイム" : "準備中";
     store.emit();
@@ -1318,23 +1318,6 @@ function startData(){
 }
 
 /* ===================== 席の状態計算 ===================== */
-/* T-71: テーブル1の半分使い。t1Halves に半分があれば分割表示。予約判定では seats.T1 が使用中なので T1 は空かない */
-function t1LunchHalfSince(){
-  const hv = (store.status || {}).t1Halves;
-  if (!hv || typeof hv !== "object") return null;
-  const a = [hv.L, hv.R].filter(o => o && typeof o.since === "number").map(o => o.since);
-  return a.length ? { since: Math.min.apply(null, a) } : null;
-}
-function t1LunchHalvesShown(){
-  const st = store.status || {};
-  const hv = st.t1Halves;
-  if (!hv || typeof hv !== "object") return null;
-  const L = hv.L && typeof hv.L.since === "number" ? hv.L : null;
-  const R = hv.R && typeof hv.R.since === "number" ? hv.R : null;
-  if (!L && !R) return null;
-  if (!st.seats || !st.seats.T1) return null;
-  return { L, R };
-}
 function activeReservations(){
   return store.reservations.filter(r => (r.status || "booked") === "booked");
 }
@@ -1364,13 +1347,6 @@ function renderSeats(){
     const el = document.createElement("div");
     el.className = "seat " + x.state;
     el.dataset.seat = s.id;
-    const hv = (s.id === "T1") ? t1LunchHalvesShown() : null;
-    if (hv) {
-      el.classList.add("t1split");
-      const cell = h => { const o = hv[h]; const cls = o ? "busy" : "free"; const mins = o ? Math.max(0, Math.floor((Date.now() - o.since)/60000)) : 0; return '<div class="t1h ' + cls + '"><div class="hn">' + (h === "L" ? "左半分" : "右半分") + '</div><div class="st">' + (o ? "滞在中" : "空き") + '</div>' + (o ? '<div class="sub">' + mins + '分</div>' : '') + '</div>'; };
-      el.innerHTML = '<div class="nm">' + esc(s.label) + '</div><div class="t1hs">' + cell("L") + cell("R") + '</div>' + (x.next ? '<span class="tag">予約 ' + esc(x.next.time) + '〜</span>' : '');
-      return el;
-    }
     let body = "";
     if (x.state === "busy") {
       body = '<div class="st">滞在中</div><div class="sub">' + x.mins + '分</div>';
@@ -1461,7 +1437,7 @@ function seatFreeAt(id, t, now, ignoreResId){
   const ids = new Set([id]);
   linksArr().forEach(l => { if (l.includes(id)) l.forEach(x => ids.add(x)); });
   for (const sid of ids) {
-    const occ = st.seats[sid] || (sid === "T1" ? t1LunchHalfSince() : null);
+    const occ = st.seats[sid];
     if (occ) {
       const freeFrom = msToMin(occ.since) + CFG.stayMin;
       if (t < freeFrom) return false;
