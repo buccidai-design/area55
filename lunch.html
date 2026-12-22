@@ -103,6 +103,8 @@ button{font:inherit;cursor:pointer}
 .seat small{display:block;font-weight:600;font-size:11px}
 .tables{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .counters{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.takeouts{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.takeouts .seat{border-style:dashed}
 .counters .seat{padding:6px 2px;font-size:13px;font-weight:800}
 .people{display:flex;align-items:center;gap:8px;margin-top:8px}
 .people button{width:42px;height:42px;border-radius:6px;border:2px solid #0b5d3b;background:#ffffff;color:#0b5d3b;font-size:22px;font-weight:900}
@@ -1039,6 +1041,8 @@ body:not(.staff-home-mode){
     <div class="tables" id="tables"></div>
     <p class="muted" style="margin:8px 0 0">カウンター（入口から1〜6）</p>
     <div class="counters" id="counters"></div>
+    <p class="muted" style="margin:8px 0 0">お持ち帰り</p>
+    <div class="takeouts" id="takeouts"></div>
     <div class="rowbtns">
       <button class="ghost" id="togetherBtn" type="button">一緒にする</button>
       <button class="ghost" id="unlinkBtn" type="button">一緒を外す</button>
@@ -1756,6 +1760,10 @@ const counters = [
   {id:"C4", label:"4"},{id:"C5", label:"5"},{id:"C6", label:"6"}
 ];
 const seats = tables.concat(counters.map(s => ({id:s.id, label:"カウンター"+s.label})));
+/* v26: テイクアウト（店内席ではない）。注文ごとに "TO:<注文ID>" を席IDにして、別々のお客様の会計がまとまらないようにする。
+   店内10席（T1〜T3・BOX・C1〜C6）や lunchSeatStatus の空席同期には一切含めない */
+const TAKEOUT_SEAT = {id:"TO", label:"🥡 テイクアウト", note:"店内の席は使いません"};
+function isTakeoutSeat(id){ return id === "TO" || String(id || "").indexOf("TO:") === 0; }
 const foods = [
   {name:"カレー", price:700},
   {name:"唐揚げ", price:800},
@@ -1937,6 +1945,7 @@ function cartBaseTotal(){
   return Object.values(cart).reduce((s,x)=>s+x.price*x.qty,0);
 }
 function seatLabel(id){
+  if (isTakeoutSeat(id)) return TAKEOUT_SEAT.label;
   const s = seats.find(x => x.id===id);
   return s ? s.label : id;
 }
@@ -1957,6 +1966,15 @@ function renderSeatButton(s, small){
   b.className = "seat" + (picked ? " on" : "") + (isLinked(s.id) ? " linked" : "");
   b.innerHTML = (small ? s.label : s.label) + (s.note ? `<small>${s.note}</small>` : "") + (isLinked(s.id) ? "<small>一緒</small>" : "");
   b.onclick = () => {
+    if (s.id === "TO") {
+      if (togetherMode) return; // テイクアウトは「一緒にする」の対象外
+      seat = seat === "TO" ? null : "TO";
+      renderSeats();
+      renderCart();
+      const info = document.getElementById("seatResInfo");
+      if (info) info.textContent = seat === "TO" ? "🥡 テイクアウト：店内の席（テーブル・カウンター）は使いません。" : "";
+      return;
+    }
     if (togetherMode) {
       if (togetherPick.includes(s.id)) togetherPick = togetherPick.filter(x => x!==s.id);
       else togetherPick.push(s.id);
@@ -1976,6 +1994,15 @@ function renderSeats(){
   c.innerHTML = "";
   tables.forEach(s => t.appendChild(renderSeatButton(s, false)));
   counters.forEach(s => c.appendChild(renderSeatButton(s, true)));
+  const to = document.getElementById("takeouts");
+  if (to) {
+    to.innerHTML = "";
+    const tb = renderSeatButton(TAKEOUT_SEAT, false);
+    tb.id = "takeoutBtn";
+    tb.dataset.seat = "TO";
+    if (togetherMode) { tb.disabled = true; tb.style.opacity = ".45"; }
+    to.appendChild(tb);
+  }
   document.getElementById("togetherBtn").classList.toggle("on", togetherMode);
   document.getElementById("togetherBtn").textContent = togetherMode ? "一緒を決定" : "一緒にする";
 }
@@ -2432,11 +2459,13 @@ document.getElementById("unlinkBtn").onclick = () => {
   renderAll();
 };
 document.getElementById("orderBtn").onclick = () => {
-  const s = seats.find(x => x.id===seat);
+  const takeout = seat === "TO";
+  const s = takeout ? TAKEOUT_SEAT : seats.find(x => x.id===seat);
   const now = new Date();
+  const oid = Date.now() + "-" + Math.random().toString(36).slice(2, 8);
   const order = {
-    id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
-    seat, seatLabel: s.label, people,
+    id: oid,
+    seat: takeout ? "TO:" + oid : seat, seatLabel: s.label, people,
     items: Object.values(cart).map(i => ({...i, served:false})),
     total: cartTotal(),
     time: now.toLocaleTimeString("ja-JP", {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Tokyo"}),
@@ -2616,7 +2645,7 @@ renderSeatButton = function(s, small){
       btn.type = "button"; btn.className = "mini"; btn.textContent = "予約の詳細";
       btn.onclick = () => openResvModal();
       info.appendChild(btn);
-    } else info.textContent = "";
+    } else if (seat !== "TO") info.textContent = "";
   };
   return b;
 };
@@ -2746,6 +2775,12 @@ function renderReviewBox(){
   title.className = "rvtitle";
   title.textContent = "クチコミ割引（ランチ500円・ドリンク対象外）";
   box.appendChild(title);
+  if (orders.every(o => isTakeoutSeat(o.seat))) {
+    const tn = document.createElement("div");
+    tn.className = "muted";
+    tn.textContent = "🥡 テイクアウトです。クチコミ割引は店内でお食事のお客様が対象なので、通常は付けません。";
+    box.appendChild(tn);
+  }
   const onlyItem = selectedBill.type === "item" ? selectedBill.index : null;
   let lunchUnits = 0, reviewedUnits = 0;
   orders.forEach(o => {
@@ -2836,7 +2871,8 @@ function setReviewAll(orderIds, on, only){
 /* ---- 公開用の席状況を書き出す（スタッフ端末のみ） ---- */
 function computeSeatStatus(){
   const seatsOut = {};
-  state.orders.filter(o => !o.paid).forEach(o => {
+  const inStore = new Set(seats.map(x => x.id)); // 店内10席だけ（テイクアウトは含めない）
+  state.orders.filter(o => !o.paid && inStore.has(o.seat)).forEach(o => {
     const st = orderStartMsL(o);
     if (st == null) return;
     if (!seatsOut[o.seat] || st < seatsOut[o.seat].since) seatsOut[o.seat] = {since: st};
@@ -2849,7 +2885,7 @@ function computeSeatStatus(){
       if (stillOpen && Date.now() - r.seatedAt < 30*60000) seatsOut[sid] = {since: r.seatedAt};
     });
   });
-  return {seats: seatsOut, links: (state.links || []).map(l => ({seats: l.slice()}))};
+  return {seats: seatsOut, links: (state.links || []).map(l => ({seats: l.filter(id => inStore.has(id))}))};
 }
 function publishSeatStatus(){
   if (DEMO || !ALLOW_WRITE || !db || !syncReady) return;
