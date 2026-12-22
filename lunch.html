@@ -882,6 +882,7 @@ body:not(.staff-home-mode){
 .dn-cal-cell.is-selected{border:2px solid #f5c518;background:rgba(245,197,24,.24);box-shadow:0 0 12px rgba(245,197,24,.35)}
 .dc-day{font-size:12.5px;font-weight:900;line-height:1.15}
 .dc-res{background:#f5c518;color:#07140f;font-size:9px;font-weight:900;line-height:1.15;padding:2px 2px;border-radius:4px;white-space:nowrap;letter-spacing:-.03em;max-width:100%;overflow:hidden}
+.dc-walk{background:#7dd3fc;color:#07140f;font-size:9px;font-weight:900;line-height:1.15;padding:2px 2px;border-radius:4px;white-space:nowrap;letter-spacing:-.03em;max-width:100%;overflow:hidden}
 .dc-off{font-size:9.5px;font-weight:800;color:#8fa69a;line-height:1.1}
 .dc-sun-note{font-size:8.5px;font-weight:800;color:#fde68a;line-height:1.1;white-space:nowrap}
 .dn-all-breakdown{background:linear-gradient(160deg,#0d4130,#07140f);border:1.5px solid #1f5a40;border-left:5px solid #f5c518;border-radius:10px;padding:10px 12px;margin-bottom:12px;color:#e6f1ea}
@@ -5850,9 +5851,214 @@ function subscribeStaffDinnerReservations(date){
 })();
 
 
+
+/* ===================== T-72: カレンダーの「予約」と「来店」を分ける =====================
+   予約 = その日の夜オープンまでにあった予約（アプリ直接＋レストランボード）。来店後・退店後も数える。キャンセルは数えない。
+   来店 = オープン以降にレストランボードへ初めて入った枠（＋オープン以降に入ったアプリ直接予約）。
+   rbSlots には作成時刻もIDも無いので、スタッフアプリがオープン前に見えていた枠（オープン前の集合）を
+   lunchSeatStatus/{日付}.calSplit に記録し（個人情報なし）、オープン後に増えた枠を来店として記録する。 */
+function calSplitOpenMin(ymd){
+  // その日の夜オープン時刻＝予約フォームの来店時間の先頭（通常 18:00、12/27 は 12:00）
+  try {
+    const slots = (typeof dnSlotsForDate === "function") ? dnSlotsForDate(ymd) : null;
+    const m = slots && slots.length ? hm2minL(slots[0]) : null;
+    if (m != null) return m;
+  } catch(e){}
+  return ymd === "2026-12-27" ? 12 * 60 : 18 * 60;
+}
+function calSplitOpenMs(ymd){
+  const base = Date.parse(ymd + "T00:00:00+09:00");
+  return base + calSplitOpenMin(ymd) * 60000;
+}
+function calSplitStartMs(ymd, hm){
+  const m = hm2minL(hm);
+  return Date.parse(ymd + "T00:00:00+09:00") + (m == null ? 0 : m) * 60000;
+}
+function calSplitKey(s){
+  s = s || {};
+  return String(s.seatId || "") + "|" + String(s.start || "") + "|" + String(s.end || "");
+}
+function calSplitNormSlots(slots){
+  const out = [], seen = new Set();
+  (Array.isArray(slots) ? slots : []).forEach(s => {
+    if (!s || !s.seatId || !s.start) return;
+    if (s.status === "cancelled") return;
+    const k = calSplitKey(s);
+    if (seen.has(k)) return;
+    seen.add(k);
+    out.push({ k, seatId: String(s.seatId), start: String(s.start), arrived: s.arrived === true });
+  });
+  return out;
+}
+function calSplitReadLedger(raw){
+  if (!raw || typeof raw !== "object") return null;
+  const pre = Array.isArray(raw.pre) ? raw.pre.filter(e => e && typeof e.k === "string").map(e => ({ k: e.k, gone: e.gone === true, arrived: e.arrived === true })) : [];
+  const walk = Array.isArray(raw.walk) ? raw.walk.map(e => typeof e === "string" ? { k: e, gone: false } : e).filter(e => e && typeof e.k === "string").map(e => ({ k: e.k, gone: e.gone === true })) : [];
+  return { pre, walk, frozenAt: Number(raw.frozenAt) || 0, updatedAt: Number(raw.updatedAt) || 0 };
+}
+function calSplitClone(l){ return l ? JSON.parse(JSON.stringify(l)) : null; }
+
+// 記録係（スタッフアプリ）用：今の rbSlots を見て台帳を進める。変化が無ければ changed=false。
+function calSplitAdvance(ledgerRaw, slots, nowMs, ymd){
+  const openMs = calSplitOpenMs(ymd);
+  const cur = calSplitNormSlots(slots);
+  const curKeys = new Set(cur.map(s => s.k));
+  let l = calSplitClone(calSplitReadLedger(ledgerRaw));
+  const before = JSON.stringify(l);
+  if (nowMs < openMs) {
+    // オープン前：見えている枠がオープン前の予約。消えた枠はオープン前のキャンセルとみなして外す
+    const arrivedBy = {};
+    if (l) l.pre.forEach(e => { arrivedBy[e.k] = e.arrived; });
+    l = { pre: cur.map(s => ({ k: s.k, gone: false, arrived: s.arrived || !!arrivedBy[s.k] })), walk: [], frozenAt: 0, updatedAt: nowMs };
+  } else {
+    if (!l) return { ledger: null, changed: false }; // オープン前の記録が無い（オープン後に初めて開いた等）→ 記録しない
+    if (!l.frozenAt) l.frozenAt = nowMs;
+    const preBy = {};
+    l.pre.forEach(e => { preBy[e.k] = e; });
+    cur.forEach(s => { const e = preBy[s.k]; if (e) { e.gone = false; if (s.arrived) e.arrived = true; } });
+    const goneWalk = l.walk.filter(w => !w.gone && !curKeys.has(w.k));
+    const known = new Set(l.pre.map(e => e.k).concat(l.walk.map(w => w.k)));
+    const newKeys = cur.filter(s => !known.has(s.k));
+    const goneNow = l.pre.filter(e => !e.gone && !curKeys.has(e.k));
+    const seatOf = k => k.split("|")[0];
+    const take = (arr, s) => { let i = arr.findIndex(e => seatOf(e.k) === s.seatId); if (i < 0 && arr.length) i = 0; return i < 0 ? null : arr.splice(i, 1)[0]; };
+    // 予約枠が席・時間を変えた場合：予約枠が消えて同時に新しい枠が出たら同じ予約の移動とみなす
+    const rest = [];
+    newKeys.forEach(s => {
+      const old = take(goneNow, s);
+      if (old) {
+        l.pre = l.pre.filter(x => x !== old);
+        l.pre.push({ k: s.k, gone: false, arrived: s.arrived || old.arrived });
+      } else rest.push(s);
+    });
+    // 来店枠が消えて戻ってきた（同じ席・時間で再登録など）→ 同じ来店
+    const rest2 = [];
+    rest.forEach(s => {
+      const w = l.walk.find(w => w.k === s.k);
+      if (w) w.gone = false; else rest2.push(s);
+    });
+    // 来店枠の席・時間の移動
+    rest2.forEach(s => {
+      const old = take(goneWalk, s);
+      if (old) l.walk = l.walk.filter(w => w !== old);
+      l.walk.push({ k: s.k, gone: false });
+    });
+    // 消えた予約枠：開始前に消えた（来店済みでない）ならキャンセル、それ以外は退店として数え続ける
+    goneNow.forEach(e => {
+      e.gone = true;
+      if (!e.arrived && nowMs < calSplitStartMs(ymd, e.k.split("|")[1])) l.pre = l.pre.filter(x => x !== e);
+    });
+    // 消えた来店枠：開始前に消えたならキャンセルとして外す。それ以外（退店）は数え続ける
+    goneWalk.forEach(w => {
+      w.gone = true;
+      if (nowMs < calSplitStartMs(ymd, w.k.split("|")[1])) l.walk = l.walk.filter(x => x !== w);
+    });
+    l.updatedAt = nowMs;
+  }
+  const cmp = x => x ? JSON.stringify({ pre: x.pre, walk: x.walk, frozen: !!x.frozenAt }) : "null";
+  return { ledger: l, changed: cmp(JSON.parse(before)) !== cmp(l) };
+}
+
+// 表示用：予約件数（RB分）と来店件数（RB分）。ledger が無ければ null（不明）
+function calSplitRbCounts(ledgerRaw, slots, nowMs, ymd){
+  const l0 = calSplitReadLedger(ledgerRaw);
+  if (!l0) return null;
+  const openMs = calSplitOpenMs(ymd);
+  const cur = calSplitNormSlots(slots);
+  const curKeys = new Set(cur.map(s => s.k));
+  if (nowMs < openMs && !l0.frozenAt) return { res: cur.length, walk: 0 };
+  // 記録係が止まっていた間の変化も、表示のときは同じ規則で進めて読む（書き込みはしない）
+  const adv = calSplitAdvance(l0, slots, Math.max(nowMs, openMs), ymd).ledger || l0;
+  const res = adv.pre.length;
+  const walk = adv.walk.length;
+  return { res, walk };
+}
+
+// アプリ直接予約：キャンセル以外（来店済・退店済も含む）を、作成時刻がオープン前なら予約、オープン以降なら来店
+function calSplitAppCounts(list, ymd){
+  const openMs = calSplitOpenMs(ymd);
+  let res = 0, walk = 0;
+  (Array.isArray(list) ? list : []).forEach(r => {
+    r = r || {};
+    if ((r.status || "booked") === "cancelled") return;
+    const c = Number(r.createdAt) || 0;
+    if (c && c >= openMs) walk++; else res++;
+  });
+  return { res, walk };
+}
+
+var dnStaffCalLedgers = {};   // T-72: { ymd: calSplit }
+var dnStaffCalSlots = {};     // T-72: { ymd: rbSlots }
+function dnStaffSlotsOf(ymd){
+  if (ymd === dnStaffDate && dnStaffDateLoaded === ymd) return (dnStaffDateDinner && Array.isArray(dnStaffDateDinner.rbSlots)) ? dnStaffDateDinner.rbSlots : [];
+  return dnStaffCalSlots[ymd] || [];
+}
+function dnStaffLedgerOf(ymd){
+  if (ymd === dnStaffDate && dnStaffDateLoaded === ymd && dnStaffDateLedger !== undefined && dnStaffDateLedger !== null) return dnStaffDateLedger;
+  return dnStaffCalLedgers[ymd] || null;
+}
+// 表示件数 { res, walk }。明日以降は全部予約。記録が無い日は RB 分を予約として数える（以前と同じ）
+function dnStaffSplitDay(ymd){
+  const slots = dnStaffSlotsOf(ymd);
+  const rbN = (ymd === dnStaffDate) ? dnStaffRbCountFor(ymd) : (((dnStaffCal.rb[ymd] || {}).n) || 0);
+  let appList = null, appN = 0;
+  if (ymd >= DAY) {
+    if (DEMO || !ALLOW_WRITE || !db) appList = (ymd === dnStaffDate ? dnStaffReservations : dnStaffLoadDemo(ymd)) || [];
+    else appList = dnStaffCalAppLists[ymd] || null;
+    appN = appList ? appList.filter(r => (r.status || "booked") === "booked").length : ((ymd === dnStaffDate) ? dnStaffAppCountFor(ymd) : (dnStaffCal.app[ymd] || 0));
+  }
+  if (ymd > DAY) return { res: rbN + appN, walk: 0 };
+  if (ymd < DAY) return { res: rbN, walk: 0 };
+  const app = appList ? calSplitAppCounts(appList, ymd) : { res: appN, walk: 0 };
+  const rb = calSplitRbCounts(dnStaffLedgerOf(ymd), slots, Date.now(), ymd);
+  if (!rb) return { res: rbN + app.res, walk: app.walk };
+  return { res: rb.res + app.res, walk: rb.walk + app.walk };
+}
+
+// 記録係：オープン前は見えている枠を「オープン前の予約」として記録し、オープン後は増えた枠を来店として記録する。
+// 個人情報は書かない（席IDと時間だけ）。変化が無ければ書かない。
+var dnStaffCalRecBusy = {};
+async function dnStaffCalRecord(ymd){
+  if (DEMO || !ALLOW_WRITE || !db || dnStaffCalRecBusy[ymd]) return;
+  dnStaffCalRecBusy[ymd] = true;
+  try {
+    const ref = db.collection("lunchSeatStatus").doc(ymd);
+    await db.runTransaction(async tx => {
+      const snap = await tx.get(ref);
+      const data = snap.exists ? (snap.data() || {}) : {};
+      const slots = data.dinner && Array.isArray(data.dinner.rbSlots) ? data.dinner.rbSlots : [];
+      const adv = calSplitAdvance(data.calSplit || null, slots, Date.now(), ymd);
+      if (adv.changed && adv.ledger) tx.set(ref, { calSplit: adv.ledger }, { merge: true });
+    });
+  } catch(e) {
+    console.warn("calSplit record error:", e);
+  } finally {
+    dnStaffCalRecBusy[ymd] = false;
+  }
+}
+async function dnStaffCalRecordRange(){
+  if (DEMO || !ALLOW_WRITE || !db) return;
+  const now = Date.now();
+  // 今日（オープン前なら集合の更新、オープン後なら来店の記録）
+  await dnStaffCalRecord(DAY);
+  // 先の日付：オープン前のあいだ、見えている枠を記録しておく（前日までにスタッフアプリが開いていれば残る）
+  try {
+    const end = dnStaffAddDays(DAY, 40);
+    const snap = await db.collection("lunchSeatStatus")
+      .where(firebase.firestore.FieldPath.documentId(), ">", DAY)
+      .where(firebase.firestore.FieldPath.documentId(), "<=", end)
+      .get();
+    for (const doc of snap.docs) {
+      if (now < calSplitOpenMs(doc.id)) await dnStaffCalRecord(doc.id);
+    }
+  } catch(e) { console.warn("calSplit range error:", e); }
+}
+
 /* ===================== v16: スタッフ夜予約 全経路件数＆1ヶ月カレンダー ===================== */
 var dnStaffV16Ready = false;
 var dnStaffDateDinner = null;      // lunchSeatStatus/{dnStaffDate}.dinner（選択日）
+var dnStaffDateLedger = null;      // T-72: lunchSeatStatus/{dnStaffDate}.calSplit
+var dnStaffCalAppLists = {};       // T-72: { ymd: 公開アプリ予約の配列（status, createdAt） }
 var dnStaffDateLoaded = "";        // 読み込み済みの選択日
 var dnStaffDateUnsub = null;
 var dnStaffPubCounts = {};       // { ymd: 公開サブコレクションの予約中アプリ予約数 }
@@ -5894,6 +6100,7 @@ function subscribeStaffDinnerDateDoc(date){
   dnStaffDateDinner = null;
   if (DEMO || !ALLOW_WRITE || !db) {
     dnStaffDateDinner = (date === DAY) ? dinnerState : null;
+    try { dnStaffDateLedger = JSON.parse(localStorage.getItem("area55-demo-calsplit-" + date) || "null"); } catch(e){ dnStaffDateLedger = null; }
     dnStaffDateLoaded = date;
     renderStaffDinnerAllRoutes();
     return;
@@ -5909,6 +6116,7 @@ function subscribeStaffDinnerDateDoc(date){
   const docUnsub = db.collection("lunchSeatStatus").doc(date).onSnapshot(doc => {
     const data = doc.exists ? (doc.data() || {}) : {};
     dnStaffDateDinner = data.dinner || null;
+    dnStaffDateLedger = data.calSplit || null;
     dnStaffDateLoaded = date;
     dnStaffCal.rb[date] = { n: dnStaffRbCountOf(dnStaffDateDinner) };
     renderStaffDinnerAllRoutes();
@@ -5939,7 +6147,7 @@ async function loadStaffDinnerCalendarMonth(y, m, force){
   dnStaffCal.loading = true;
   renderStaffDinnerCalendar();
   const startYmd = dnStaffYmd(y, m, 1), endYmd = dnStaffYmd(y, m, days);
-  const rb = {}, app = {};
+  const rb = {}, app = {}, ledgers = {}, slotsBy = {}, appLists = {};
   try {
     const snap = await db.collection("lunchSeatStatus")
       .where(firebase.firestore.FieldPath.documentId(), ">=", startYmd)
@@ -5948,6 +6156,8 @@ async function loadStaffDinnerCalendarMonth(y, m, force){
     snap.forEach(doc => {
       const dn = (doc.data() || {}).dinner || null;
       rb[doc.id] = { n: dnStaffRbCountOf(dn) };
+      ledgers[doc.id] = (doc.data() || {}).calSplit || null;
+      slotsBy[doc.id] = (dn && Array.isArray(dn.rbSlots)) ? dn.rbSlots : [];
     });
     const dates = [];
     for (let d = 1; d <= days; d++) { const ymd = dnStaffYmd(y, m, d); if (ymd >= DAY) dates.push(ymd); }
@@ -5958,6 +6168,9 @@ async function loadStaffDinnerCalendarMonth(y, m, force){
       let n = 0;
       qs.forEach(doc => { if (((doc.data() || {}).status || "booked") === "booked") n++; });
       app[dates[i]] = n;
+      const arr = [];
+      qs.forEach(doc => { arr.push(doc.data() || {}); });
+      appLists[dates[i]] = arr;
     });
   } catch(e) {
     console.warn("staff dinner calendar load error:", e);
@@ -5965,6 +6178,9 @@ async function loadStaffDinnerCalendarMonth(y, m, force){
   if (seq !== dnStaffCal.seq) return;
   dnStaffCal.rb = Object.assign({}, dnStaffCal.rb, rb);
   dnStaffCal.app = Object.assign({}, dnStaffCal.app, app);
+  dnStaffCalLedgers = Object.assign({}, dnStaffCalLedgers, ledgers);
+  dnStaffCalSlots = Object.assign({}, dnStaffCalSlots, slotsBy);
+  dnStaffCalAppLists = Object.assign({}, dnStaffCalAppLists, appLists);
   Object.keys(app).forEach(k => { dnStaffPubCounts[k] = app[k]; });
   dnStaffCal.loading = false;
   renderStaffDinnerCalendar();
@@ -5997,7 +6213,10 @@ function renderStaffDinnerCalendar(){
     const ymd = dnStaffYmd(y, m, d);
     const wd = (firstWd + d - 1) % 7;
     const isPast = ymd < DAY;
-    const cnt = dnStaffCalTotal(ymd);
+    const sp72 = dnStaffSplitDay(ymd);
+    const cnt = sp72.res;
+    const wcnt = (!isPast && ymd === DAY) ? sp72.walk : 0;
+    const wHtml = wcnt > 0 ? '<span class="dc-walk">来店' + wcnt + '件</span>' : '';
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "dn-cal-cell" +
@@ -6007,16 +6226,17 @@ function renderStaffDinnerCalendar(){
       (dnStaffIsDinnerClosed(ymd) ? " is-mon" : "") +
       (wd === 0 ? " is-sun" : "") +
       (wd === 6 ? " is-sat" : "") +
-      (!isPast && cnt > 0 ? " has-res" : "");
+      (!isPast && (cnt > 0 || wcnt > 0) ? " has-res" : "");
     btn.dataset.caldate = ymd;
     let sub = "";
     if (dnStaffIsDinnerClosed(ymd)) sub = '<span class="dc-off">休</span>';
-    else if (!isPast && dnStaffSpecialLabel(ymd)) sub = '<span class="dc-sun-note">' + dnStaffSpecialLabel(ymd) + '</span>' + (cnt > 0 ? '<span class="dc-res">予約' + cnt + '件</span>' : '');
-    else if (!isPast && cnt > 0) sub = '<span class="dc-res">予約' + cnt + '件</span>';
+    else if (!isPast && dnStaffSpecialLabel(ymd)) sub = '<span class="dc-sun-note">' + dnStaffSpecialLabel(ymd) + '</span>' + (cnt > 0 || !wcnt ? '<span class="dc-res">予約' + cnt + '件</span>' : '') + wHtml;
+    else if (!isPast && cnt > 0) sub = '<span class="dc-res">予約' + cnt + '件</span>' + wHtml;
+    else if (!isPast && wcnt > 0) sub = wHtml;
     else if (!isPast && wd === 0) sub = '<span class="dc-sun-note">要相談</span>';
     else if (isPast && cnt > 0) sub = '<span class="dc-off">予約' + cnt + '件</span>';
     btn.innerHTML = '<span class="dc-day">' + d + '</span>' + sub;
-    btn.setAttribute("aria-label", dnStaffFmtDate(ymd) + (cnt > 0 ? " 予約" + cnt + "件" : ""));
+    btn.setAttribute("aria-label", dnStaffFmtDate(ymd) + (cnt > 0 ? " 予約" + cnt + "件" : "") + (wcnt > 0 ? " 来店" + wcnt + "件" : ""));
     btn.onclick = () => { selectStaffDinnerDate(ymd); };
     grid.appendChild(btn);
   }
@@ -6129,6 +6349,9 @@ function renderStaffDinnerAllRoutes(){
   };
   dnStaffV16Ready = true;
   subscribeStaffDinnerDateDoc(dnStaffDate);
+  dnStaffCalRecordRange();
+  setInterval(() => { dnStaffCalRecord(DAY); }, 60 * 1000);
+  setInterval(() => { dnStaffCalRecordRange(); if (dnStaffCal.loadedKey) loadStaffDinnerCalendarMonth(dnStaffCal.year, dnStaffCal.month, true); }, 5 * 60 * 1000);
   loadStaffDinnerCalendarMonth(dnStaffCal.year, dnStaffCal.month, true);
 })();
 
