@@ -85,6 +85,13 @@ details.drinkbox[open] summary::before{content:"▾"}
 details.drinkbox .drinkinner{padding:2px 12px 12px}
 .drinkcount{background:#0b5d3b;color:#ffffff;font-weight:900;border-radius:999px;padding:0 8px;font-size:13px;display:none}
 .drinkcount.show{display:inline-block}
+/* v28: メニューボタンは個数表示の分の場所を最初から確保（連打しても位置が動かない） */
+.item.menubtn{position:relative;padding-right:3.1em}
+.item.menubtn .itemqty{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-variant-numeric:tabular-nums;white-space:nowrap}
+.item.menubtn.otherbtn{padding-right:6.6em}
+.item.menubtn .otherqty{max-width:6em;overflow:hidden;text-overflow:ellipsis;font-size:.85em}
+.drinkcount{display:inline-block;visibility:hidden}
+.drinkcount.show{visibility:visible}
 @media (min-width:801px){
   html,body{height:100dvh;overflow:hidden}
   body{display:flex;flex-direction:column}
@@ -174,12 +181,26 @@ button{font:inherit;cursor:pointer}
 .revbtn.on{background:#db2777;color:#fff}
 .revbox{margin-top:8px;border:2px dashed #db2777;border-radius:8px;padding:8px 10px;background:#fdf2f8}
 .revbox .rvtitle{font-weight:900;color:#be185d;font-size:14px;margin-bottom:6px}
+/* v28: クチコミ割引は最初は見出しの1行だけ */
+.revbox .rvtitle{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;margin-bottom:0}
+.revbox .rvstat{font-weight:900;color:#be185d;font-size:13px;white-space:nowrap}
+.revbox .rvbody{margin-top:6px}
+.revbox.oneLine{padding-top:6px;padding-bottom:6px}
+.subrow .mini.orderonly{margin-left:auto}
+.subrow .mini.on{background:#0b5d3b;color:#fff;border-color:#0b5d3b}
 .revbox .rvline{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;border-top:1px solid #fbcfe8;font-size:14px;font-weight:700}
 .revbox .rvall{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .revbox .rvall button{border:2px solid #db2777;background:#db2777;color:#fff;border-radius:6px;padding:8px 12px;font-weight:900}
 .revbox .rvall button.off{background:#fff;color:#be185d}
 .revbox .rvsum{margin-top:6px;font-weight:900;color:#be185d}
 .bill .discnote{font-size:12px;font-weight:800;color:#92400e}
+/* v28: 会計のコンパクト表示（席名だけ） */
+#bills{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
+#bills > p{width:100%}
+.bill.compact{flex:0 0 auto;padding:6px 12px;margin-bottom:0;cursor:pointer}
+.bill.opened{flex:1 1 100%;width:100%}
+.bill .top{cursor:pointer}
+.bill .billcaret{display:inline-block;width:1em;color:#0b5d3b;font-weight:900}
 .tsukemenNote{margin-top:6px;background:#fff7ed;border:1.5px solid #fdba74;color:#9a3412;border-radius:6px;padding:4px 8px;font-size:13px;font-weight:900}
 #closedBtn{border:2px solid #b91c1c;color:#b91c1c;background:#fff;border-radius:6px;padding:5px 12px;font-weight:900;font-size:14px}
 #closedBtn.on{background:#b91c1c;color:#fff}
@@ -2017,8 +2038,14 @@ function renderMenu(id, list){
     const b = document.createElement("button");
     b.type = "button";
     const qty = cart[item.name]?.qty || 0;
-    b.className = "item" + (qty ? " on" : "");
-    b.textContent = item.name + " " + item.price + "円" + (qty ? " ×" + qty : "");
+    b.className = "item menubtn" + (qty ? " on" : "");
+    // v28: 個数「×n」の場所を最初から確保して、タップしてもボタンの大きさ・並びが変わらないようにする
+    b.textContent = item.name + " " + item.price + "円";
+    const qs = document.createElement("span");
+    qs.className = "itemqty";
+    qs.textContent = "×" + qty;
+    if (!qty) qs.style.visibility = "hidden";
+    b.appendChild(qs);
     b.onclick = () => {
       if (!cart[item.name]) cart[item.name] = {name:item.name, price:item.price, qty:0};
       cart[item.name].qty += 1;
@@ -2032,8 +2059,13 @@ function renderMenu(id, list){
     const others = Object.values(cart).filter(i => i.name.startsWith("その他"));
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "item" + (others.length ? " on" : "");
-    b.textContent = "その他" + (others.length ? " " + others.map(i => i.price + "円×" + i.qty).join("、") : "");
+    b.className = "item menubtn otherbtn" + (others.length ? " on" : "");
+    // v28: 「その他」は金額の表示が長くなっても大きさが変わらないよう、表示欄を固定幅で確保する
+    b.textContent = "その他";
+    const os = document.createElement("span");
+    os.className = "itemqty otherqty";
+    os.textContent = others.length ? others.map(i => i.price + "円×" + i.qty).join("、") : "";
+    b.appendChild(os);
     b.onclick = () => {
       document.getElementById("otherBox").classList.add("show");
       document.getElementById("otherPrice").focus();
@@ -2137,51 +2169,91 @@ function unpaidGroups(){
 function sameSel(a, b){
   return JSON.stringify(a) === JSON.stringify(b);
 }
+// v28: 会計は最初は席名だけのコンパクト表示。タップで開く。開閉状態は再描画（Firestore更新など）でも保持する
+const openBills = new Set();
+function billGroupKeyOfSelection(sel){
+  if (!sel) return null;
+  if (sel.type === "group") return sel.key;
+  const o = state.orders.find(x => x.id === sel.id);
+  return o ? groupKey(groupOf(o.seat)) : null;
+}
+function closeAllBills(){
+  openBills.clear();
+  selectedBill = null;
+  reviewBoxCollapsed = true;
+}
+// v28: 開いた会計が、スマホの固定表示（上の注文順バー・下の会計バー）に隠れていたら見える位置へ寄せる
+function scrollOpenedBillIntoView(key){
+  const el = Array.from(document.querySelectorAll("#bills .bill.opened")).find(b => b.dataset.key === key);
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  let topLimit = 0, bottomLimit = window.innerHeight;
+  const cb = document.getElementById("cancelBar"), pb = document.getElementById("paybar");
+  if (cb && getComputedStyle(cb).position === "sticky") topLimit = Math.max(topLimit, cb.getBoundingClientRect().bottom);
+  if (pb && getComputedStyle(pb).position === "sticky") bottomLimit = Math.min(bottomLimit, pb.getBoundingClientRect().top);
+  let dy = 0;
+  if (r.bottom > bottomLimit - 4) dy = r.bottom - (bottomLimit - 4);
+  if (r.top - dy < topLimit + 4) dy = r.top - (topLimit + 4);
+  if (Math.abs(dy) > 1) window.scrollBy(0, dy);
+}
 function renderBills(){
   const box = document.getElementById("bills");
   const groups = unpaidGroups();
+  // 会計済みなどで無くなった席の開閉状態は捨てる
+  const liveKeys = new Set(groups.map(g => g.key));
+  Array.from(openBills).forEach(k => { if (!liveKeys.has(k)) openBills.delete(k); });
+  // 閉じている会計が選ばれたままにならないようにする
+  if (selectedBill) { const k = billGroupKeyOfSelection(selectedBill); if (!k || !openBills.has(k)) selectedBill = null; }
   if (!groups.length){ box.innerHTML = '<p class="muted">会計待ちの席はありません</p>'; return; }
   box.innerHTML = "";
   groups.forEach(g => {
+    const opened = openBills.has(g.key);
     const el = document.createElement("div");
-    el.className = "bill" + (sameSel(selectedBill, {type:"group", key:g.key}) ? " on" : "");
+    el.className = "bill" + (opened ? " opened" : " compact") + (opened && sameSel(selectedBill, {type:"group", key:g.key}) ? " on" : "");
+    el.dataset.key = g.key;
     const labels = g.ids.map(seatLabel).join("・");
     const together = g.ids.length > 1 ? "（一緒）" : "";
     const top = document.createElement("div");
     top.className = "top";
-    top.innerHTML = `<span>${labels}${together}　${g.people}名</span><span>${yen(g.total)}円</span>`;
+    top.setAttribute("role", "button");
+    top.setAttribute("aria-expanded", opened ? "true" : "false");
+    top.innerHTML = opened ? `<span><span class="billcaret">▾</span>${labels}${together}　${g.people}名</span><span>${yen(g.total)}円</span>` : `<span><span class="billcaret">▸</span>${labels}${together}</span>`;
+    top.onclick = () => {
+      if (openBills.has(g.key)) {
+        openBills.delete(g.key);
+        if (billGroupKeyOfSelection(selectedBill) === g.key) selectedBill = null;
+        renderBills(); updatePaySel(); renderReviewBox();
+      } else {
+        openBills.add(g.key);
+        reviewBoxCollapsed = true;
+        selectedBill = {type:"group", key:g.key};
+        renderBills(); updatePaySel(); renderReviewBox();
+        scrollOpenedBillIntoView(g.key);
+      }
+    };
+    el.appendChild(top);
+    if (!opened) { box.appendChild(el); return; }
+    const body = el;
     if (g.disc5 || g.rev) {
       const note = document.createElement("div");
       note.className = "discnote";
       note.innerHTML = (g.disc5 ? `<span class="disc5 small">5名以上割引（900円ランチ→800円） −${yen(g.disc5)}円</span> ` : "") + (g.rev ? `<span class="rev">クチコミ割引 −${yen(g.rev)}円</span>` : "");
       el.appendChild(note);
     }
-    top.onclick = () => { selectedBill = {type:"group", key:g.key}; renderBills(); updatePaySel(); renderReviewBox(); };
-    el.appendChild(top);
     const whole = document.createElement("div");
     whole.className = "muted";
     whole.textContent = "この行を押すと、席をまとめて会計します";
     el.appendChild(whole);
     g.orders.forEach(o => {
-      const row = document.createElement("div");
-      row.className = "subrow" + (sameSel(selectedBill, {type:"order", id:o.id}) ? " on" : "");
-      const label = document.createElement("span");
-      label.textContent = `注文${o.seq}　${o.seatLabel}　${yen(orderAmount(o))}円`;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "mini";
-      btn.textContent = "この注文だけ会計";
+      // v28: 注文番号の行（注文1 …）は席の行と重なるので表示しない。
+      // 1席に注文が複数あるときだけ、その注文の最初の品の行に「この注文だけ会計」を残す（注文単位の会計を失わないため）
       const pickOrder = (e) => {
         e.stopPropagation();
+        reviewBoxCollapsed = true;
         selectedBill = {type:"order", id:o.id}; renderReviewBox();
         renderBills();
         updatePaySel();
       };
-      row.onclick = pickOrder;
-      btn.onclick = pickOrder;
-      row.appendChild(label);
-      row.appendChild(btn);
-      el.appendChild(row);
       o.items.forEach((item, idx) => {
         const irow = document.createElement("div");
         irow.className = "subrow" + (sameSel(selectedBill, {type:"item", id:o.id, index:idx}) ? " on" : "");
@@ -2198,6 +2270,7 @@ function renderBills(){
         ibtn.textContent = item.qty > 1 ? "この品を1つ会計" : "この品だけ会計";
         const pickItem = (e) => {
           e.stopPropagation();
+          reviewBoxCollapsed = true;
           selectedBill = {type:"item", id:o.id, index:idx}; renderReviewBox();
           renderBills();
           updatePaySel();
@@ -2206,6 +2279,15 @@ function renderBills(){
         ibtn.onclick = pickItem;
         if (!o.paid) attachLongPress(irow, () => askDeleteOrderItem(o.id, idx));
         irow.appendChild(iname);
+        if (g.orders.length > 1 && idx === 0) {
+          const obtn = document.createElement("button");
+          obtn.type = "button";
+          obtn.className = "mini orderonly";
+          obtn.textContent = "この注文だけ会計";
+          if (sameSel(selectedBill, {type:"order", id:o.id})) obtn.classList.add("on");
+          obtn.onclick = pickOrder;
+          irow.appendChild(obtn);
+        }
         irow.appendChild(ibtn);
         el.appendChild(irow);
       });
@@ -2381,7 +2463,7 @@ function renderAll(){
   publishSeatStatus();
 }
 let cancelPanelOpen = false;
-document.getElementById("cancelToggle").onclick = () => {
+document.getElementById("cancelToggle").onclick = () => { // v28: 下の setCancelPanelOpen で置き換え
   cancelPanelOpen = !cancelPanelOpen;
   document.getElementById("cancelPanel").classList.toggle("show", cancelPanelOpen);
   document.getElementById("cancelToggle").classList.toggle("on", cancelPanelOpen);
@@ -2490,6 +2572,7 @@ document.querySelectorAll(".pay").forEach(b => {
   };
 });
 document.getElementById("paidBtn").onclick = () => {
+  if (selectedBill) { const k = billGroupKeyOfSelection(selectedBill); if (!k || !openBills.has(k)) selectedBill = null; }
   if (!selectedBill) { document.getElementById("payHint").textContent = "会計する席、注文、または品を押してください。"; return; }
   if (!pay) { document.getElementById("payHint").textContent = "現金かPayPayかd払いを選んでください。"; return; }
   const choice = selectedBill;
@@ -2521,7 +2604,7 @@ document.getElementById("paidBtn").onclick = () => {
     const index = choice.index;
     commit(next => { payOneItem(next, id, index, method); });
   }
-  selectedBill = null; pay = null;
+  selectedBill = null; pay = null; reviewBoxCollapsed = true; // v28: 会計完了後はクチコミ割引を1行に戻す
   updatePaySel();
   document.querySelectorAll(".pay").forEach(x => x.classList.remove("on"));
   document.getElementById("payHint").textContent = "会計した分は、作る順の一覧から外れます。席に残りがあれば、その分は残ります。";
@@ -2777,13 +2860,35 @@ function renderReviewBox(){
   box.innerHTML = "";
   const title = document.createElement("div");
   title.className = "rvtitle";
-  title.textContent = "クチコミ割引（ランチ500円・ドリンク対象外）";
+  title.setAttribute("role", "button");
+  title.setAttribute("aria-expanded", reviewBoxCollapsed ? "false" : "true");
+  const tlabel = document.createElement("span");
+  tlabel.textContent = (reviewBoxCollapsed ? "▸ " : "▾ ") + "クチコミ割引（ランチ500円・ドリンク対象外）";
+  title.appendChild(tlabel);
+  const tstat = document.createElement("span");
+  tstat.className = "rvstat";
+  title.appendChild(tstat);
+  title.onclick = () => { reviewBoxCollapsed = !reviewBoxCollapsed; renderReviewBox(); };
   box.appendChild(title);
+  const bodyWrap = document.createElement("div");
+  bodyWrap.className = "rvbody";
+  box.appendChild(bodyWrap);
+  let rvUnitsTotal = 0, rvDiscTotal = 0;
+  orders.forEach(o => o.items.forEach((item, idx) => {
+    if (selectedBill.type === "item" && (o.id !== selectedBill.id || idx !== selectedBill.index)) return;
+    rvUnitsTotal += reviewQtyOf(item);
+  }));
+  rvDiscTotal = orders.reduce((s,o) => {
+    if (selectedBill.type !== "item") return s + orderReviewDiscount(o);
+    const it = o.items[selectedBill.index];
+    return s + (o.id === selectedBill.id && it ? Math.max(0, unitPriceAt(it, 0, isBigGroup(o)) - itemAmount(it, isBigGroup(o))) : 0);
+  }, 0);
+  tstat.textContent = rvUnitsTotal ? "適用中 " + rvUnitsTotal + "品 −" + yen(rvDiscTotal) + "円" : "";
   if (orders.every(o => isTakeoutSeat(o.seat))) {
     const tn = document.createElement("div");
     tn.className = "muted";
     tn.textContent = "🥡 テイクアウトです。クチコミ割引は店内でお食事のお客様が対象なので、通常は付けません。";
-    box.appendChild(tn);
+    bodyWrap.appendChild(tn);
   }
   const onlyItem = selectedBill.type === "item" ? selectedBill.index : null;
   let lunchUnits = 0, reviewedUnits = 0;
@@ -2822,14 +2927,15 @@ function renderReviewBox(){
       btn.onclick = e => { e.stopPropagation(); setReview(o.id, idx, all ? 0 : item.qty); };
       ctl.appendChild(btn);
       line.appendChild(ctl);
-      box.appendChild(line);
+      bodyWrap.appendChild(line);
     });
   });
   if (!lunchUnits) {
     const none = document.createElement("div");
     none.className = "muted";
     none.textContent = "この会計にクチコミ割引の対象になるランチはありません（ドリンク・弁当・定食プラスカレーは対象外）";
-    box.appendChild(none);
+    bodyWrap.appendChild(none);
+    applyReviewBoxCollapsed();
     return;
   }
   const allWrap = document.createElement("div");
@@ -2841,7 +2947,7 @@ function renderReviewBox(){
   allBtn.textContent = allOn ? "全員まとめて解除" : "全員まとめてクチコミ割引（ランチ" + lunchUnits + "品を500円）";
   allBtn.onclick = () => setReviewAll(orders.map(o => o.id), !allOn, selectedBill.type === "item" ? {id: selectedBill.id, index: selectedBill.index} : null);
   allWrap.appendChild(allBtn);
-  box.appendChild(allWrap);
+  bodyWrap.appendChild(allWrap);
   const sum = document.createElement("div");
   sum.className = "rvsum";
   const total = orders.reduce((s,o) => {
@@ -2851,7 +2957,17 @@ function renderReviewBox(){
   const d5 = orders.reduce((s,o) => s + order5Discount(o), 0);
   const rv = orders.reduce((s,o) => s + orderReviewDiscount(o), 0);
   sum.textContent = "この会計 " + yen(total) + "円" + (d5 ? "（5名以上割引 −" + yen(d5) + "円）" : "") + (rv ? "（クチコミ割引 −" + yen(rv) + "円）" : "");
-  box.appendChild(sum);
+  bodyWrap.appendChild(sum);
+  applyReviewBoxCollapsed();
+}
+// v28: 余白タップでクチコミ割引の操作欄だけをしまう（選択中の会計・適用済みの割引は変えない）
+let reviewBoxCollapsed = true; // v28: クチコミ割引は最初は1行だけ
+function applyReviewBoxCollapsed(){
+  const box = document.getElementById("revBox");
+  if (!box) return;
+  const body = box.querySelector(".rvbody");
+  if (body) body.style.display = reviewBoxCollapsed ? "none" : "";
+  box.classList.toggle("oneLine", !!reviewBoxCollapsed);
 }
 function setReview(orderId, idx, n){
   commit(next => {
@@ -3125,19 +3241,28 @@ function attachLongPress(el, onLong){
 let lpBlockUntil = 0, lpReleased = false;
 function lpBlockNextTap(){ lpBlockUntil = Date.now() + 1200; lpSuppressClick = true; lpReleased = false; }
 // 長押しの指を離した後に新しく触れたら、それは次の操作なので抑止を解除する
-["touchstart", "mousedown"].forEach(type => document.addEventListener(type, () => {
+// v28: 指を離した直後に続けて発生する互換マウスイベント（mousedown）は「新しい操作」ではないので、それで抑止を解除しない
+let lpReleaseTouchAt = 0;
+document.addEventListener("touchstart", () => {
   if (lpReleased) { lpBlockUntil = 0; lpSuppressClick = false; lpReleased = false; }
-}, {capture: true, passive: true}));
+}, {capture: true, passive: true});
+document.addEventListener("mousedown", e => {
+  if (!lpReleased) return;
+  const compat = Date.now() - lpReleaseTouchAt < 1500 || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents);
+  if (compat) return;
+  lpBlockUntil = 0; lpSuppressClick = false; lpReleased = false;
+}, {capture: true, passive: true});
 function lpBlocking(){ return Date.now() < lpBlockUntil; }
 ["touchend", "mouseup"].forEach(type => document.addEventListener(type, e => {
-  if (lpBlocking() && !(e.target && e.target.closest && e.target.closest("#delModal"))) {
+  if (lpBlocking()) {
+    if (type === "touchend") lpReleaseTouchAt = Date.now();
     lpReleased = true;
     if (e.cancelable) e.preventDefault();
     e.stopPropagation();
   }
 }, {capture: true, passive: false}));
 document.addEventListener("click", e => {
-  if ((lpBlocking() || lpSuppressClick) && !(e.target && e.target.closest && e.target.closest("#delModal"))) {
+  if (lpBlocking() || lpSuppressClick) { // v28: 確認画面の上（背景・キャンセル・削除する）に届いた指を離した click も抑止する
     lpSuppressClick = false; lpBlockUntil = 0;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
   }
@@ -6629,6 +6754,104 @@ function OS_tag_text(OS){
   };
   // オーナー端末として登録済みなら、スタッフアプリを開いた時点から監視開始
   startOwnerNotifyListener();
+})();
+
+/* ===================== v28: 余白タップで開いたものを元に戻す =====================
+ 余白（ボタン・入力欄・リンク・席・メニュー・注文行・会計行・開いた部分の中身以外）をタップしたら、
+ ・「来店取り消し」の一覧を閉じる
+ ・クチコミ割引の操作欄をしまう（会計の選択と適用済みの割引はそのまま。会計する席・注文・品をもう一度押すと再表示）
+ ・弁当／ドリンクの折りたたみ、「その他の金額」の入力欄を閉じる（入力途中の金額は消さない）
+ ・「取り消す」などの確認表示（本当に取り消す）を元に戻す
+ スクロール（指が動いた場合）では何もしない。モーダル表示中は何もしない（モーダルの閉じ方は従来どおり）。
+============================================================================= */
+function setCancelPanelOpen(open){
+  cancelPanelOpen = open;
+  document.getElementById("cancelPanel").classList.toggle("show", cancelPanelOpen);
+  document.getElementById("cancelToggle").classList.toggle("on", cancelPanelOpen);
+  document.getElementById("cancelToggle").setAttribute("aria-expanded", cancelPanelOpen ? "true" : "false");
+  renderLog();
+  if (!cancelPanelOpen && pendingCancel) { clearTimeout(pendingCancelTimer); pendingCancel = null; renderAll(); }
+  if (cancelPanelOpen) {
+    const picked = document.querySelector("#log .logrow.picked");
+    if (picked) picked.scrollIntoView({block:"nearest"});
+  }
+}
+document.getElementById("cancelToggle").onclick = () => setCancelPanelOpen(!cancelPanelOpen);
+
+const BLANK_TAP_KEEP = [
+  "button", "a", "input", "select", "textarea", "label", "summary", "option", "[contenteditable]", "[role=button]",
+  ".seat", ".item", ".cartchip", ".ticket", ".logrow", ".bill", ".subrow", ".pc-item", ".rc-card", ".sh-card",
+  ".dn-cal-cell", ".sf-tab", ".bc-hist-item",
+  "#cancelPanel", "#revBox", "#otherBox", ".drinkinner", ".modalbg", ".modal", "#toast", ".toast"
+].join(",");
+function blankTapModalOpen(){
+  return !!document.querySelector(".modalbg.show");
+}
+function isBlankTapTarget(t){
+  if (!t || t.nodeType !== 1) return true;
+  if (t.closest && t.closest(BLANK_TAP_KEEP)) return false;
+  return true;
+}
+function collapseOpenedByBlankTap(){
+  if (blankTapModalOpen()) return;
+  if (cancelPanelOpen) setCancelPanelOpen(false);
+  // 確認表示（本当に取り消す／もう一度タップで取消）だけを戻す。取り消し自体は行わない
+  let rerender = false;
+  if (pendingCancel) { clearTimeout(pendingCancelTimer); pendingCancel = null; rerender = true; }
+  if (typeof dnStaffPendingCancel !== "undefined" && dnStaffPendingCancel) { dnStaffPendingCancel = null; if (typeof renderStaffDinnerReservations === "function") renderStaffDinnerReservations(); }
+  if (typeof bcPendingDel !== "undefined" && bcPendingDel) { bcPendingDel = null; if (typeof renderBroadcastHistory === "function") renderBroadcastHistory(); }
+  if (rerender) renderAll();
+  // v28: 開いている会計を席名だけに戻す（選択も外すので、閉じたまま会計済みにはできない）
+  if (openBills.size || selectedBill) { closeAllBills(); renderBills(); updatePaySel(); renderReviewBox(); }
+  const box = document.getElementById("revBox");
+  if (box && !reviewBoxCollapsed) {
+    reviewBoxCollapsed = true;
+    renderReviewBox();
+  }
+  ["bentoBox", "drinkBox"].forEach(id => { const d = document.getElementById(id); if (d && d.open) d.open = false; });
+  const ob = document.getElementById("otherBox");
+  if (ob && ob.classList.contains("show")) {
+    ob.classList.remove("show");
+    const inp = document.getElementById("otherPrice");
+    if (inp && document.activeElement === inp) inp.blur();
+  }
+}
+(function setupBlankTapCollapse(){
+  let start = null;
+  const scrollSig = () => {
+    let sig = (window.scrollY || 0) + "," + (window.scrollX || 0);
+    document.querySelectorAll(".left,.right,.right-body,.sview,.cancelpanel,#log").forEach(el => { sig += "," + el.scrollTop; });
+    return sig;
+  };
+  document.addEventListener("touchstart", e => {
+    const t = e.changedTouches && e.changedTouches[0];
+    start = t ? {x:t.clientX, y:t.clientY, moved:false, multi:e.touches.length > 1, sig:scrollSig(), at:Date.now(), touch:true} : null;
+  }, {capture:true, passive:true});
+  document.addEventListener("touchmove", e => {
+    if (!start) return;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (t && Math.hypot(t.clientX - start.x, t.clientY - start.y) > 10) start.moved = true;
+    if (e.touches && e.touches.length > 1) start.multi = true;
+  }, {capture:true, passive:true});
+  document.addEventListener("mousedown", e => {
+    if (start && start.touch && Date.now() - start.at < 1500) return; // タッチ後の互換マウスイベントは無視
+    start = {x:e.clientX, y:e.clientY, moved:false, multi:false, sig:scrollSig(), at:Date.now(), touch:false};
+  }, {capture:true, passive:true});
+  document.addEventListener("mousemove", e => {
+    if (start && !start.touch && e.buttons && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) start.moved = true;
+  }, {capture:true, passive:true});
+  document.addEventListener("click", e => {
+    const st = start;
+    if (st) {
+      if (st.touch) start = null;
+      if (st.moved || st.multi) return;
+      if (st.sig !== scrollSig()) return; // スクロールしていたら余白タップ扱いしない
+    }
+    if (e.detail > 1) { /* 連続タップでも、しまうだけなので害はない */ }
+    if (lpSuppressClick || lpBlocking()) return;
+    if (!isBlankTapTarget(e.target)) return;
+    collapseOpenedByBlankTap();
+  }, false);
 })();
 </script>
 </body>
