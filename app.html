@@ -1003,7 +1003,7 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
           <ul class="dn-policy-fees">
             <li><span>3日前まで</span><b>1,000円 × 人数</b></li>
             <li><span>前日まで（2日前〜前日）</span><b>3,000円 × 人数</b></li>
-            <li class="worst"><span>当日キャンセル・無断キャンセル</span><b>10,000円 × 人数</b></li>
+            <li class="worst"><span>当日キャンセル・無断キャンセル</span><b>5,000円 × 人数</b></li>
           </ul>
           <p class="dn-policy-strict">※無断キャンセルや悪質なキャンセルにつきましては、ご入力いただいた氏名・電話番号・メールアドレスをもとに厳正に対処・請求させていただきます。</p>
           </div>
@@ -1011,7 +1011,7 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
         </div>
         <div class="dn-policy-checks">
           <label class="dn-policy-check"><input type="checkbox" id="dnAgreeMinor" required><span>喫煙可能店（分煙なし）のため、<b>20歳未満（未成年）は入店不可</b>であることを理解・承諾しました。</span></label>
-          <label class="dn-policy-check"><input type="checkbox" id="dnAgreeCancel" required><span>上記の<b>キャンセルポリシー（3日前まで1,000円／前日まで3,000円／当日・無断10,000円 × 人数）</b>を理解し、同意します。</span></label>
+          <label class="dn-policy-check"><input type="checkbox" id="dnAgreeCancel" required><span>上記キャンセルポリシーに同意をする</span></label>
         </div>
         <div class="dn-policy-need" id="dnPolicyNeed">※2つの項目すべてにチェックを入れると、予約ボタンが押せるようになります。</div>
       </div>
@@ -1531,7 +1531,7 @@ async function cancelReservation(mine){
   store.emit();
 }
 /* ===================== v19: 予約必須項目（フルネーム・電話番号・メールアドレス）と夜ポリシー同意 ===================== */
-const DN_POLICY_VERSION = "2026-12-22";
+const DN_POLICY_VERSION = "2026-12-22b";
 function v19NormDigits(v){ return String(v || "").replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); }
 function v19ValidFullName(v){
   const t = String(v || "").trim();
