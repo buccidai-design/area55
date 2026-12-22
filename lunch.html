@@ -201,6 +201,10 @@ button{font:inherit;cursor:pointer}
 .bill.opened{flex:1 1 100%;width:100%}
 .bill .top{cursor:pointer}
 .bill .billcaret{display:inline-block;width:1em;color:#0b5d3b;font-weight:900}
+/* v29: 会計の席がどれも開かれていない間は、下の会計バー（支払い方法・会計済みにする）を隠して、空いた分を注文順に回す。席を押して開くと表示する */
+#paybar.idle{display:none}
+/* v29: 席名だけの会計ボタンは押しやすい高さ（44px以上）にする */
+.bill.compact{min-height:44px;display:flex;align-items:center}
 .tsukemenNote{margin-top:6px;background:#fff7ed;border:1.5px solid #fdba74;color:#9a3412;border-radius:6px;padding:4px 8px;font-size:13px;font-weight:900}
 #closedBtn{border:2px solid #b91c1c;color:#b91c1c;background:#fff;border-radius:6px;padding:5px 12px;font-weight:900;font-size:14px}
 #closedBtn.on{background:#b91c1c;color:#fff}
@@ -2202,6 +2206,8 @@ function renderBills(){
   // 会計済みなどで無くなった席の開閉状態は捨てる
   const liveKeys = new Set(groups.map(g => g.key));
   Array.from(openBills).forEach(k => { if (!liveKeys.has(k)) openBills.delete(k); });
+  // v29: 開いている会計がなければ会計バーを隠し、注文順を広く見せる
+  { const pb = document.getElementById("paybar"); if (pb) pb.classList.toggle("idle", openBills.size === 0); }
   // 閉じている会計が選ばれたままにならないようにする
   if (selectedBill) { const k = billGroupKeyOfSelection(selectedBill); if (!k || !openBills.has(k)) selectedBill = null; }
   if (!groups.length){ box.innerHTML = '<p class="muted">会計待ちの席はありません</p>'; return; }
