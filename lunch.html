@@ -471,6 +471,13 @@ header#mainHeader .demobadge{background:#f5c518;color:#1a070b;font-weight:900;bo
 }
 .sf-month-nav .cur-m{font-size:16px;font-weight:900;color:#111827;min-width:110px;text-align:center}
 .sf-staff-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+/* v25: 登録スタッフ一覧（削除ボタン付き） */
+.sf-staff-manage{margin:0 0 12px;padding:10px 12px;background:#f9fafb;border:1.5px solid #d1d5db;border-radius:12px}
+.sf-staff-manage-title{font-size:12.5px;font-weight:900;color:#374151;margin-bottom:6px}
+.sf-staff-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sf-staff-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #9ca3af;border-radius:999px;padding:4px 6px 4px 12px;font-size:13.5px;font-weight:800;color:#111827}
+.sf-staff-chip .sf-staff-del{border:none;background:#c8102e;color:#fff;border-radius:999px;min-width:30px;height:30px;padding:0 8px;font-size:12px;font-weight:900;cursor:pointer;line-height:1}
+.sf-staff-manage-empty{font-size:12.5px;font-weight:700;color:#6b7280}
 .sf-staff-row select,.sf-staff-row input{
   padding:10px 12px;border:2px solid #d1d5db;border-radius:10px;font-size:15px;font-weight:800;
 }
@@ -1462,6 +1469,10 @@ body:not(.staff-home-mode){
           <input type="text" id="sfNewStaffName" placeholder="新しい名前を追加..." style="width:170px">
           <button type="button" class="pc-btn" id="sfAddStaffBtn">＋追加</button>
         </div>
+        <div class="sf-staff-manage" id="sfStaffManageSubmit">
+          <div class="sf-staff-manage-title">登録スタッフ一覧（「削除」で一覧から消せます）</div>
+          <div class="sf-staff-chips" id="sfStaffChipsSubmit"></div>
+        </div>
 
         <p style="margin:0 0 6px;font-size:12.5px;font-weight:800;color:#374151">② 入れたい時間帯を選んでから、下のカレンダーの日付をタップ（もう一度タップで解除）</p>
         <div class="sf-palette" id="sfPalette"></div>
@@ -1498,6 +1509,11 @@ body:not(.staff-home-mode){
             <button type="button" class="pc-btn green" id="sfCopyLineBtn">📋 確定シフトをLINE用コピー</button>
             <button type="button" class="pc-btn ghost" id="sfToggleCfgBtn">⚙️ 時間枠・定休日設定</button>
           </div>
+        </div>
+
+        <div class="sf-staff-manage" id="sfStaffManageBuild">
+          <div class="sf-staff-manage-title">登録スタッフ一覧（「削除」で一覧・シフト表から消せます）　<input type="text" id="sfNewStaffNameBuild" placeholder="新しい名前を追加..." style="width:160px;padding:6px 8px;border:1.5px solid #d1d5db;border-radius:8px;font-weight:800"> <button type="button" class="pc-btn" id="sfAddStaffBtnBuild" style="font-size:12.5px;padding:6px 10px">＋追加</button></div>
+          <div class="sf-staff-chips" id="sfStaffChipsBuild"></div>
         </div>
 
         <div id="sfCfgPanel" style="display:none;background:#f9fafb;border:1.5px solid #d1d5db;border-radius:12px;padding:12px;margin-bottom:12px">
@@ -3834,7 +3850,8 @@ const SF_DEFAULT_CONFIG = {
   },
   // 定休日（エリア55定休: 日・月を初期設定、店長設定から1タップで変更可）
   closedWeekdays: [true, true, false, false, false, false, false],
-  staffList: ["さくら", "ゆうと", "みお", "けんた"]
+  // v25: サンプルスタッフは置かない（初回・未保存時も0人から始める）
+  staffList: []
 };
 
 const SF_DEMO_CFG_KEY = "area55-demo-shift-config";
@@ -3890,35 +3907,8 @@ function sfPatInfo(code){
 }
 
 function sfMakeDemoMonth(ymStr){
-  const n = sfDaysInMonth(ymStr);
-  const subs = {};
-  const assign = {};
-  const patterns = {
-    "さくら": ["a","a","O","d","c"],
-    "ゆうと": ["c","b","c","O","X"],
-    "みお":   ["a","c","X","b","O"],
-    "けんた": ["b","c","O","c","a"]
-  };
-  sfConfig.staffList.forEach((nm, si) => {
-    const days = {};
-    const seq = patterns[nm] || ["a","c","O","X"];
-    for (let d = 1; d <= n; d++) {
-      const wd = sfWeekday(ymStr, d);
-      if (sfConfig.closedWeekdays[wd]) continue;
-      const pick = seq[(d + si) % seq.length];
-      if (pick) days[String(d)] = pick;
-    }
-    subs[nm] = { days, memo: nm === "みお" ? "土曜は22:00上がり希望です" : "", updatedAt: Date.now() };
-  });
-  // いくつか確定済みサンプルを入れる
-  for (let d = 1; d <= Math.min(7, n); d++) {
-    const wd = sfWeekday(ymStr, d);
-    if (sfConfig.closedWeekdays[wd]) continue;
-    assign[String(d)] = {};
-    if (subs["さくら"] && subs["さくら"].days[String(d)] && subs["さくら"].days[String(d)] !== "X") assign[String(d)]["さくら"] = subs["さくら"].days[String(d)];
-    if (subs["ゆうと"] && subs["ゆうと"].days[String(d)] && subs["ゆうと"].days[String(d)] !== "X") assign[String(d)]["ゆうと"] = subs["ゆうと"].days[String(d)];
-  }
-  return { month: ymStr, subs, assign };
+  // v25: デモでもサンプルの希望・確定シフトは作らない
+  return { month: ymStr, subs: {}, assign: {} };
 }
 
 function sfLoadMonth(){
@@ -3981,11 +3971,26 @@ async function sfSaveMonth(){
   }, { merge: true });
 }
 
+// v25: 表示するスタッフは登録スタッフ一覧（sfConfig.staffList）だけを基準にする。
+// 削除済みスタッフの希望・確定データが月データに残っていても画面には出さない。
+function sfStaffNames(){
+  const list = Array.isArray(sfConfig.staffList) ? sfConfig.staffList : [];
+  return Array.from(new Set(list.map(x => String(x || "").trim()).filter(Boolean)));
+}
+function sfEsc(t){
+  return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
 function sfRenderStaffSelect(){
   const sel = document.getElementById("sfStaffSelect");
   const prev = sel.value || localStorage.getItem("area55-sf-me") || "";
-  const allNames = Array.from(new Set([].concat(sfConfig.staffList || [], Object.keys(sfMonthData.subs || {}))));
+  const allNames = sfStaffNames();
   sel.innerHTML = "";
+  if (!allNames.length) {
+    const opt = document.createElement("option");
+    opt.value = ""; opt.textContent = "（スタッフ未登録）";
+    sel.appendChild(opt);
+  }
   allNames.forEach(nm => {
     const opt = document.createElement("option");
     opt.value = nm; opt.textContent = nm;
@@ -4073,9 +4078,9 @@ function sfRenderCalendar(){
 
 function sfRenderBuildTable(){
   const tbl = document.getElementById("sfBuildTable");
-  const staffNames = Array.from(new Set([].concat(sfConfig.staffList || [], Object.keys(sfMonthData.subs || {}))));
+  const staffNames = sfStaffNames();
   const n = sfDaysInMonth(sfMonth);
-  const submittedCount = Object.keys(sfMonthData.subs || {}).length;
+  const submittedCount = staffNames.filter(nm => sfMonthData.subs && sfMonthData.subs[nm]).length;
   document.getElementById("sfBuildSummary").textContent =
     "提出済み：" + submittedCount + "名 / 登録スタッフ：" + staffNames.length + "名";
 
@@ -4098,7 +4103,7 @@ function sfRenderBuildTable(){
   staffNames.forEach(nm => {
     const st = stats[nm];
     const hasSub = !!(sfMonthData.subs && sfMonthData.subs[nm]);
-    html += "<th>" + nm + (hasSub ? "" : " (未)") + "<small>" + st.days + "日 / 約" + Math.round(st.hours * 10) / 10 + "h</small></th>";
+    html += "<th>" + sfEsc(nm) + (hasSub ? "" : " (未)") + "<small>" + st.days + "日 / 約" + Math.round(st.hours * 10) / 10 + "h</small></th>";
   });
   html += "</tr></thead><tbody>";
 
@@ -4107,7 +4112,9 @@ function sfRenderBuildTable(){
     const closed = !!sfConfig.closedWeekdays[wd];
     const asg = (sfMonthData.assign && sfMonthData.assign[String(d)]) || {};
     let lunchCnt = 0, dinnerCnt = 0;
-    Object.values(asg).forEach(code => {
+    staffNames.forEach(nm => {
+      const code = asg[nm];
+      if (!code) return;
       const inf = sfPatInfo(code);
       if (inf && inf.slots.includes("lunch")) lunchCnt++;
       if (inf && inf.slots.includes("dinner")) dinnerCnt++;
@@ -4140,7 +4147,7 @@ function sfRenderBuildTable(){
         cls += " wish w-" + (wish.startsWith("T:") ? "T" : wish);
         label = (wInf ? wInf.short : wish) + (wish === "X" ? "" : "<small>希望</small>");
       }
-      html += '<td><button type="button" class="' + cls + '" data-d="' + d + '" data-nm="' + nm.replace(/"/g, "&quot;") + '">' + label + '</button></td>';
+      html += '<td><button type="button" class="' + cls + '" data-d="' + d + '" data-nm="' + sfEsc(nm) + '">' + label + '</button></td>';
     });
     html += "</tr>";
   }
@@ -4189,9 +4196,79 @@ function sfRenderConfigPanel(){
   rt.innerHTML = html;
 }
 
+function sfRenderStaffManage(){
+  const names = sfStaffNames();
+  ["sfStaffChipsSubmit", "sfStaffChipsBuild"].forEach(id => {
+    const box = document.getElementById(id);
+    if (!box) return;
+    box.innerHTML = "";
+    if (!names.length) {
+      const e = document.createElement("div");
+      e.className = "sf-staff-manage-empty";
+      e.textContent = "登録スタッフはいません。「新しい名前を追加」から追加できます。";
+      box.appendChild(e);
+      return;
+    }
+    names.forEach(nm => {
+      const chip = document.createElement("span");
+      chip.className = "sf-staff-chip";
+      chip.dataset.nm = nm;
+      const label = document.createElement("span");
+      label.textContent = nm;
+      chip.appendChild(label);
+      if (!isShiftSubmitOnly) {
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "sf-staff-del";
+        del.dataset.nm = nm;
+        del.setAttribute("aria-label", nm + " を削除");
+        del.textContent = "削除";
+        del.onclick = () => sfDeleteStaff(nm);
+        chip.appendChild(del);
+      }
+      box.appendChild(chip);
+    });
+  });
+}
+
+// v25: スタッフ削除（サンプル・最後の1人も含めて削除可）。確認ダイアログ付き。
+async function sfDeleteStaff(nm){
+  if (!nm) return;
+  if (!confirm("「" + nm + "」をスタッフ一覧から削除しますか？\n（この人のシフト希望・確定シフトもシフト表に表示されなくなります）")) return;
+  sfConfig.staffList = sfStaffNames().filter(x => x !== nm);
+  // 表示中の月データからもこのスタッフの希望・確定を取り除く
+  let monthChanged = false;
+  if (sfMonthData.subs && Object.prototype.hasOwnProperty.call(sfMonthData.subs, nm)) { delete sfMonthData.subs[nm]; monthChanged = true; }
+  Object.values(sfMonthData.assign || {}).forEach(day => {
+    if (day && Object.prototype.hasOwnProperty.call(day, nm)) { delete day[nm]; monthChanged = true; }
+  });
+  try { if (localStorage.getItem("area55-sf-me") === nm) localStorage.removeItem("area55-sf-me"); } catch(e){}
+  sfRenderAll();
+  try {
+    await sfSaveConfig();
+    if (monthChanged) await sfSaveMonth();
+    showToast(nm + " さんを削除しました");
+  } catch(e) {
+    console.error(e);
+    showToast("削除の保存に失敗しました。通信状況を確認してください");
+  }
+}
+
+async function sfAddStaffByName(nm){
+  nm = String(nm || "").trim();
+  if (!nm) return false;
+  const list = sfStaffNames();
+  if (!list.includes(nm)) list.push(nm);
+  sfConfig.staffList = list;
+  await sfSaveConfig();
+  sfRenderAll();
+  return true;
+}
+
 function sfRenderAll(){
   sfRenderPalette();
   sfRenderStaffSelect();
+  sfRenderStaffManage();
   sfRenderBuildTable();
   sfRenderConfigPanel();
 }
@@ -4226,14 +4303,23 @@ document.getElementById("sfAddStaffBtn").onclick = async () => {
   const inp = document.getElementById("sfNewStaffName");
   const nm = inp.value.trim();
   if (!nm) return;
-  if (!sfConfig.staffList.includes(nm)) sfConfig.staffList.push(nm);
   inp.value = "";
-  await sfSaveConfig();
-  sfRenderStaffSelect();
+  try { await sfAddStaffByName(nm); } catch(e) { console.error(e); showToast("追加の保存に失敗しました"); }
   document.getElementById("sfStaffSelect").value = nm;
   try { localStorage.setItem("area55-sf-me", nm); } catch(e){}
   sfLoadDraftForCurrentStaff();
   showToast(nm + " さんを追加しました");
+};
+document.getElementById("sfAddStaffBtnBuild").onclick = async () => {
+  const inp = document.getElementById("sfNewStaffNameBuild");
+  const nm = inp.value.trim();
+  if (!nm) return;
+  inp.value = "";
+  try { await sfAddStaffByName(nm); showToast(nm + " さんを追加しました"); }
+  catch(e) { console.error(e); showToast("追加の保存に失敗しました"); }
+};
+document.getElementById("sfNewStaffNameBuild").onkeydown = e => {
+  if (e.key === "Enter") { e.preventDefault(); document.getElementById("sfAddStaffBtnBuild").click(); }
 };
 document.getElementById("sfClearMonthBtn").onclick = () => {
   sfDraftDays = {};
@@ -4281,11 +4367,12 @@ document.getElementById("sfSaveCfgBtn").onclick = async () => {
 document.getElementById("sfCopyLineBtn").onclick = async () => {
   const n = sfDaysInMonth(sfMonth);
   const lines = ["【エリア55 確定シフト " + sfMonthTitle(sfMonth) + "】"];
+  const staffNames = sfStaffNames();
   for (let d = 1; d <= n; d++) {
     const wd = sfWeekday(sfMonth, d);
     if (sfConfig.closedWeekdays[wd]) continue;
     const asg = (sfMonthData.assign && sfMonthData.assign[String(d)]) || {};
-    const entries = Object.entries(asg).filter(([,c]) => c && c !== "X");
+    const entries = Object.entries(asg).filter(([nm,c]) => c && c !== "X" && staffNames.includes(nm));
     if (!entries.length) continue;
     const txt = entries.map(([nm, c]) => {
       const inf = sfPatInfo(c);
@@ -4304,6 +4391,8 @@ document.getElementById("sfCopyLineBtn").onclick = async () => {
   if (v === "shift-submit") {
     isShiftSubmitOnly = true;
     document.getElementById("sfTabsBar").style.display = "none";
+    const smBox = document.getElementById("sfStaffManageSubmit");
+    if (smBox) smBox.style.display = "none";
     document.getElementById("sfBackHomeBtn").style.display = "none";
     document.getElementById("newsBtn").style.display = "none";
     document.getElementById("closedBtn").style.display = "none";
