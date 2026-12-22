@@ -822,8 +822,8 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
         <input class="inp" id="resName" type="text" autocomplete="name" placeholder="例：山田 太郎（フルネームでご入力ください）" maxlength="40" required>
       </div>
       <div class="field">
-        <label class="fl" for="resPhone">⑤ 電話番号（必須）</label>
-        <input class="inp" id="resPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="例：090-1234-5678" maxlength="20" required>
+        <label class="fl" for="resPhone">⑤ 電話番号（必須・ハイフンなし）</label>
+        <input class="inp" id="resPhone" type="tel" autocomplete="tel" inputmode="numeric" placeholder="例：09012345678" maxlength="40" required>
       </div>
       <div class="field">
         <label class="fl" for="resEmail">⑥ メールアドレス（必須）</label>
@@ -966,8 +966,8 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
         <input class="inp" id="dnResName" type="text" autocomplete="name" placeholder="例：山田 太郎（フルネームでご入力ください）" maxlength="40" required>
       </div>
       <div class="field">
-        <label class="fl" for="dnResPhone">⑦ 電話番号（必須）</label>
-        <input class="inp" id="dnResPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="例：090-1234-5678" maxlength="20" required>
+        <label class="fl" for="dnResPhone">⑦ 電話番号（必須・ハイフンなし）</label>
+        <input class="inp" id="dnResPhone" type="tel" autocomplete="tel" inputmode="numeric" placeholder="例：09012345678" maxlength="40" required>
       </div>
       <div class="field">
         <label class="fl" for="dnResEmail">⑧ メールアドレス（必須）</label>
@@ -1523,12 +1523,48 @@ function v19ValidFullName(v){
   // 空白のみ・1文字のみは不可（姓名あわせて2文字以上）
   return t.replace(/[\s　]/g, "").length >= 2;
 }
-function v19ValidPhone(v){
-  const t = v19NormDigits(v).trim();
-  if (!/^\+?[0-9\-ー－() ]+$/.test(t)) return false;
-  const digits = t.replace(/[^0-9]/g, "");
-  return digits.length === 10 || digits.length === 11;
+// v29: 電話番号はハイフンなしの数字だけにする。ハイフン・空白・全角数字・全角ハイフン・かっこ・先頭の +81 は自動で直す
+function v19NormalizePhone(v){
+  let t = v19NormDigits(v);
+  t = t.replace(/[＋]/g, "+");
+  t = t.replace(/[\s　\-ー－―‐−–—()（）]/g, "");
+  if (t.startsWith("+81")) {
+    const rest = t.slice(3);
+    // 「+81」だけの途中入力は残しておき、続きが入力された時点で 0 始まりに直す
+    if (rest) t = rest.startsWith("0") ? rest : "0" + rest;
+  }
+  return t;
 }
+function v19ValidPhone(v){
+  const t = v19NormalizePhone(v);
+  return /^[0-9]{10,11}$/.test(t);
+}
+// 入力欄の値を数字だけに直す（カーソル位置はできるだけ保つ）
+function v19FixPhoneField(el){
+  if (!el) return;
+  const before = el.value;
+  const after = v19NormalizePhone(before);
+  if (after === before) return;
+  let pos = null;
+  try { pos = el.selectionStart; } catch(e){}
+  el.value = after;
+  if (pos != null) {
+    const np = v19NormalizePhone(before.slice(0, pos)).length;
+    try { el.setSelectionRange(np, np); } catch(e){}
+  }
+}
+function v19BindPhoneField(id){
+  const el = document.getElementById(id);
+  if (!el) return;
+  let composing = false;
+  el.addEventListener("compositionstart", () => { composing = true; });
+  el.addEventListener("compositionend", () => { composing = false; v19FixPhoneField(el); });
+  el.addEventListener("input", e => { if (composing || (e && e.isComposing)) return; v19FixPhoneField(el); });
+  el.addEventListener("change", () => { if (!composing) v19FixPhoneField(el); });
+  el.addEventListener("blur", () => { if (!composing) v19FixPhoneField(el); });
+}
+v19BindPhoneField("resPhone");
+v19BindPhoneField("dnResPhone");
 function v19ValidEmail(v){
   const t = String(v || "").trim();
   return t.length <= 80 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t);
@@ -1552,13 +1588,14 @@ function showErr(msg){ const e = document.getElementById("resErr"); e.textConten
 document.getElementById("resSubmit").onclick = async () => {
   showErr("");
   const name = document.getElementById("resName").value.trim();
+  v19FixPhoneField(document.getElementById("resPhone"));
   const phone = document.getElementById("resPhone").value.trim();
   if (!pickPeople) return showErr("人数を選んでください。");
   if (pickPeople < CFG.minPeople || pickPeople > CFG.maxPeople) return showErr("ご予約は1〜7名様で承ります。");
   if (!pickTime) return showErr("来店時間を選んでください。");
   const email = document.getElementById("resEmail").value.trim();
   if (!v19ValidFullName(name)) return showErr("お名前はフルネームで入力してください（姓と名）。");
-  if (!v19ValidPhone(phone)) return showErr("電話番号を正しく入力してください（ハイフン可・10〜11桁）。");
+  if (!v19ValidPhone(phone)) return showErr("電話番号をハイフンなしの数字で入力してください（10〜11桁）。");
   if (!email) return showErr("メールアドレスを入力してください。");
   if (!v19ValidEmail(email)) return showErr("メールアドレスを正しく入力してください（例：taro@example.com）。");
   saveProfile(name, phone, email);   // 入力が正しければ、この端末に記憶して次回の初期値にする
@@ -1800,6 +1837,8 @@ function saveProfile(name, phone, email){
   try {
     let prev = {};
     try { prev = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") || {}; } catch(e){}
+    if (phone) phone = v19NormalizePhone(phone);
+    if (prev.phone) prev.phone = v19NormalizePhone(prev.phone);
     const next = { name: name || prev.name || "", phone: phone || prev.phone || "", email: (email != null && email !== "") ? email : (prev.email || "") };
     localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
   } catch(e){}
@@ -1816,10 +1855,10 @@ function fillProfile(){
   if (!p) return;
   const n = document.getElementById("resName"), t = document.getElementById("resPhone");
   if (p.name && n) n.value = p.name;
-  if (p.phone && t) t.value = p.phone;
+  if (p.phone && t) t.value = v19NormalizePhone(p.phone);
   const dn = document.getElementById("dnResName"), dt = document.getElementById("dnResPhone");
   if (p.name && dn && !dn.value) dn.value = p.name;
-  if (p.phone && dt && !dt.value) dt.value = p.phone;
+  if (p.phone && dt && !dt.value) dt.value = v19NormalizePhone(p.phone);
   const le = document.getElementById("resEmail"), de = document.getElementById("dnResEmail");
   if (p.email && le && !le.value) le.value = p.email;
   if (p.email && de && !de.value) de.value = p.email;
@@ -3264,12 +3303,13 @@ function initDinnerReserve(){
         return;
       }
       const name = document.getElementById("dnResName").value.trim();
+      v19FixPhoneField(document.getElementById("dnResPhone"));
       const phone = document.getElementById("dnResPhone").value.trim();
       const note = (document.getElementById("dnResNote").value || "").trim();
       const emailEl = document.getElementById("dnResEmail");
       const email = emailEl ? emailEl.value.trim() : "";
       if (!v19ValidFullName(name)) { errEl.textContent = "お名前はフルネームで入力してください（姓と名）。"; return; }
-      if (!v19ValidPhone(phone)) { errEl.textContent = "電話番号を正しく入力してください（ハイフン可・10〜11桁）。"; return; }
+      if (!v19ValidPhone(phone)) { errEl.textContent = "電話番号をハイフンなしの数字で入力してください（10〜11桁）。"; return; }
       if (!email) { errEl.textContent = "メールアドレスを入力してください。"; return; }
       if (!v19ValidEmail(email)) { errEl.textContent = "メールアドレスを正しく入力してください（例：taro@example.com）。"; return; }
       // v19: 未成年入店禁止・キャンセルポリシーの両方に同意していない場合は送信しない
