@@ -666,6 +666,9 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
 .dn-policy-fees li.worst b{color:#fff;background:#dc2626;padding:1px 6px;border-radius:6px}
 .dn-policy-strict{color:#fecaca;font-weight:800 !important}
 .dn-policy-checks{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.dn-lo-note{margin-top:8px;padding:8px 10px;border-radius:8px;background:#2a1d05;border:1.5px solid #f5c518;color:#fff4c2;font-size:13.5px;font-weight:700;line-height:1.5}
+.dn-lo-note b{color:#ffd83d;font-weight:900}
+.dn-short-note{margin-top:6px;padding:8px 10px;border-radius:8px;background:#3a0f14;border:1.5px solid #ff8a8a;color:#ffe3e3;font-size:13.5px;font-weight:800;line-height:1.5}
 .dn-policy-check{display:flex;gap:10px;align-items:flex-start;background:#120404;border:2px solid #f5c518;border-radius:10px;padding:10px;font-size:13.5px;font-weight:800;line-height:1.55;cursor:pointer;color:#fff}
 .dn-policy-check input{width:24px;height:24px;flex:0 0 24px;margin:1px 0 0;accent-color:#f5c518}
 .dn-policy-check b{color:#fde047}
@@ -911,7 +914,7 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
       <span class="sd-badge">18:00より夜営業</span>
     </div>
 
-    <div class="rule"><b>18:00より夜営業</b>いたします。<b>1〜30名様</b>の夜の直接予約をアプリ内で受け付けます（18:00〜22:00・30分刻み）。
+    <div class="rule"><b>18:00より夜営業</b>いたします。<b>1〜30名様</b>の夜の直接予約をアプリ内で受け付けます（18:00〜23:30・30分刻み）。
       <ul class="rules">
         <li><b>夜のお席（全9席）</b>：カウンター6席・テーブル1（最大5名）・テーブル2（最大5名）・ボックス席（最大7名）</li>
         <li><b>複数席・貸切対応</b>：大人数は複数席の自動組み合わせ／手動での複数席選択が可能。<b>10名様以上は「貸切を希望」</b>も選べます（最大30名様）</li>
@@ -962,8 +965,10 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
         </div>
       </div>
       <div class="field">
-        <label class="fl">③ 来店時間（18:00〜22:00）</label>
+        <label class="fl">③ 来店時間（18:00〜23:30）</label>
         <div class="chips" id="dnTimeChips"></div>
+        <div class="dn-lo-note" id="dnLoNote">🍺 夜は<b>フードのラストオーダーは24:00</b>、<b>閉店は25:00（深夜1:00）</b>です。</div>
+        <div class="dn-short-note" id="dnShortNote" style="display:none"></div>
         <div class="muted" style="margin-top:6px">灰色の時間は満席または受付終了です。</div>
       </div>
       <div class="field">
@@ -1052,7 +1057,7 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
       <h3>お電話・コース・営業時間のご案内</h3>
       <a class="dres-btn tel" href="tel:0962004698">📞 電話で相談・予約する（096-200-4698）</a>
       <div class="dres-hours">
-        <div><b>夜営業</b>：18:00より夜営業（火〜土・祝日 18:00〜01:00／予約枠 18:00〜22:00）</div>
+        <div><b>夜営業</b>：18:00より夜営業（火〜土・祝日 18:00〜01:00／予約枠 18:00〜23:30）</div>
         <div><b>定休日</b>：月曜日（日曜日は予約営業・要相談）</div>
         <div><b>喫煙</b>：全席喫煙可能（20歳未満入場不可）</div>
         <div><b>8名様以上・貸切</b>：10名様以上で貸切可（最大30名様）／Bコース（5,500円・3時間飲み放題）10名様以上で幹事様1名無料（前日までの要予約）</div>
@@ -2451,12 +2456,25 @@ function renderHome(){
 
 
 /* ===================== v11: 夜の直接予約（アプリ内完結・プライバシー厳守） ===================== */
-const DN_SLOTS = ["18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00"];
+const DN_SLOTS = ["18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00","22:30","23:00","23:30"]; // T-74: 23:30 まで受付
 const DN_SEAT_CAP = { T1:5, T2:5, BOX:7, C1:1, C2:1, C3:1, C4:1, C5:1, C6:1 };
 const DN_SEAT_LABEL = { T1:"テーブル1（最大5名）", T2:"テーブル2（最大5名）", BOX:"ボックス席（最大7名）", C1:"カウンター1", C2:"カウンター2", C3:"カウンター3", C4:"カウンター4", C5:"カウンター5", C6:"カウンター6" };
 const MY_DN_RES_KEY = DEMO ? "area55-demo-my-dinner-res-v1" : "area55-my-dinner-res-v1";
 const DEMO_DN_RES_PREFIX = "area55-demo-dinner-resv-";
 const DN_OVERLAP_MIN = 120; // 2時間枠で重複防止
+/* T-74: 夜の予約を 23:30 まで。23:00 より後の開始は 25:00 閉店で打ち切り（23:30 開始は90分）。
+   0:00〜4:59 の表記（レストランボードの 00:30・01:00 など）は同じ営業日の続きとして 24:00〜28:59 で比べる。25:00 はそのまま */
+const DN_NIGHT_CLOSE_MIN = 25 * 60;
+function dnBizMin(s){ const m = hm2min(s); if (m == null) return null; return m < 5 * 60 ? m + 24 * 60 : m; }
+function dnStayEndMin(startMin, ymd){
+  const e = startMin + DN_OVERLAP_MIN;
+  if (ymd === "2026-12-27") return e; // 12/27 は従来どおり
+  return Math.min(e, DN_NIGHT_CLOSE_MIN);
+}
+function dnSlotEndMin(slot, sMin, ymd){
+  const pe = dnBizMin(slot && slot.end);
+  return (pe != null && pe > sMin) ? pe : dnStayEndMin(sMin, ymd);
+}
 
 const ALL_DINNER_SEAT_IDS = ["T1","T2","BOX","C1","C2","C3","C4","C5","C6"];
 const DN_SEAT_SHORT = { T1:"テーブル1", T2:"テーブル2", BOX:"ボックス", C1:"C1", C2:"C2", C3:"C3", C4:"C4", C5:"C5", C6:"C6" };
@@ -2683,10 +2701,9 @@ function dnRbSeatArrived(seatId, dinner){
     if (sl.arrived === false) continue; // 新拡張で未来店 → 予約の時間だけ止める
     if (sl.status !== "occupied") continue;
     anyOccupied = true;
-    const st = hm2min(sl.start);
+    const st = dnBizMin(sl.start);
     if (st == null) return true;
-    const pe = hm2min(sl.end);
-    const en = (pe != null && pe > st) ? pe : st + DN_OVERLAP_MIN;
+    const en = dnSlotEndMin(sl, st, DAY);
     if (!(now >= st && now < en)) return true;
   }
   if (anyOccupied) return false;
@@ -2748,7 +2765,8 @@ async function dnRefreshLatestForCheck(date){
 }
 
 function dnIsSeatFree(seatId, date, timeStr){
-  const tMin = hm2min(timeStr);
+  if (date && date < DAY) return false; // T-74: 前の日（日付が変わった後の前日など）は予約不可
+  const tMin = dnBizMin(timeStr);
   if (tMin == null) return false;
   const dateDinner = dnDinnerDataFor(date);
   // T-71: 半分が来店中なら T1 は残り全部の枠で不可。半分が予約なら その時刻の前後2時間は不可
@@ -2759,7 +2777,7 @@ function dnIsSeatFree(seatId, date, timeStr){
       if (hs.some(x => x.status === "occupied")) return false;
       for (const x of hs) {
         if (x.status !== "reserved") continue;
-        const rMin = hm2min(x.nextResTime);
+        const rMin = dnBizMin(x.nextResTime);
         if (rMin == null || Math.abs(tMin - rMin) < DN_OVERLAP_MIN) return false;
       }
     }
@@ -2778,10 +2796,10 @@ function dnIsSeatFree(seatId, date, timeStr){
     const rbNotArrivedWithSlots = !!(dateDinner && Array.isArray(dateDinner.rbSlots) && dateDinner.rbSlots.some(sl => sl && sl.seatId === seatId) && !dnRbSeatArrived(seatId, dateDinner));
     if (raw.status === "occupied" && !(rbNotArrivedWithSlots && !dnStaffHeldIdsToday().includes(seatId) && !dnTodayResList().some(r => (r.status || "booked") === "seated" && dnSeatIdsOf(r).includes(seatId)))) {
       // Occupied right now: block slots within next 2 hours
-      if (tMin - nowMin() < DN_OVERLAP_MIN) return false;
+      if (tMin - dnBizNowMin() < DN_OVERLAP_MIN) return false;
     } else if (raw.status === "reserved") {
       if (!raw.nextResTime) return false;
-      const rMin = hm2min(raw.nextResTime);
+      const rMin = dnBizMin(raw.nextResTime);
       if (rMin != null && Math.abs(tMin - rMin) < DN_OVERLAP_MIN) return false;
     }
   }
@@ -2790,19 +2808,18 @@ function dnIsSeatFree(seatId, date, timeStr){
   if (dateDinner && Array.isArray(dateDinner.rbSlots) && dateDinner.rbSlots.length) {
     for (const slot of dateDinner.rbSlots) {
       if (!slot || slot.seatId !== seatId) continue;
-      const sMin = hm2min(slot.start);
+      const sMin = dnBizMin(slot.start);
       if (sMin == null) continue;
-      const parsedEnd = hm2min(slot.end);
-      const eMin = (parsedEnd != null && parsedEnd > sMin) ? parsedEnd : (sMin + DN_OVERLAP_MIN);
-      // 2-hour booking window [tMin, tMin + DN_OVERLAP_MIN) overlaps [sMin, eMin)
-      if (tMin < eMin && (tMin + DN_OVERLAP_MIN) > sMin) return false;
+      const eMin = dnSlotEndMin(slot, sMin, date);
+      // booking window [tMin, stay end) overlaps [sMin, eMin)（T-74: 23:00 より後の開始は 25:00 で打ち切り）
+      if (tMin < eMin && dnStayEndMin(tMin, date) > sMin) return false;
     }
   } else if (date !== DAY && dateDinner && dateDinner.seats && dateDinner.seats[seatId]) {
     // Fallback for future date if only dinner.seats is present without rbSlots
     const raw = normDinnerSeat(dateDinner.seats[seatId]);
     if (raw.status === "reserved") {
       if (!raw.nextResTime) return false;
-      const rMin = hm2min(raw.nextResTime);
+      const rMin = dnBizMin(raw.nextResTime);
       if (rMin != null && Math.abs(tMin - rMin) < DN_OVERLAP_MIN) return false;
     }
   }
@@ -2811,7 +2828,7 @@ function dnIsSeatFree(seatId, date, timeStr){
   for (const r of dnDateReservations) {
     if ((r.status || "booked") !== "booked") continue;
     if (!dnSeatIdsOf(r).includes(seatId)) continue;
-    const rMin = hm2min(r.time);
+    const rMin = dnBizMin(r.time);
     if (rMin != null && Math.abs(tMin - rMin) < DN_OVERLAP_MIN) return false;
   }
   return true;
@@ -2836,7 +2853,8 @@ function dnAll9FreeAt(date, timeStr){
 function dnAssignSeats(date, people, timeStr, seatType, wantCharter){
   if (!date || !people || !timeStr) return null;
   if (isDinnerClosed(date)) return null; // 定休日（月曜定休・正月休み）
-  if (date === DAY && hm2min(timeStr) < nowMin()) return null;
+  if (date < DAY) return null; // T-74: 前の日は予約不可
+  if (date === DAY && nowMin() >= 5 * 60 && dnBizMin(timeStr) < dnBizNowMin()) return null; // 0:00〜4:59 は今夜（当日の夜）はまだ先
 
   // 貸切希望ON、または18名以上 → 全9席（貸切）
   const isCharter = !!(wantCharter && people >= 10) || people >= DN_CHARTER_AUTO_MIN;
@@ -2916,7 +2934,7 @@ function syncDemoDinnerMapFromRes(){
   const activeToday = loadDemoDinnerRes(DAY).filter(r => (r.status || "booked") === "booked");
   DINNER_SEATS.forEach(s => {
     const cur = demoState.status.dinner.seats[s.id] || { status: "free" };
-    const matched = activeToday.filter(r => dnSeatIdsOf(r).includes(s.id)).sort((a,b) => (hm2min(a.time)||0) - (hm2min(b.time)||0));
+    const matched = activeToday.filter(r => dnSeatIdsOf(r).includes(s.id)).sort((a,b) => (dnBizMin(a.time)||0) - (dnBizMin(b.time)||0));
     if (matched.length) {
       if (cur.status === "occupied") cur.nextResTime = matched[0].time;
       else demoState.status.dinner.seats[s.id] = { status: "reserved", nextResTime: matched[0].time };
@@ -2945,6 +2963,8 @@ function renderMyDinnerRes(){
         '<dt>お名前</dt><dd>' + esc(r.name || "") + ' 様</dd>' +
         (r.note ? '<dt>メモ</dt><dd>' + esc(r.note) + '</dd>' : '') +
       '</dl>' +
+      (r.date === "2026-12-27" ? '' : '<div class="dn-lo-note" style="margin:0 0 10px">🍺 夜は<b>フードのラストオーダーは24:00</b>、<b>閉店は25:00（深夜1:00）</b>です。' +
+        ((dnBizMin(r.time) || 0) > 23 * 60 ? '<br>⚠️ 25:00 閉店のため、ご利用時間は2時間より短くなります。' : '') + '</div>') +
       '<button type="button" class="btn-cancel' + (isConf ? ' confirm' : '') + '" data-dncancel="' + esc(r.id) + '">' +
         (isConf ? 'もう一度タップしてキャンセル確定' : 'この予約をキャンセルする') +
       '</button>' +
@@ -2994,7 +3014,7 @@ async function cancelMyDinnerRes(id){
       const remain = dnDateReservations.filter(r => r.id !== id && (r.status || "booked") === "booked");
       seatIds.forEach(sid => {
         const cur = normDinnerSeat(curDinner.seats[sid]);
-        const nexts = remain.filter(r => dnSeatIdsOf(r).includes(sid)).sort((a,b) => (hm2min(a.time)||0) - (hm2min(b.time)||0));
+        const nexts = remain.filter(r => dnSeatIdsOf(r).includes(sid)).sort((a,b) => (dnBizMin(a.time)||0) - (dnBizMin(b.time)||0));
         if (nexts.length) {
           curDinner.seats[sid] = cur.status === "occupied" ? { status:"occupied", nextResTime: nexts[0].time } : { status:"reserved", nextResTime: nexts[0].time };
         } else if (cur.status === "reserved") {
@@ -3086,7 +3106,7 @@ function renderDinnerReserve(){
   const isSun = wd === 0;
   const dnSpecial = isMon ? null : getDinnerSpecialSchedule(dnForm.date);
   const dnTimeLabel = tChips.parentElement ? tChips.parentElement.querySelector("label.fl") : null;
-  if (dnTimeLabel) dnTimeLabel.textContent = (dnSpecial && dnSpecial.timeLabel) ? dnSpecial.timeLabel : "③ 来店時間（18:00〜22:00）";
+  if (dnTimeLabel) dnTimeLabel.textContent = (dnSpecial && dnSpecial.timeLabel) ? dnSpecial.timeLabel : "③ 来店時間（18:00〜23:30）";
   if (isMon && isNewYearHoliday(dnForm.date)) {
     dayNote.style.display = "";
     dayNote.className = "dn-day-note warn";
@@ -3160,7 +3180,7 @@ function renderDinnerReserve(){
   let firstAvail = null;
   let anyFreeWithoutCharter = false;
   dnSlotsForDate(dnForm.date).forEach(slot => {
-    const isPast = dnForm.date === DAY && hm2min(slot) < nowMin();
+    const isPast = dnForm.date < DAY || (dnForm.date === DAY && nowMin() >= 5 * 60 && dnBizMin(slot) < dnBizNowMin());
     let avail = false;
     if (!isMon && !isPast) {
       if (dnIsCharterNow()) {
@@ -3193,6 +3213,22 @@ function renderDinnerReserve(){
     };
     tChips.appendChild(b);
   });
+
+  // T-74: フードラストオーダー・閉店の注意書きと、23:00 より後の開始は滞在が短くなる注意
+  (function(){
+    const lo = document.getElementById("dnLoNote"), sh = document.getElementById("dnShortNote");
+    const special1227 = dnForm.date === "2026-12-27";
+    if (lo) lo.style.display = special1227 ? "none" : "";
+    if (sh) {
+      const t = dnForm.time ? dnBizMin(dnForm.time) : null;
+      if (!special1227 && t != null && t > 23 * 60 && t < DN_NIGHT_CLOSE_MIN) {
+        const mins = DN_NIGHT_CLOSE_MIN - t;
+        const len = mins % 60 ? (Math.floor(mins / 60) ? Math.floor(mins / 60) + "時間" : "") + (mins % 60) + "分" : (mins / 60) + "時間";
+        sh.textContent = "⚠️ " + dnForm.time + " からのご予約は、25:00 閉店のため、ご利用時間が2時間より短い " + len + " になります。";
+        sh.style.display = "";
+      } else { sh.style.display = "none"; sh.textContent = ""; }
+    }
+  })();
 
   // Seat mode UI (Auto vs Manual Multi-Select vs Charter)
   const isCharterNow = dnIsCharterNow();
@@ -3608,10 +3644,10 @@ function initDinnerReserve(){
             assigned.forEach(sid => {
               const cur = normDinnerSeat(curDinner.seats[sid]);
               if (cur.status === "occupied") {
-                const earlier = (!cur.nextResTime || hm2min(dnForm.time) < hm2min(cur.nextResTime)) ? dnForm.time : cur.nextResTime;
+                const earlier = (!cur.nextResTime || dnBizMin(dnForm.time) < dnBizMin(cur.nextResTime)) ? dnForm.time : cur.nextResTime;
                 curDinner.seats[sid] = { status: "occupied", nextResTime: earlier };
               } else if (cur.status === "reserved" && cur.nextResTime) {
-                const earlier = hm2min(dnForm.time) < hm2min(cur.nextResTime) ? dnForm.time : cur.nextResTime;
+                const earlier = dnBizMin(dnForm.time) < dnBizMin(cur.nextResTime) ? dnForm.time : cur.nextResTime;
                 curDinner.seats[sid] = { status: "reserved", nextResTime: earlier };
               } else {
                 curDinner.seats[sid] = { status: "reserved", nextResTime: dnForm.time };
