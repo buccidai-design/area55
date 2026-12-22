@@ -3733,7 +3733,7 @@ function calSplitReadLedger(raw){
   if (!raw || typeof raw !== "object") return null;
   const pre = Array.isArray(raw.pre) ? raw.pre.filter(e => e && typeof e.k === "string").map(e => ({ k: e.k, gone: e.gone === true, arrived: e.arrived === true })) : [];
   const walk = Array.isArray(raw.walk) ? raw.walk.map(e => typeof e === "string" ? { k: e, gone: false } : e).filter(e => e && typeof e.k === "string").map(e => ({ k: e.k, gone: e.gone === true })) : [];
-  return { pre, walk, frozenAt: Number(raw.frozenAt) || 0, updatedAt: Number(raw.updatedAt) || 0 };
+  return { pre, walk, frozenAt: Number(raw.frozenAt) || 0, updatedAt: Number(raw.updatedAt) || 0, staff: Array.isArray(raw.staff) ? raw.staff : [] };
 }
 function calSplitClone(l){ return l ? JSON.parse(JSON.stringify(l)) : null; }
 
@@ -3937,10 +3937,48 @@ function calSplitStaffItems(extra, rbItems, appItems){
   }
   return out;
 }
+// スタッフ用アプリの座席表だけで来店中にした席を台帳に控える（RB・アプリ予約に同じ席があれば二重にしない）。
+// 手動来店中が外れた席（退店）も数え続ける。外れた後に同じ席へRB枠が入ったら、その枠と同じ組として外す。
+function calSplitNoteStaff(ledger, held, halves, slots, appList, ymd){
+  if (!ledger) return ledger;
+  const l = JSON.parse(JSON.stringify(ledger));
+  const staff = Array.isArray(l.staff) ? l.staff.filter(x => x && typeof x.seat === "string").map(x => ({ seat: x.seat, gone: x.gone === true })) : [];
+  const cur = [];
+  const hv = halves && typeof halves === "object" ? halves : null;
+  const halfOn = hv && ["L", "R"].some(h => hv[h] && hv[h].status && hv[h].status !== "free");
+  (Array.isArray(held) ? held : []).forEach(s => { s = String(s || ""); if (s && !(s === "T1" && halfOn) && cur.indexOf(s) < 0) cur.push(s); });
+  if (halfOn) ["L", "R"].forEach(h => { if (hv[h] && hv[h].status === "occupied") cur.push("T1" + h); });
+  cur.forEach(s => { const e = staff.find(x => x.seat === s); if (e) e.gone = false; else staff.push({ seat: s, gone: false }); });
+  staff.forEach(e => { if (cur.indexOf(e.seat) < 0) e.gone = true; });
+  const base = s => (s === "T1L" || s === "T1R") ? "T1" : s;
+  const rbSeats = new Set();
+  (Array.isArray(slots) ? slots : []).forEach(s => { if (s && s.seatId && s.start && s.status !== "cancelled") rbSeats.add(String(s.seatId)); });
+  const appSeats = new Set();
+  calSplitAppItems(appList, ymd).forEach(a => (a.seats || []).forEach(s => appSeats.add(String(s))));
+  l.staff = staff.filter(e => {
+    if (cur.indexOf(e.seat) >= 0) return !appSeats.has(base(e.seat)) && !rbSeats.has(base(e.seat));
+    return !rbSeats.has(base(e.seat));
+  });
+  return l;
+}
+function calSplitLedgerStaffItems(ledgerRaw, extra, rbItems, appItems){
+  const l = calSplitReadLedger(ledgerRaw);
+  const out = [];
+  if (!l || !Array.isArray(l.staff)) return out;
+  const live = calSplitStaffItems(extra, rbItems, appItems).map(x => x.seatId);
+  const base = s => (s === "T1L" || s === "T1R") ? "T1" : s;
+  l.staff.forEach(e => {
+    if (!e.gone || live.indexOf(e.seat) >= 0) return;
+    if (rbItems.some(r => r.seatId === base(e.seat))) return;
+    out.push({ k: "staff|" + e.seat, seatId: e.seat, start: "", end: "", kind: "walk" });
+  });
+  return out;
+}
 function calSplitDayCounts(ledgerRaw, slots, appList, nowMs, ymd, extra){
   const rb = calSplitRbItems(ledgerRaw, slots, nowMs, ymd);
   const ap = calSplitAppItems(appList, ymd);
-  return calSplitCombine(rb.concat(calSplitStaffItems(extra, rb, ap)), ap);
+  const st = calSplitStaffItems(extra, rb, ap);
+  return calSplitCombine(rb.concat(st, calSplitLedgerStaffItems(ledgerRaw, extra, rb, ap)), ap);
 }
 
 // 1日分の表示件数を決める。fut=true（明日以降）は全部予約。ledger が無い日は RB 分を予約として数える（以前と同じ）
