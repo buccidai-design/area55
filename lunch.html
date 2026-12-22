@@ -111,6 +111,12 @@ button{font:inherit;cursor:pointer}
 .seat,.item,.pay,.act,.ghost{border:2px solid #4b5563;background:#ffffff;color:#111111;border-radius:6px;padding:10px 12px;font-weight:800}
 .seat.on,.item.on,.pay.on,.ghost.on{background:#0b5d3b;color:#ffffff;border-color:#0b5d3b}
 .seat.linked{box-shadow:inset 0 0 0 2px #92400e}
+/* T-71: テーブル1の半分 */
+.t1halfchoice{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+.t1halfchoice .t1halflabel{font-weight:900;font-size:13px}
+.t1halfchoice .t1halfbtn{min-height:40px;padding:6px 12px;font-weight:900}
+.t1halfchoice .t1halfbtn.on{background:#0b5d3b;color:#fff;border-color:#0b5d3b}
+.seat.t1halfbusy{background:#fff4e5}
 .seat small{display:block;font-weight:600;font-size:11px}
 .tables{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .counters{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
@@ -1941,11 +1947,19 @@ const REVIEW_PRICE = 500;
 const DISCOUNT5_PRICE = 800;
 function isLunchMain(name){ return LUNCH_MAIN.includes(name); }
 function orderParty(o){ return (typeof o.partySize === "number") ? o.partySize : (o.people || 0); }
-function groupPartySize(seatId, orders){
+function groupPartySize(seatId, orders, half){
+  if (seatId === "T1#L" || seatId === "T1#R") { const h = seatId.slice(3); return orders.filter(o => !o.paid && halfOf(o) === h).reduce((s,o) => s + orderParty(o), 0); }
+  // T-71: いま選んでいる席が T1 の半分なら、その半分の人数だけ数える
+  const h = (half !== undefined) ? half : ((seatId === seat && seatId === "T1") ? seatHalf : "");
+  if (seatId === "T1" && h) return orders.filter(o => !o.paid && halfOf(o) === h).reduce((s,o) => s + orderParty(o), 0);
   const ids = groupOf(seatId);
   return orders.filter(o => !o.paid && ids.includes(o.seat)).reduce((s,o) => s + orderParty(o), 0);
 }
-function isBigGroup(o, orders){ return !o.paid && groupPartySize(o.seat, orders || state.orders) >= 5; }
+function isBigGroup(o, orders){
+  if (o.paid) return false;
+  const h = halfOf(o);
+  return groupPartySize(h ? "T1#" + h : o.seat, orders || state.orders, h) >= 5;
+}
 function reviewQtyOf(item){ return Math.max(0, Math.min(item.qty, item.reviewQty || 0)); }
 function unitPriceAt(item, k, big){
   if (isLunchMain(item.name) && k < reviewQtyOf(item)) return Math.min(REVIEW_PRICE, item.price);
@@ -1984,7 +1998,7 @@ function orderReviewDiscount(o, orders){
 }
 // 会計済みにするとき、割引後の値段を確定する
 function finalizeOrderPrices(o, orders){
-  const big = groupPartySize(o.seat, orders) >= 5;
+  const big = groupPartySize(halfOf(o) ? "T1#" + halfOf(o) : o.seat, orders, halfOf(o)) >= 5;
   o.baseTotal = o.items.reduce((s,i) => s + i.price * i.qty, 0);
   o.items = o.items.map(i => {
     const amt = itemAmount(i, big);
@@ -2008,6 +2022,8 @@ function cartBaseTotal(){
   return Object.values(cart).reduce((s,x)=>s+x.price*x.qty,0);
 }
 function seatLabel(id){
+  if (id === "T1#L") return "テーブル1 左半分";
+  if (id === "T1#R") return "テーブル1 右半分";
   if (isTakeoutSeat(id)) return TAKEOUT_SEAT.label;
   const s = seats.find(x => x.id===id);
   return s ? s.label : id;
@@ -2022,16 +2038,30 @@ function groupKey(ids){
 function isLinked(id){
   return state.links.some(link => link.includes(id) && link.length > 1);
 }
+/* T-71: テーブル1の半分使い。注文は seat:"T1" のまま half:"L"|"R" を付ける（古いアプリからも T1 が使用中に見える）。half なしの T1 は全部使い */
+let seatHalf = ""; // 注文で選んでいる T1 の半分（""=全部, "L", "R"）
+function halfOf(o){ return (o && o.seat === "T1" && (o.half === "L" || o.half === "R")) ? o.half : ""; }
+function halfName(h){ return h === "L" ? "左半分" : (h === "R" ? "右半分" : ""); }
+function t1HalvesInUse(orders){
+  const out = {L:false, R:false};
+  (orders || state.orders).forEach(o => { const h = halfOf(o); if (h && !o.paid) out[h] = true; });
+  return out;
+}
+function t1IsSplit(orders){ const u = t1HalvesInUse(orders); return u.L || u.R; }
+function t1WholeInUse(orders){ return (orders || state.orders).some(o => !o.paid && o.seat === "T1" && !halfOf(o)); }
+// 会計のまとまり：半分の注文は "T1#L" / "T1#R"
+function billIdsOf(o){ const h = halfOf(o); return h ? ["T1#" + h] : groupOf(o.seat); }
+function sameBillUnit(a, b){ return a.seat === b.seat && halfOf(a) === halfOf(b); }
 function renderSeatButton(s, small){
   const b = document.createElement("button");
   b.type = "button";
-  const picked = togetherMode ? togetherPick.includes(s.id) : seat===s.id;
+  const picked = togetherMode ? togetherPick.includes(s.id) : (seat===s.id && !(s.id === "T1" && seatHalf));
   b.className = "seat" + (picked ? " on" : "") + (isLinked(s.id) ? " linked" : "");
   b.innerHTML = (small ? s.label : s.label) + (s.note ? `<small>${s.note}</small>` : "") + (isLinked(s.id) ? "<small>一緒</small>" : "");
   b.onclick = () => {
     if (s.id === "TO") {
       if (togetherMode) return; // テイクアウトは「一緒にする」の対象外
-      seat = seat === "TO" ? null : "TO";
+      seat = seat === "TO" ? null : "TO"; seatHalf = "";
       renderSeats();
       renderCart();
       const info = document.getElementById("seatResInfo");
@@ -2044,18 +2074,86 @@ function renderSeatButton(s, small){
       renderSeats();
       return;
     }
-    seat = s.id;
+    seat = s.id; seatHalf = "";
     renderSeats();
     renderCart();
   };
   return b;
+}
+/* T-71: テーブル1の半分 */
+function t1LunchBlockReason(h, ppl){
+  const u = t1HalvesInUse();
+  if (h) {
+    if (t1WholeInUse()) return "テーブル1は全部使っているので、半分にはできません。";
+    if (isLinked("T1")) return "テーブル1は他の席と一緒になっているので、半分にはできません。";
+    if (u[h]) return ""; // 同じ半分への追加注文はよい
+    if (ppl > 2) return "テーブル1の半分は2名までです。";
+    return "";
+  }
+  if (u.L || u.R) return "テーブル1は半分ずつ使っているので、全部は使えません。左半分か右半分を選んでください。";
+  return "";
+}
+function renderT1HalfButton(h){
+  const b = document.createElement("button");
+  b.type = "button";
+  const u = t1HalvesInUse();
+  b.className = "seat t1half" + ((seat === "T1" && seatHalf === h) ? " on" : "") + (u[h] ? " t1halfbusy" : "");
+  b.dataset.seat = "T1"; b.dataset.half = h;
+  b.innerHTML = "テーブル1<small>" + halfName(h) + "</small><small>" + (u[h] ? "使用中" : "空き") + "</small>";
+  b.onclick = () => {
+    if (togetherMode) { const info = document.getElementById("togetherHint"); if (info) info.textContent = "テーブル1は半分ずつ使っているので、一緒にはできません。"; return; }
+    seat = "T1"; seatHalf = h;
+    renderSeats(); renderCart();
+    const info = document.getElementById("seatResInfo");
+    if (info) info.textContent = "テーブル1 " + halfName(h) + "（2名まで）を選びました。";
+  };
+  return b;
+}
+function renderT1HalfChoice(){
+  const anchor = document.getElementById("seatResInfo");
+  if (!anchor) return;
+  let box = document.getElementById("t1HalfChoice");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "t1HalfChoice";
+    box.className = "t1halfchoice";
+    anchor.parentNode.insertBefore(box, anchor);
+  }
+  const split = t1IsSplit();
+  const show = !togetherMode && (seat === "T1" || split);
+  box.style.display = show ? "" : "none";
+  if (!show) { box.innerHTML = ""; return; }
+  box.innerHTML = "";
+  const lab = document.createElement("span");
+  lab.className = "t1halflabel";
+  lab.textContent = "テーブル1：";
+  box.appendChild(lab);
+  [["", "全部"], ["L", "左半分"], ["R", "右半分"]].forEach(([h, txt]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "mini t1halfbtn" + ((seat === "T1" && seatHalf === h) ? " on" : "");
+    b.dataset.half = h || "all";
+    b.textContent = txt;
+    b.onclick = () => {
+      seat = "T1"; seatHalf = h;
+      renderSeats(); renderCart();
+      const info = document.getElementById("seatResInfo");
+      const msg = t1LunchBlockReason(h, 1);
+      if (info) info.textContent = msg || (h ? "テーブル1 " + halfName(h) + "（2名まで）を選びました。" : "テーブル1 全部を選びました。");
+    };
+    box.appendChild(b);
+  });
 }
 function renderSeats(){
   const t = document.getElementById("tables");
   const c = document.getElementById("counters");
   t.innerHTML = "";
   c.innerHTML = "";
-  tables.forEach(s => t.appendChild(renderSeatButton(s, false)));
+  tables.forEach(s => {
+    if (s.id === "T1" && t1IsSplit()) { t.appendChild(renderT1HalfButton("L")); t.appendChild(renderT1HalfButton("R")); return; }
+    t.appendChild(renderSeatButton(s, false));
+  });
+  renderT1HalfChoice();
   counters.forEach(s => c.appendChild(renderSeatButton(s, true)));
   const to = document.getElementById("takeouts");
   if (to) {
@@ -2187,7 +2285,7 @@ function unpaidGroups(){
   const open = state.orders.filter(o => !o.paid);
   const map = new Map();
   open.forEach(o => {
-    const ids = groupOf(o.seat);
+    const ids = billIdsOf(o);
     const key = groupKey(ids);
     if (!map.has(key)) map.set(key, {key, ids, orders:[], people:0, total:0});
     const g = map.get(key);
@@ -2213,7 +2311,7 @@ function billGroupKeyOfSelection(sel){
   if (!sel) return null;
   if (sel.type === "group") return sel.key;
   const o = state.orders.find(x => x.id === sel.id);
-  return o ? groupKey(groupOf(o.seat)) : null;
+  return o ? groupKey(billIdsOf(o)) : null;
 }
 function closeAllBills(){
   openBills.clear();
@@ -2337,7 +2435,7 @@ function renderBills(){
 }
 function orderPicked(o){
   if (!selectedBill) return false;
-  if (selectedBill.type === "group") return !o.paid && groupOf(o.seat).slice().sort().join("+") === selectedBill.key;
+  if (selectedBill.type === "group") return !o.paid && billIdsOf(o).slice().sort().join("+") === selectedBill.key;
   return selectedBill.id === o.id;
 }
 function renderLog(){
@@ -2390,7 +2488,7 @@ function payOneItem(next, orderId, index, method){
   const o = next.orders.find(x => x.id === orderId && !x.paid);
   if (!o || !o.items[index]) return;
   const item = o.items[index];
-  const big = groupPartySize(o.seat, next.orders) >= 5;
+  const big = groupPartySize(halfOf(o) ? "T1#" + halfOf(o) : o.seat, next.orders, halfOf(o)) >= 5;
   const reviewed = reviewQtyOf(item) > 0;
   const unitPrice = unitPriceAt(item, 0, big);
   const unit = {name:item.name, price:unitPrice, basePrice:item.price, qty:1, served: !!item.served};
@@ -2414,6 +2512,7 @@ function payOneItem(next, orderId, index, method){
     paid: true,
     pay: method
   };
+  if (halfOf(o)) paidOrder.half = halfOf(o); // T-71
   if (!finished) o.people = 0;
   next.orders.push(paidOrder);
   if (finished) next.orders = next.orders.filter(x => x.id !== o.id);
@@ -2540,6 +2639,10 @@ document.getElementById("togetherBtn").onclick = () => {
     document.getElementById("togetherHint").textContent = "一緒にする席を2つ以上選んでください。";
     return;
   }
+  if (togetherPick.includes("T1") && t1IsSplit()) {
+    document.getElementById("togetherHint").textContent = "テーブル1は半分ずつ使っているので、一緒にはできません。";
+    return;
+  }
   const merged = new Set(togetherPick);
   state.links = state.links.filter(link => {
     if (link.some(id => merged.has(id))) {
@@ -2589,9 +2692,14 @@ document.getElementById("orderBtn").onclick = () => {
   const s = takeout ? TAKEOUT_SEAT : seats.find(x => x.id===seat);
   const now = new Date();
   const oid = Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+  const useHalf = (!takeout && seat === "T1" && (seatHalf === "L" || seatHalf === "R")) ? seatHalf : "";
+  if (!takeout && seat === "T1") {
+    const msg = t1LunchBlockReason(useHalf, people);
+    if (msg) { const info = document.getElementById("seatResInfo"); if (info) info.textContent = msg; return; }
+  }
   const order = {
     id: oid,
-    seat: takeout ? "TO:" + oid : seat, seatLabel: s.label, people,
+    seat: takeout ? "TO:" + oid : seat, seatLabel: s.label + (useHalf ? " " + halfName(useHalf) : ""), people,
     items: Object.values(cart).map(i => ({...i, served:false})),
     total: cartTotal(),
     time: now.toLocaleTimeString("ja-JP", {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Tokyo"}),
@@ -2599,7 +2707,8 @@ document.getElementById("orderBtn").onclick = () => {
     partySize: people,
     paid: false, pay: null
   };
-  cart = {}; seat = null; people = 1;
+  if (useHalf) order.half = useHalf;
+  cart = {}; seat = null; seatHalf = ""; people = 1;
   renderAll();
   commit(next => {
     next.orders.push({...order, seq: next.seq++});
@@ -2636,7 +2745,7 @@ document.getElementById("paidBtn").onclick = () => {
       finalizeOrderPrices(o, next.orders);
       o.paid = true;
       o.pay = method;
-      const still = next.orders.some(x => !x.paid && x.seat === o.seat);
+      const still = next.orders.some(x => !x.paid && sameBillUnit(x, o));
       if (!still) next.links = next.links.filter(link => !link.includes(o.seat));
     });
   } else if (choice.type === "item") {
@@ -2745,7 +2854,9 @@ function resForSeat(id){ return activeRes().filter(r => resSeatsL(r).includes(id
 // 同じ席にまだ未会計の注文があれば、その着席時刻を引き継ぐ（追加注文で滞在時間がリセットされないように）
 function seatedAtForNewOrder(seatId, now){
   const ids = groupOf(seatId);
-  const starts = state.orders.filter(o => !o.paid && ids.includes(o.seat)).map(orderStartMsL).filter(x => x != null);
+  // T-71: T1 の半分への注文は、同じ半分の未会計注文の着席時刻だけを引き継ぐ
+  const h = (seatId === "T1") ? seatHalf : "";
+  const starts = state.orders.filter(o => !o.paid && ids.includes(o.seat) && (seatId !== "T1" || halfOf(o) === h)).map(orderStartMsL).filter(x => x != null);
   if (starts.length) return Math.min.apply(null, starts);
   if (pendingArrival && pendingArrival.at && (pendingArrival.seats || [pendingArrival.seat]).includes(seatId)) return pendingArrival.at;
   return now.getTime();
@@ -2854,6 +2965,8 @@ function arriveReservation(id){
   const r = reservations.find(x => x.id === id);
   if (!r) return;
   const ids = resSeatsL(r);
+  seatHalf = "";
+  if (ids.includes("T1") && t1IsSplit()) { alert("テーブル1は半分ずつ使っているので、この予約はまだご案内できません。"); return; }
   pendingArrival = {id, seat: ids[0], seats: ids, at: Date.now()};
   setReservationStatus(id, "seated", {seatedAt: pendingArrival.at});
   if (ids.length > 1) {
@@ -2868,6 +2981,7 @@ function arriveReservation(id){
     });
   }
   seat = ids[0];
+  if (pendingArrival && pendingArrival.half) seatHalf = pendingArrival.half;
   people = Math.max(1, Math.min(20, Number(r.people) || 1));
   togetherMode = false;
   closeResvModal();
@@ -3048,7 +3162,14 @@ function computeSeatStatus(){
       if (stillOpen && Date.now() - r.seatedAt < 30*60000) seatsOut[sid] = {since: r.seatedAt};
     });
   });
-  return {seats: seatsOut, links: (state.links || []).map(l => ({seats: l.filter(id => inStore.has(id))}))};
+  // T-71: T1 の半分の状況（お客様アプリの座席表用。人数・注文内容は入れない）
+  const t1Halves = {};
+  state.orders.filter(o => !o.paid && halfOf(o)).forEach(o => {
+    const st = orderStartMsL(o); const h = halfOf(o);
+    if (st == null) return;
+    if (!t1Halves[h] || st < t1Halves[h].since) t1Halves[h] = {since: st};
+  });
+  return {seats: seatsOut, links: (state.links || []).map(l => ({seats: l.filter(id => inStore.has(id))})), t1Halves};
 }
 function publishSeatStatus(){
   if (DEMO || !ALLOW_WRITE || !db || !syncReady) return;
@@ -3057,7 +3178,7 @@ function publishSeatStatus(){
   if (key === lastPublished) return;
   lastPublished = key;
   // 会計で消えた席が残らないよう、seats / links / updatedAt は丸ごと置き換える（merge:true だと入れ子の seats が統合され、消えた席が残る）。dinner・closed・resRev など他の項目はそのまま残る
-  db.collection("lunchSeatStatus").doc(DAY).set({...data, updatedAt: Date.now()}, {mergeFields:["seats","links","updatedAt"]}).catch(() => { lastPublished = ""; });
+  db.collection("lunchSeatStatus").doc(DAY).set({...data, updatedAt: Date.now()}, {mergeFields:["seats","links","updatedAt","t1Halves"]}).catch(() => { lastPublished = ""; });
 }
 function startReservationSync(){
   if (DEMO || !db) return;
@@ -3381,6 +3502,128 @@ function emptyDinnerObj(){
   return { updatedAt: 0, source: "staff", rbStatus: "unknown", manualOverride: "", manualOverrideAt: 0, seats: s };
 }
 let dinnerState = emptyDinnerObj();
+/* T-71: 夜のテーブル1の半分使い。dinner.t1Halves = {L:{status,nextResTime?}, R:{...}}。
+   半分が使われている間は dinner.seats.T1 も使用中（来店中／予約）にして、古い画面・予約判定でも T1 を空きにしない。
+   レストランボード拡張は dinner.seats を上書きするので、表示・判定は t1Halves を優先する */
+let dnT1Mode = ""; // 夜の席ボタンで操作する T1 の対象（""=全部, "L", "R"）
+function dnNormHalf(x){
+  x = (x && typeof x === "object") ? x : {};
+  const st = x.status === "busy" ? "occupied" : (x.status || "free");
+  const o = { status: (st === "occupied" || st === "reserved") ? st : "free" };
+  if (o.status === "reserved" && x.nextResTime) o.nextResTime = String(x.nextResTime);
+  return o;
+}
+function dnT1HalvesOf(d){
+  const h = d && d.t1Halves;
+  if (!h || typeof h !== "object") return null;
+  const L = dnNormHalf(h.L), R = dnNormHalf(h.R);
+  if (L.status === "free" && R.status === "free") return null;
+  return { L, R };
+}
+function dnT1Halves(){ return dnT1HalvesOf(dinnerState); }
+function dnT1CombinedStatus(hv){
+  if (!hv) return null;
+  if (hv.L.status === "occupied" || hv.R.status === "occupied") return { status: "occupied" };
+  const nx = [hv.L, hv.R].filter(x => x.status === "reserved" && x.nextResTime).map(x => x.nextResTime).sort();
+  return nx.length ? { status: "reserved", nextResTime: nx[0] } : { status: "reserved" };
+}
+// 保存前に seats.T1 を半分の状態に合わせる。merge:true なので半分をやめるときは L/R を空席で明示的に書く
+function dnSyncT1FromHalves(){
+  const hv = dnT1Halves();
+  if (hv) dinnerState.seats.T1 = dnT1CombinedStatus(hv);
+}
+function dnSetHalf(h, obj){
+  const cur = dinnerState.t1Halves && typeof dinnerState.t1Halves === "object" ? dinnerState.t1Halves : {};
+  dinnerState.t1Halves = { L: dnNormHalf(cur.L), R: dnNormHalf(cur.R) };
+  dinnerState.t1Halves[h] = obj;
+  const hv = dnT1Halves();
+  if (hv) dinnerState.seats.T1 = dnT1CombinedStatus(hv);
+  else { dinnerState.seats.T1 = { status: "free" }; dnStaffHeldIds = (dnStaffHeldIds || []).filter(x => x !== "T1"); }
+}
+function dnHalfTap(h){
+  const hv = dnT1Halves() || { L: {status:"free"}, R: {status:"free"} };
+  const cur = hv[h];
+  const nextSt = cur.status === "free" ? "occupied" : (cur.status === "occupied" ? "reserved" : "free");
+  const o = { status: nextSt };
+  if (nextSt === "reserved") {
+    const tmEl = document.getElementById("dnResTime") || document.getElementById("dinnerResTime");
+    const tm = ((tmEl && tmEl.value) || "").trim();
+    if (/^\d{1,2}:\d{2}$/.test(tm)) o.nextResTime = tm;
+  }
+  dnSetHalf(h, o);
+}
+function dnHalfLabel(x){ return x.status === "occupied" ? "来店中" : (x.status === "reserved" ? ("予約" + (x.nextResTime ? " " + x.nextResTime : "")) : "空席"); }
+
+/* T-71: 夜の T1 半分の表示と操作（夜専用画面と夜モーダル共通） */
+function dnT1WholeBusy(){
+  if (dnT1Halves()) return false;
+  const x = dnStaffSeatShown("T1");
+  return x.status !== "free";
+}
+function dnMakeHalfBtn(h, cls){
+  const hv = dnT1Halves() || { L:{status:"free"}, R:{status:"free"} };
+  const x = hv[h];
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = cls + " st-" + x.status + " t1half";
+  b.dataset.seat = "T1"; b.dataset.half = h;
+  b.innerHTML = "T1<small class=\"dcap\">" + (h === "L" ? "左半分" : "右半分") + "</small><small>" + dnHalfLabel(x) + "</small>";
+  b.onclick = () => {
+    dnHalfTap(h);
+    dnT1Mode = h;
+    dinnerState.source = "staff";
+    dinnerState.updatedAt = Date.now();
+    saveDinnerState().then(() => { const stEl = document.getElementById("dnSaveState"); if (stEl && DEMO) stEl.textContent = "デモ保存しました（本番には書き込みません）"; });
+  };
+  return b;
+}
+function dnRenderT1Choice(gridId){
+  const grid = document.getElementById(gridId);
+  if (!grid) return;
+  const cid = gridId + "T1Choice";
+  let box = document.getElementById(cid);
+  if (!box) {
+    box = document.createElement("div");
+    box.id = cid;
+    box.className = "t1halfchoice";
+    grid.parentNode.insertBefore(box, grid.nextSibling);
+  }
+  const hv = dnT1Halves();
+  box.innerHTML = "";
+  const lab = document.createElement("span");
+  lab.className = "t1halflabel";
+  lab.textContent = "テーブル1の操作：";
+  box.appendChild(lab);
+  const mode = hv ? (dnT1Mode || "L") : dnT1Mode;
+  [["", "全部"], ["L", "左半分"], ["R", "右半分"]].forEach(([h, txt]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "mini t1halfbtn" + (mode === h ? " on" : "");
+    b.dataset.half = h || "all";
+    b.textContent = txt;
+    b.onclick = () => {
+      const st = document.getElementById("dnSaveState") || document.getElementById("dinnerSaveState");
+      if (h && dnT1WholeBusy()) { if (st) st.textContent = "テーブル1は全部使っているので、半分にはできません。"; return; }
+      if (!h && hv) {
+        // 全部に戻す：両方の半分が空いていれば1つのテーブルに戻す
+        if (hv.L.status === "free" && hv.R.status === "free") { dinnerState.t1Halves = { L:{status:"free"}, R:{status:"free"} }; }
+        else { if (st) st.textContent = "半分を使っている間は全部に戻せません。左右とも空席にしてください。"; return; }
+      }
+      if (h && !hv) {
+        // 全部が空席のとき、半分使いを始める（まだ何も使用中にしない）
+        /* 保存しない（両方空いていれば1つのテーブル表示のまま） */
+      }
+      dnT1Mode = h;
+      renderDinnerModal();
+    };
+    box.appendChild(b);
+  });
+  const note = document.createElement("span");
+  note.className = "muted";
+  note.style.fontSize = "12px";
+  note.textContent = hv ? "半分のボタンを押すと 空席 → 来店中 → 予約あり と変わります" : (dnT1Mode ? "テーブル1のボタンを押すと、選んだ半分が 空席 → 来店中 → 予約あり と変わります" : "半分にするときは左半分か右半分を押してください");
+  box.appendChild(note);
+}
 let dnStaffHeldIds = []; // T-67: スタッフが手動で来店中にした席（lunchSeatStatus/{DAY}.dinnerStaffSeatedIds。配列は保存時に丸ごと置き換わる）
 let siteNewsItems = DEFAULT_SITE_NEWS.slice();
 
@@ -3394,7 +3637,8 @@ function normDinnerData(raw){
   base.manualOverrideAt = raw.manualOverrideAt || 0;
   const rs = raw.seats || {};
   if (rs.T3 && typeof rs.T3 === "object") base.seats.T3 = rs.T3;
-  if (Array.isArray(raw.rbSlots)) base.rbSlots = raw.rbSlots; // T-67: keep RB slots (incl. arrived) on staff save // 拡張機能が書いたT3は消さずに保持（夜は表示しない）
+  if (Array.isArray(raw.rbSlots)) base.rbSlots = raw.rbSlots;
+  if (raw.t1Halves && typeof raw.t1Halves === "object") base.t1Halves = { L: dnNormHalf(raw.t1Halves.L), R: dnNormHalf(raw.t1Halves.R) }; // T-71 // T-67: keep RB slots (incl. arrived) on staff save // 拡張機能が書いたT3は消さずに保持（夜は表示しない）
   DINNER_SEAT_IDS.forEach(id => {
     const x = rs[id] || {};
     const st = x.status === "busy" ? "occupied" : (x.status || "free");
@@ -3407,12 +3651,14 @@ function normDinnerData(raw){
 // T-67: スタッフが手動で「来店中」にした席は dinner.staffSeated に記録する（拡張機能は dinner.seats を上書きするが staffSeated は触らない）
 function dnStaffHeld(id){ return Array.isArray(dnStaffHeldIds) && dnStaffHeldIds.includes(id); }
 function dnStaffSeatShown(id){
+  if (id === "T1") { const hv = dnT1Halves(); if (hv) return dnT1CombinedStatus(hv); }
   const x = dinnerState.seats[id] || { status: "free" };
   if (x.status !== "occupied" && dnStaffHeld(id)) return { status: "occupied", nextResTime: x.nextResTime || "" };
   return x;
 }
 function dnStaffApplySeatTap(id){
   if (!Array.isArray(dnStaffHeldIds)) dnStaffHeldIds = [];
+  if (id === "T1" && dinnerState.t1Halves) dinnerState.t1Halves = { L:{status:"free"}, R:{status:"free"} }; // T-71: 全部の操作に戻したら半分を消す（merge のため明示）
   const raw = dinnerState.seats[id] || { status: "free" };
   const shown = dnStaffSeatShown(id);
   if (shown.status === "occupied" && raw.status !== "occupied") {
@@ -3482,7 +3728,8 @@ function renderDinnerModal(){
     const stLbl = x.status === "occupied" ? "来店中" : (x.status === "reserved" ? ("予約" + (x.nextResTime ? " " + x.nextResTime : "")) : "空席");
     b.innerHTML = DINNER_LABELS[id] + "<small>" + stLbl + "</small>";
     b.onclick = () => {
-      dnStaffApplySeatTap(id);
+      if (id === "T1" && (dnT1Mode === "L" || dnT1Mode === "R") && !dnT1WholeBusy()) { dnHalfTap(dnT1Mode); }
+      else dnStaffApplySeatTap(id);
       dinnerState.source = "staff";
       dinnerState.updatedAt = Date.now();
       saveDinnerState();
@@ -3493,13 +3740,19 @@ function renderDinnerModal(){
   const cg = document.getElementById("dinnerCountersGrid");
   if (tg && cg) {
     tg.innerHTML = "";
-    DINNER_SEAT_IDS.slice(0,3).forEach(id => tg.appendChild(makeSeatBtn(id)));
+    DINNER_SEAT_IDS.slice(0,3).forEach(id => {
+      if (id === "T1" && dnT1Halves()) { tg.appendChild(dnMakeHalfBtn("L", "dseat-btn")); tg.appendChild(dnMakeHalfBtn("R", "dseat-btn")); return; }
+      tg.appendChild(makeSeatBtn(id));
+    });
+    dnRenderT1Choice("dinnerTablesGrid");
     cg.innerHTML = "";
     DINNER_SEAT_IDS.slice(3).forEach(id => cg.appendChild(makeSeatBtn(id)));
   }
 }
 
 async function saveDinnerState(){
+  dnSyncT1FromHalves(); // T-71
+  if (dnT1Halves()) dnStaffHeldIds = (dnStaffHeldIds || []).filter(x => x !== "T1");
   const stEl = document.getElementById("dinnerSaveState");
   renderDinnerModal();
   if (DEMO || !ALLOW_WRITE) {
@@ -3765,7 +4018,8 @@ function renderDinnerPage(){
     const stLbl = x.status === "occupied" ? "来店中" : (x.status === "reserved" ? ("予約" + (x.nextResTime ? " " + x.nextResTime : "")) : "空席");
     b.innerHTML = DINNER_LABELS[id] + "<small>" + stLbl + "</small>";
     b.onclick = () => {
-      dnStaffApplySeatTap(id);
+      if (id === "T1" && (dnT1Mode === "L" || dnT1Mode === "R") && !dnT1WholeBusy()) { dnHalfTap(dnT1Mode); }
+      else dnStaffApplySeatTap(id);
       dinnerState.source = "staff";
       dinnerState.updatedAt = Date.now();
       saveDinnerState().then(() => {
@@ -3779,7 +4033,11 @@ function renderDinnerPage(){
   const cg = document.getElementById("dnCountersGrid");
   if (tg && cg) {
     tg.innerHTML = "";
-    DINNER_SEAT_IDS.slice(0,3).forEach(id => tg.appendChild(makeDnBtn(id)));
+    DINNER_SEAT_IDS.slice(0,3).forEach(id => {
+      if (id === "T1" && dnT1Halves()) { tg.appendChild(dnMakeHalfBtn("L", "dn-seat")); tg.appendChild(dnMakeHalfBtn("R", "dn-seat")); return; }
+      tg.appendChild(makeDnBtn(id));
+    });
+    dnRenderT1Choice("dnTablesGrid");
     cg.innerHTML = "";
     DINNER_SEAT_IDS.slice(3).forEach(id => cg.appendChild(makeDnBtn(id)));
   }
@@ -5741,6 +5999,12 @@ async function setStaffDinnerResStatus(id, status){
   const target = dnStaffReservations.find(x => x.id === id);
   if (!target) return;
   const seatIds = dnStaffSeatIds(target);
+  // T-71: テーブル1を半分ずつ使っている間は、T1 を使う予約の来店・退店で半分のお客様を巻き込まない
+  if (dnStaffDate === DAY && seatIds.includes("T1") && dnT1Halves() && (status === "seated" || status === "left")) {
+    const stEl = document.getElementById("dnSaveState");
+    if (stEl) stEl.textContent = "テーブル1は半分ずつ使っています。左右とも空席にしてから、この予約の来店・退店をしてください。";
+    return;
+  }
 
   if (DEMO || !ALLOW_WRITE || !db) {
     const arr = dnStaffLoadDemo(dnStaffDate);

@@ -694,6 +694,14 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
 /* night seat picker: reserved (disabled) seats stay readable; still distinct by dashed border + muted fill */
 .dn-mseat:disabled{opacity:1;background:#1c2a24;border-style:dashed;border-color:#6b7280;color:#d1d5db}
 .dn-mseat:disabled small{color:#d1d5db}
+.seat.t1split{padding:4px}
+.seat .t1hs{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:3px}
+.seat .t1h{border-radius:6px;padding:3px 1px;border:1.5px solid #9ca3af;background:#fff;color:#111}
+.seat .t1h.busy{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.seat .t1h.reserved{background:#fef3c7;border-color:#d97706;color:#92400e}
+.seat .t1h .hn{font-size:10px;font-weight:900}
+.seat .t1h .st{font-size:11px;font-weight:900}
+.seat .t1h .sub{font-size:10px}
 </style>
 </head>
 <body>
@@ -1288,7 +1296,7 @@ function startData(){
   const ref = db.collection("lunchSeatStatus").doc(DAY);
   ref.onSnapshot(s => {
     store.statusMissing = !s.exists;
-    store.status = s.exists ? {seats: s.data().seats || {}, links: s.data().links || [], closed: !!s.data().closed, closedMessage: s.data().closedMessage || "", dinner: s.data().dinner || null} : {seats:{}, links:[], dinner: null};
+    store.status = s.exists ? {seats: s.data().seats || {}, links: s.data().links || [], closed: !!s.data().closed, closedMessage: s.data().closedMessage || "", dinner: s.data().dinner || null, t1Halves: s.data().t1Halves || null} : {seats:{}, links:[], dinner: null};
     dnStaffHeldIdsDay = (s.exists && Array.isArray(s.data().dinnerStaffSeatedIds)) ? s.data().dinnerStaffSeatedIds : [];
     badge.textContent = s.exists ? "リアルタイム" : "準備中";
     store.emit();
@@ -1302,6 +1310,23 @@ function startData(){
 }
 
 /* ===================== 席の状態計算 ===================== */
+/* T-71: テーブル1の半分使い。t1Halves に半分があれば分割表示。予約判定では seats.T1 が使用中なので T1 は空かない */
+function t1LunchHalfSince(){
+  const hv = (store.status || {}).t1Halves;
+  if (!hv || typeof hv !== "object") return null;
+  const a = [hv.L, hv.R].filter(o => o && typeof o.since === "number").map(o => o.since);
+  return a.length ? { since: Math.min.apply(null, a) } : null;
+}
+function t1LunchHalvesShown(){
+  const st = store.status || {};
+  const hv = st.t1Halves;
+  if (!hv || typeof hv !== "object") return null;
+  const L = hv.L && typeof hv.L.since === "number" ? hv.L : null;
+  const R = hv.R && typeof hv.R.since === "number" ? hv.R : null;
+  if (!L && !R) return null;
+  if (!st.seats || !st.seats.T1) return null;
+  return { L, R };
+}
 function activeReservations(){
   return store.reservations.filter(r => (r.status || "booked") === "booked");
 }
@@ -1331,6 +1356,13 @@ function renderSeats(){
     const el = document.createElement("div");
     el.className = "seat " + x.state;
     el.dataset.seat = s.id;
+    const hv = (s.id === "T1") ? t1LunchHalvesShown() : null;
+    if (hv) {
+      el.classList.add("t1split");
+      const cell = h => { const o = hv[h]; const cls = o ? "busy" : "free"; const mins = o ? Math.max(0, Math.floor((Date.now() - o.since)/60000)) : 0; return '<div class="t1h ' + cls + '"><div class="hn">' + (h === "L" ? "左半分" : "右半分") + '</div><div class="st">' + (o ? "滞在中" : "空き") + '</div>' + (o ? '<div class="sub">' + mins + '分</div>' : '') + '</div>'; };
+      el.innerHTML = '<div class="nm">' + esc(s.label) + '</div><div class="t1hs">' + cell("L") + cell("R") + '</div>' + (x.next ? '<span class="tag">予約 ' + esc(x.next.time) + '〜</span>' : '');
+      return el;
+    }
     let body = "";
     if (x.state === "busy") {
       body = '<div class="st">滞在中</div><div class="sub">' + x.mins + '分</div>';
@@ -1421,7 +1453,7 @@ function seatFreeAt(id, t, now, ignoreResId){
   const ids = new Set([id]);
   linksArr().forEach(l => { if (l.includes(id)) l.forEach(x => ids.add(x)); });
   for (const sid of ids) {
-    const occ = st.seats[sid];
+    const occ = st.seats[sid] || (sid === "T1" ? t1LunchHalfSince() : null);
     if (occ) {
       const freeFrom = msToMin(occ.since) + CFG.stayMin;
       if (t < freeFrom) return false;
@@ -2207,12 +2239,25 @@ function normDinnerSeat(raw){
   };
 }
 
+/* T-71: 夜のテーブル1の半分使い（dinner.t1Halves）。半分が使われていれば T1 は使用中扱い（拡張が seats.T1 を空席にしても） */
+function dnT1HalvesOf(dinner){
+  const h = dinner && dinner.t1Halves;
+  if (!h || typeof h !== "object") return null;
+  const n = x => { const st = x && (x.status === "busy" ? "occupied" : x.status); return { status: (st === "occupied" || st === "reserved") ? st : "free", nextResTime: (x && x.nextResTime) || "" }; };
+  const L = n(h.L), R = n(h.R);
+  if (L.status === "free" && R.status === "free") return null;
+  return { L, R };
+}
+function dnT1HalvesToday(){ return dnT1HalvesOf((store.status && store.status.dinner) || null); }
 function getDinnerSummary(){
   const dinner = (store.status && store.status.dinner) || null;
   const seatsMap = (dinner && dinner.seats) || {};
   let free = 0, occ = 0, res = 0, tablesFree = 0, countersFree = 0;
   DINNER_SEATS.forEach((s, idx) => {
     const info = normDinnerSeat(seatsMap[s.id]);
+    const hvS = s.id === "T1" ? dnT1HalvesOf(dinner) : null;
+    if (hvS && (hvS.L.status === "occupied" || hvS.R.status === "occupied")) { occ++; return; }
+    if (hvS) { res++; return; }
     if (info.status === "occupied" || dnIsSeatOccupiedNow(s.id, DAY, dinner, dnTodayResList())) occ++;
     else if (info.status === "reserved") res++;
     else {
@@ -2263,6 +2308,16 @@ function renderDinner(){
     let x = normDinnerSeat(info.seatsMap[s.id]);
     // T-67: アプリ側だけ来店中（seated）・スタッフ手動来店中の席も「来店中」と出す
     if (x.status !== "occupied" && dnIsSeatOccupiedNow(s.id, DAY, info.dinner, dnTodayResList())) x = { status: "occupied", nextResTime: x.nextResTime };
+    const hv = s.id === "T1" ? dnT1HalvesOf(info.dinner) : null;
+    if (hv) {
+      const el = document.createElement("div");
+      const anyOcc = hv.L.status === "occupied" || hv.R.status === "occupied" || x.status === "occupied";
+      el.className = "seat t1split " + (anyOcc ? "busy" : "reserved");
+      el.dataset.seat = "T1";
+      const cell = h => { const y = hv[h]; const c = y.status === "occupied" ? "busy" : (y.status === "reserved" ? "reserved" : "free"); const t = y.status === "occupied" ? "来店中" : (y.status === "reserved" ? "予約あり" : "空き"); return '<div class="t1h ' + c + '"><div class="hn">' + (h === "L" ? "左半分" : "右半分") + '</div><div class="st">' + t + '</div>' + (y.status === "reserved" && y.nextResTime ? '<div class="sub">' + esc(y.nextResTime) + '〜</div>' : '') + '</div>'; };
+      el.innerHTML = '<div class="nm">' + esc(s.label) + '</div><div class="t1hs">' + cell("L") + cell("R") + '</div>';
+      return el;
+    }
 
     const cls = x.status === "occupied" ? "busy" : (x.status === "reserved" ? "reserved" : "free");
     const el = document.createElement("div");
@@ -2672,6 +2727,7 @@ function dnRbOnlyNotArrived(seatId, dinner){
    来店中の席は、その営業日の残りの枠をすべて予約不可にする */
 function dnIsSeatOccupiedNow(seatId, date, dinner, reservations){
   if (date !== DAY) return false;
+  if (seatId === "T1") { const hv = dnT1HalvesOf(dinner) || dnT1HalvesToday(); if (hv && (hv.L.status === "occupied" || hv.R.status === "occupied")) return true; }
   if (dnStaffHeldIdsToday().includes(seatId)) return true;
   if ((reservations || []).some(r => (r.status || "booked") === "seated" && dnSeatIdsOf(r).includes(seatId))) return true;
   return dnRbSeatArrived(seatId, dinner);
@@ -2711,6 +2767,19 @@ function dnIsSeatFree(seatId, date, timeStr){
   const tMin = hm2min(timeStr);
   if (tMin == null) return false;
   const dateDinner = dnDinnerDataFor(date);
+  // T-71: 半分が来店中なら T1 は残り全部の枠で不可。半分が予約なら その時刻の前後2時間は不可
+  if (seatId === "T1") {
+    const hv = dnT1HalvesOf(dateDinner);
+    if (hv) {
+      const hs = [hv.L, hv.R];
+      if (hs.some(x => x.status === "occupied")) return false;
+      for (const x of hs) {
+        if (x.status !== "reserved") continue;
+        const rMin = hm2min(x.nextResTime);
+        if (rMin == null || Math.abs(tMin - rMin) < DN_OVERLAP_MIN) return false;
+      }
+    }
+  }
 
   // 0. T-67: 当日来店中の席は、この営業日の残りの枠をすべて塞ぐ
   if (date === DAY && dnIsSeatOccupiedNow(seatId, date, dateDinner, dnTodayResList())) return false;
