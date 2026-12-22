@@ -2627,9 +2627,117 @@ function renderCart(){
   renderCartList();
   document.getElementById("orderBtn").disabled = !seat || !lines.length || togetherMode;
 }
+/* ===================== 来店人数の数え方（追加注文で1人多く数えない） =====================
+ 注文ごとの people を足すと、来店中の席への追加注文（人数は最初の1のまま）も1名として数えられてしまう。
+ 1組（同じ席・T1の半分・「一緒」にした席のまとまり、着席から会計まで）につき1回だけ数える。
+ ・会計済みの注文だけ数える（取り消した注文はデータから消えるので数えない）。テイクアウトはこれまで通り注文ごとの人数を足す
+ ・同じ席（T1の半分は half ごと）で seatedAt（着席時刻）が同じ注文は同じ組。追加注文は着席時刻を引き継ぐので同じ組になる
+ ・seatedAt が無い古いデータは、同じ席の前の注文がまだ会計途中だった時刻（品ごとの会計で作られた記録の id の時刻）より前に
+   入った注文を追加注文とみなす
+ ・1品ずつ会計すると人数は最初の記録に残り、残りは people:0 になるので、同じ注文（同じ seq）の people を足して戻す
+ ・組の人数は最初の注文の人数。追加注文の人数がそれより大きければ、人数を増やした（あとから合流）とみなして大きい方を使う
+ ・違う席どうしで seatedAt が同じなら「一緒」にした席（または複数席の予約）なので1組として、席ごとの人数を足す
+ 保存データは書き換えず、表示するときに数え直すので過去の日にも効く
+======================================================================================= */
+function gcNum(x){ const n = Number(x); return Number.isFinite(n) ? n : 0; }
+function gcIdMs(o){ const n = Number(String(o.id || "").split("-")[0]); return (Number.isFinite(n) && n > 1e12) ? n : null; }
+function gcSeated(o){ const n = Number(o.seatedAt); return (o.seatedAt != null && o.seatedAt !== "" && Number.isFinite(n) && n > 0) ? n : null; }
+function gcHalf(o){ return (o && o.seat === "T1" && (o.half === "L" || o.half === "R")) ? o.half : ""; }
+function gcIsTakeout(o){ return o.seat === "TO" || String(o.seat || "").indexOf("TO:") === 0; }
+function gcOrderStart(o){
+  const t = hm2minL(o.time);
+  const idm = gcIdMs(o);
+  const dayStr = idm != null ? new Date(idm).toLocaleDateString("sv-SE", {timeZone:"Asia/Tokyo"}) : DAY;
+  const tm = t == null ? null : Date.parse(dayStr + "T00:00:00+09:00") + t*60000;
+  if (tm == null) return idm;
+  if (idm == null) return tm;
+  return (idm >= tm && idm < tm + 60000) ? idm : tm; // id が会計時刻になっている記録は注文時刻（分）を使う
+}
+function lunchGuestParties(orders){
+  const paid = (orders || []).filter(o => o && o.paid);
+  const parties = [];
+  // テイクアウト：これまで通り、注文（同じ seq の分割会計はまとめる）ごとの人数
+  const to = new Map();
+  paid.filter(gcIsTakeout).forEach(o => {
+    const k = o.seat + "|" + o.seq;
+    if (!to.has(k)) to.set(k, {units:[o.seat], takeout:true, people:0, orders:[]});
+    const p = to.get(k); p.people += gcNum(o.people); p.orders.push(o);
+  });
+  // 店内：席（T1の半分ごと）ごとに、注文（seq）単位にまとめる
+  const units = new Map();
+  paid.filter(o => !gcIsTakeout(o)).forEach(o => {
+    const u = o.seat + (gcHalf(o) ? "#" + gcHalf(o) : "");
+    if (!units.has(u)) units.set(u, new Map());
+    const m = units.get(u);
+    const k = String(o.seq);
+    if (!m.has(k)) m.set(k, {unit:u, seq:gcNum(o.seq), recs:[], people:0, seated:null, start:null, last:null});
+    const g = m.get(k);
+    g.recs.push(o);
+    g.people += gcNum(o.people);
+    const sa = gcSeated(o); if (sa != null && (g.seated == null || sa < g.seated)) g.seated = sa;
+    const st = gcOrderStart(o); if (st != null && (g.start == null || st < g.start)) g.start = st;
+    const im = gcIdMs(o); if (im != null && (g.last == null || im > g.last)) g.last = im;
+  });
+  const sessions = [];
+  units.forEach((m, u) => {
+    const list = Array.from(m.values()).sort((a,b) => a.seq - b.seq);
+    const ss = [];
+    list.forEach(g => {
+      let host = null;
+      for (const s of ss) {
+        if (g.seated != null && s.seatings.has(g.seated)) { host = s; break; }
+      }
+      if (!host && g.seated == null) {
+        // 古いデータ（seatedAt なし）：前の注文がまだ会計途中だった（あとから品ごとの会計の記録がある）なら追加注文
+        for (const s of ss) {
+          if (g.start != null && s.lastSeen != null && g.start < s.lastSeen && s.lastSeen - s.startMax > 60000) { host = s; break; }
+        }
+      }
+      if (!host) {
+        host = {unit:u, orders:[], seatings:new Set(), lastSeen:null, startMax:null};
+        ss.push(host);
+      }
+      host.orders.push(g);
+      if (g.seated != null) host.seatings.add(g.seated);
+      if (g.last != null && (host.lastSeen == null || g.last > host.lastSeen)) host.lastSeen = g.last;
+      if (g.start != null && (host.startMax == null || g.start > host.startMax)) host.startMax = g.start;
+    });
+    ss.forEach(s => {
+      let people = s.orders[0].people;
+      s.orders.slice(1).forEach(g => { if (g.people > people) people = g.people; }); // 追加注文で人数を増やしたとき
+      sessions.push({units:[u], people, seatings:s.seatings, orders:s.orders, takeout:false});
+    });
+  });
+  // 違う席で同じ seatedAt → 「一緒」にした席・複数席の予約。1組にまとめて席ごとの人数を足す
+  const parent = sessions.map((_, i) => i);
+  const find = i => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+  const bySeat = new Map();
+  sessions.forEach((s, i) => s.seatings.forEach(sa => {
+    if (!bySeat.has(sa)) bySeat.set(sa, []);
+    bySeat.get(sa).push(i);
+  }));
+  bySeat.forEach(idx => {
+    for (let a = 0; a < idx.length; a++) for (let b = a + 1; b < idx.length; b++) {
+      const x = sessions[idx[a]], y = sessions[idx[b]];
+      if (x.units[0].split("#")[0] === y.units[0].split("#")[0]) continue; // 同じ席（左右の半分を含む）はまとめない
+      parent[find(idx[a])] = find(idx[b]);
+    }
+  });
+  const merged = new Map();
+  sessions.forEach((s, i) => {
+    const r = find(i);
+    if (!merged.has(r)) merged.set(r, {units:[], people:0, takeout:false, sessions:[]});
+    const m = merged.get(r);
+    m.units.push(s.units[0]); m.people += s.people; m.sessions.push(s);
+  });
+  return Array.from(to.values()).concat(Array.from(merged.values()));
+}
+function lunchGuestCount(orders){
+  return lunchGuestParties(orders).reduce((s,p) => s + p.people, 0);
+}
 function summaryText(){
   const paid = state.orders.filter(o => o.paid);
-  const guests = paid.reduce((s,o)=>s+o.people,0);
+  const guests = lunchGuestCount(state.orders);
   const counts = {};
   let cash = 0, paypay = 0, dbarai = 0;
   paid.forEach(o => {
