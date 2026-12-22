@@ -671,6 +671,17 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
 .dn-policy-check.on{border-color:#22c55e;background:#06210f}
 .dn-policy-need{margin-top:8px;font-size:12.5px;font-weight:800;color:#fde68a;text-align:center}
 .dn-policy-need.ok{color:#86efac}
+/* T-68: 夜予約 ②キャンセルポリシー 折りたたみ（最初は閉じておく） */
+.dn-policy-fold{margin:0}
+.dn-policy-fold-sum{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding-top:6px;padding-bottom:6px;margin-bottom:0;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+.dn-policy-fold-sum::-webkit-details-marker{display:none}
+.dn-policy-fold-sum::marker{content:""}
+.dn-policy-fold-sum:focus-visible{outline:2px solid #f5c518;outline-offset:2px;border-radius:4px}
+.dn-policy-fold-hint{flex:0 0 auto;font-size:12px;font-weight:800;color:#fde68a;border:1px solid rgba(245,197,24,.6);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.dn-policy-fold-open{display:none}
+.dn-policy-fold[open] .dn-policy-fold-open{display:inline}
+.dn-policy-fold[open] .dn-policy-fold-closed{display:none}
+.dn-policy-fold[open] .dn-policy-fold-sum{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -985,14 +996,18 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
           <p>当店は全席喫煙可能店であり、分煙は一切行っておりません。法令および店舗方針により、<b>20歳未満（未成年）の方のご入店は一切お断りしております</b>（保護者同伴の場合も入店不可）。ご来店時に未成年の方が含まれる場合、入店をお断りいたします。</p>
         </div>
         <div class="dn-policy-sec">
-          <div class="dn-policy-h">② キャンセルポリシー</div>
-          <p>ドタキャン・無断キャンセル防止のため、ご予約確定後のキャンセルには以下のキャンセル料を<b>必ずご請求いたします</b>。</p>
+          <details class="dn-policy-fold" id="dnPolicyFold">
+          <summary class="dn-policy-h dn-policy-fold-sum" aria-expanded="false"><span>② キャンセルポリシー</span><span class="dn-policy-fold-hint" aria-hidden="true"><span class="dn-policy-fold-closed">タップして開く ▼</span><span class="dn-policy-fold-open">閉じる ▲</span></span></summary>
+          <div class="dn-policy-fold-body">
+          <p>当日キャンセル・無断キャンセル防止のため、ご予約確定後のキャンセルには以下のキャンセル料を<b>必ずご請求いたします</b>。</p>
           <ul class="dn-policy-fees">
             <li><span>3日前まで</span><b>1,000円 × 人数</b></li>
             <li><span>前日まで（2日前〜前日）</span><b>3,000円 × 人数</b></li>
             <li class="worst"><span>当日キャンセル・無断キャンセル</span><b>10,000円 × 人数</b></li>
           </ul>
           <p class="dn-policy-strict">※無断キャンセルや悪質なキャンセルにつきましては、ご入力いただいた氏名・電話番号・メールアドレスをもとに厳正に対処・請求させていただきます。</p>
+          </div>
+          </details>
         </div>
         <div class="dn-policy-checks">
           <label class="dn-policy-check"><input type="checkbox" id="dnAgreeMinor" required><span>喫煙可能店（分煙なし）のため、<b>20歳未満（未成年）は入店不可</b>であることを理解・承諾しました。</span></label>
@@ -1569,6 +1584,15 @@ function v19ValidEmail(v){
   const t = String(v || "").trim();
   return t.length <= 80 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t);
 }
+// T-68: ②キャンセルポリシーの開閉状態を aria-expanded に反映
+(function(){
+  const fold = document.getElementById("dnPolicyFold");
+  if (!fold) return;
+  const sum = fold.querySelector("summary");
+  const sync = () => { if (sum) sum.setAttribute("aria-expanded", fold.open ? "true" : "false"); };
+  fold.addEventListener("toggle", sync);
+  sync();
+})();
 function dnPolicyAgreed(){
   const a = document.getElementById("dnAgreeMinor"), b = document.getElementById("dnAgreeCancel");
   return !!(a && b && a.checked && b.checked);
