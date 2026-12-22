@@ -1591,15 +1591,24 @@ document.getElementById("resSubmit").onclick = async () => {
       id = pubRef.id;
       seatsSel = await db.runTransaction(async tx => {
         const stSnap = await tx.get(pub);
-        const rsSnap = await tx.get(pub.collection("reservations"));
+        // v28: トランザクションではドキュメントしか get できないため、予約一覧は通常の読み取り（サーバー）で取得する。
+        // 再試行のたびにこの関数が最初から実行されるので、毎回最新の一覧を読み直す。
+        const rsSnap = await pub.collection("reservations").get({source:"server"});
         const prevStatus = store.status, prevRes = store.reservations;
-        store.status = stSnap.exists ? {seats: stSnap.data().seats || {}, links: stSnap.data().links || [], closed: !!stSnap.data().closed, closedMessage: stSnap.data().closedMessage || ""} : {seats:{}, links:[]};
-        if (store.status.closed) { store.status = prevStatus; store.reservations = prevRes; throw new Error("closed"); }
-        store.reservations = rsSnap.docs.map(d => ({id:d.id, ...d.data()}));
-        const s = choose();
-        store.status = prevStatus; store.reservations = prevRes;
+        let s = null;
+        try {
+          store.status = stSnap.exists ? {seats: stSnap.data().seats || {}, links: stSnap.data().links || [], closed: !!stSnap.data().closed, closedMessage: stSnap.data().closedMessage || ""} : {seats:{}, links:[]};
+          if (store.status.closed) throw new Error("closed");
+          store.reservations = rsSnap.docs.map(d => ({id:d.id, ...d.data()}));
+          s = choose();
+        } finally {
+          store.status = prevStatus; store.reservations = prevRes;
+        }
         if (!s) throw new Error("full");
         const base = {seat: unitKey(s), seats: s.slice(), time:pickTime, people:pickPeople, status:"booked", createdAt: Date.now()};
+        // v28: 同時予約の二重取り防止。pub を必ず更新して、同時に来た予約どうしが競合→再試行されるようにする（読み取り後に書き込む）
+        const prevRev = (stSnap.exists && typeof stSnap.data().resRev === "number") ? stSnap.data().resRev : 0;
+        tx.set(pub, {resRev: prevRev + 1, updatedAt: Date.now()}, {merge:true});
         tx.set(pubRef, base);
         tx.set(priv.doc(id), {...base, name, phone, email, cancelToken: token, source:"app"});
         return s;
@@ -1612,6 +1621,7 @@ document.getElementById("resSubmit").onclick = async () => {
     pickPeople = null; pickTime = null; pickUnit = null;
     store.emit();
   } catch (e) {
+    console.error("lunch reservation failed:", (e && e.code) || "", (e && e.message) || String(e));   // 個人情報は出さない
     showErr(e && e.message === "closed" ? "本日のランチは臨時休業のため、予約を受け付けておりません。" : e && e.message === "readonly" ? "デモのため、予約は登録しません。" : e && e.message === "full" ? "申し訳ありません、ちょうど席が埋まりました。別の時間をお選びください。" : "予約を登録できませんでした。時間をおいて再度お試しください。");
   } finally { btn.disabled = false; }
 };
