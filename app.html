@@ -705,6 +705,11 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
 .seat .t1h .hn{font-size:10px;font-weight:900}
 .seat .t1h .st{font-size:11px;font-weight:900}
 .seat .t1h .sub{font-size:10px}
+/* T-71: 半分の名前は座席名と同じ濃い太字。空いている半分は空席と同じ緑、使用中の半分は来店中と同じ色 */
+.seat .t1h .hn{color:#0b1f16;font-weight:900}
+.seat .t1h.free{background:var(--free-bg);border-color:var(--free)}
+.seat .t1h.free .st{color:#166534}
+.seat .t1h.busy .st{color:#9a3412}
 </style>
 </head>
 <body>

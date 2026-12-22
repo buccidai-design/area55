@@ -120,6 +120,10 @@ button{font:inherit;cursor:pointer}
 .seat.t1half.on{background:#0b5d3b;color:#ffffff;border-color:#0b5d3b}
 .seat.t1half small{color:inherit}
 .t1halfchoice.t1halfhold{visibility:hidden}
+/* T-71: 半分の表示を座席名と同じ濃さ・太さに。選んだ半分は濃い緑に白文字のまま */
+#tables .seat.t1half small{font-weight:900;color:#000000}
+#tables .seat.t1half.on small{color:#ffffff}
+.t1halfchoice .t1halflabel{color:#000000;font-weight:900}
 /* A: 半分の選択ボタンは押しやすい 40px 以上。テーブル1を選んでいる間は、案内を1行に縮めてボタンの下に置く */
 .t1seatbar{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:40px 26px;margin-top:0;height:66px;overflow:hidden}
 #view-staff-lunch #togetherHint{margin-top:0}
