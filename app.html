@@ -3919,7 +3919,7 @@ function calSplitCombine(rbItems, appItems){
 function calSplitStaffItems(extra, rbItems, appItems){
   const out = [];
   if (!extra || typeof extra !== "object") return out;
-  const covered = seat => rbItems.some(r => r.seatId === seat) || appItems.some(a => (a.seats || []).indexOf(seat) >= 0);
+  const covered = seat => rbItems.some(r => r.seatId === seat || (Array.isArray(r.seats) && r.seats.indexOf(seat) >= 0)) || appItems.some(a => (a.seats || []).indexOf(seat) >= 0);
   const held = Array.isArray(extra.held) ? extra.held.map(String) : [];
   const hv = extra.halves && typeof extra.halves === "object" ? extra.halves : null;
   const halfOn = hv && ["L", "R"].some(h => hv[h] && hv[h].status && hv[h].status !== "free");
@@ -3969,12 +3969,81 @@ function calSplitLedgerStaffItems(ledgerRaw, extra, rbItems, appItems){
   const base = s => (s === "T1L" || s === "T1R") ? "T1" : s;
   l.staff.forEach(e => {
     if (!e.gone || live.indexOf(e.seat) >= 0) return;
-    if (rbItems.some(r => r.seatId === base(e.seat))) return;
+    if (rbItems.some(r => r.seatId === base(e.seat) || (Array.isArray(r.seats) && r.seats.indexOf(base(e.seat)) >= 0))) return;
     out.push({ k: "staff|" + e.seat, seatId: e.seat, start: "", end: "", kind: "walk" });
   });
   return out;
 }
-function calSplitDayCounts(ledgerRaw, slots, appList, nowMs, ymd, extra){
+// ---- 来店はその日の総数（拡張 v2.2.0 の dinner.rbVisits：来店済み・会計済み・退店の全組）----
+// rbVisits がある日：来店 = rbVisits の組 ＋ 記録（calSplit.walk）の来店 ＋ スタッフ座席表だけの来店 ＋ オープン以降のアプリ予約。
+//   同じ組は1回だけ。オープン前からの予約（calSplit.pre・オープン前のアプリ予約）は予約のままで、来店には数えない。
+// rbVisits が無い日（古い拡張）：これまでどおり calSplit の数え方。
+function calSplitHasVisits(v){ return Array.isArray(v); }
+function calSplitVisitParties(visits){
+  const groups = new Map(), out = [];
+  (Array.isArray(visits) ? visits : []).forEach(v => {
+    if (!v || typeof v !== "object" || !v.seatId || !v.start) return;
+    if (v.state && ["arrived", "paid", "left"].indexOf(String(v.state)) < 0) return;
+    const it = { seatId: String(v.seatId), seats: [String(v.seatId)], start: String(v.start), end: String(v.end || ""), kind: "walk" };
+    const g = Number(v.g);
+    if (Number.isInteger(g) && g > 0) {
+      const key = "g" + g + "|" + it.start;
+      if (groups.has(key)) { const p = groups.get(key); if (p.seats.indexOf(it.seatId) < 0) p.seats.push(it.seatId); return; }
+      groups.set(key, it);
+    }
+    out.push(it);
+  });
+  return out;
+}
+function calSplitOverlapsItem(a, b){
+  const ra = calSplitItemRange(a), rb = calSplitItemRange(b);
+  return !!(ra && rb && ra[0] < rb[1] && rb[0] < ra[1]);
+}
+function calSplitDayCountsVisits(ledgerRaw, slots, appList, nowMs, ymd, extra, visits){
+  const rb = calSplitRbItems(ledgerRaw, slots, nowMs, ymd);
+  const resItems = rb.filter(x => x.kind === "res").map(x => Object.assign({}, x, { seats: [x.seatId] }));
+  const ap = calSplitAppItems(appList, ymd);
+  const appRes = ap.filter(a => a.kind !== "walk"), appWalk = ap.filter(a => a.kind === "walk");
+  // 予約（オープン前からの予約）に当たる組か
+  const isReservation = p =>
+    resItems.some(r => p.seats.indexOf(r.seatId) >= 0 && calSplitOverlapsItem(p, r)) ||
+    appRes.some(a => a.start != null && (a.seats || []).some(s => p.seats.indexOf(String(s)) >= 0) && calSplitOverlapsItem(p, { start: a.start, end: a.end }));
+  const appWalkHit = p => appWalk.some(a => a.start != null && (a.seats || []).some(s => p.seats.indexOf(String(s)) >= 0) && calSplitOverlapsItem(p, { start: a.start, end: a.end }));
+  const parties = [];
+  calSplitVisitParties(visits).forEach(p => {
+    if (isReservation(p) || appWalkHit(p)) return;
+    if (parties.some(q => q.seats.some(s => p.seats.indexOf(s) >= 0) && calSplitOverlapsItem(p, q))) return; // 同じ組の重複
+    parties.push(p);
+  });
+  // 記録（calSplit.walk）の来店で、rbVisits にも予約にも無い組（拡張が入る前に帰った組の補完など）も残す
+  rb.filter(x => x.kind === "walk").forEach(w => {
+    const p = Object.assign({}, w, { seats: [w.seatId] });
+    if (isReservation(p) || appWalkHit(p)) return;
+    if (parties.some(q => q.seats.indexOf(p.seatId) >= 0 && calSplitOverlapsItem(p, q))) return;
+    parties.push(p);
+  });
+  const walkItems = parties.map(p => ({ k: "visit|" + p.seats.join("+") + "|" + p.start, seatId: p.seats[0], seats: p.seats.slice(), start: p.start, end: p.end, kind: "walk" }));
+  const allRb = resItems.concat(walkItems);
+  const st = calSplitStaffItems(extra, allRb, ap);
+  const led = calSplitLedgerStaffItems(ledgerRaw, extra, allRb, ap);
+  return calSplitCombine(allRb.concat(st, led), ap);
+}
+// 営業日：0:00〜4:59 は前日の続き（閉店 25:00）
+function calSplitBizYmd(nowMs){
+  const jst = new Date((nowMs == null ? Date.now() : nowMs) + 9 * 3600000);
+  if (jst.getUTCHours() < 5) jst.setUTCDate(jst.getUTCDate() - 1);
+  return jst.toISOString().slice(0, 10);
+}
+function calSplitPrevYmd(ymd){
+  const d = new Date(ymd + "T12:00:00+09:00");
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
+}
+function calSplitDayCounts(ledgerRaw, slots, appList, nowMs, ymd, extra, visits){
+  if (calSplitHasVisits(visits)) {
+    try { return calSplitDayCountsVisits(ledgerRaw, slots, appList, nowMs, ymd, extra, visits); }
+    catch(e) { console.warn("rbVisits count error:", e); }
+  }
   const rb = calSplitRbItems(ledgerRaw, slots, nowMs, ymd);
   const ap = calSplitAppItems(appList, ymd);
   const st = calSplitStaffItems(extra, rb, ap);
@@ -3982,12 +4051,12 @@ function calSplitDayCounts(ledgerRaw, slots, appList, nowMs, ymd, extra){
 }
 
 // 1日分の表示件数を決める。fut=true（明日以降）は全部予約。ledger が無い日は RB 分を予約として数える（以前と同じ）
-function dnCalSplitDay(ymd, slots, ledger, appList, extra){
+function dnCalSplitDay(ymd, slots, ledger, appList, extra, visits){
   const rbN = Array.isArray(slots) ? calSplitNormSlots(slots).length : 0;
   const app = calSplitAppCounts(appList, ymd);
   if (ymd > DAY) return { res: rbN + app.res + app.walk, walk: 0 };
   try {
-    return calSplitDayCounts(ledger, slots, appList, Date.now(), ymd, extra);
+    return calSplitDayCounts(ledger, slots, appList, Date.now(), ymd, extra, visits);
   } catch(e) {
     console.warn("calSplit count error:", e);
     const rb = calSplitRbCounts(ledger, slots, Date.now(), ymd);
@@ -4006,6 +4075,9 @@ function dnCalExtraOf(dd){
 }
 function dnCalDemoLedger(ymd){
   try { const raw = localStorage.getItem("area55-demo-calsplit-" + ymd); return raw ? JSON.parse(raw) : null; } catch(e){ return null; }
+}
+function dnCalDemoVisits(ymd){
+  try { const a = JSON.parse(localStorage.getItem("area55-demo-rbvisits-" + ymd) || "null"); return Array.isArray(a) ? a : undefined; } catch(e){ return undefined; }
 }
 function dnCalDemoSlots(ymd){
   try { const raw = localStorage.getItem("area55-demo-rbslots-" + ymd); const a = raw ? JSON.parse(raw) : null; return Array.isArray(a) ? a : []; } catch(e){ return []; }
@@ -4057,8 +4129,9 @@ function dnCalBuildDemoCounts(y, m, walks){
     // T-72: デモ用の台帳・RB枠があれば、その日は分け方の計算で上書き
     const led = dnCalDemoLedger(ymd);
     const rs = dnCalDemoSlots(ymd);
-    if (led || rs.length) {
-      const c = dnCalSplitDay(ymd, rs, led, dnCalDemoApp(ymd), ymd === DAY ? dnCalExtraOf(null) : null);
+    const dv = dnCalDemoVisits(ymd);
+    if (led || rs.length || dv) {
+      const c = dnCalSplitDay(ymd, rs, led, dnCalDemoApp(ymd), ymd === DAY ? dnCalExtraOf(null) : null, dv);
       map[ymd] = c.res; walks[ymd] = c.walk;
     }
   }
@@ -4112,6 +4185,9 @@ async function loadDinnerCalendarMonth(y, m, force){
       const ymd = dnCalYmd(y, m, d);
       if (ymd >= DAY) futureDates.push(ymd);
     }
+    // 0:00〜4:59 は前の営業日の続き（閉店 25:00）。その日のアプリ予約も読む
+    const bizPrev = calSplitBizYmd() < DAY ? calSplitPrevYmd(DAY) : null;
+    if (bizPrev && bizPrev >= startYmd && bizPrev <= endYmd && futureDates.indexOf(bizPrev) < 0) futureDates.push(bizPrev);
     const subSnaps = await Promise.all(
       futureDates.map(ymd =>
         db.collection("lunchSeatStatus").doc(ymd).collection("dinnerReservations").get().catch(() => null)
@@ -4134,9 +4210,16 @@ async function loadDinnerCalendarMonth(y, m, force){
     if (DAY >= startYmd && DAY <= endYmd) {
       const dd = dayDocs[DAY] || {};
       const slots = dd.dinner && Array.isArray(dd.dinner.rbSlots) ? dd.dinner.rbSlots : [];
-      const c = dnCalSplitDay(DAY, slots, dd.calSplit || null, appBy[DAY] || [], dnCalExtraOf(dd));
+      const c = dnCalSplitDay(DAY, slots, dd.calSplit || null, appBy[DAY] || [], dnCalExtraOf(dd), dd.dinner && dd.dinner.rbVisits);
       counts[DAY] = c.res;
       walks[DAY] = c.walk;
+    }
+    if (bizPrev && bizPrev >= startYmd && bizPrev <= endYmd) {
+      const pd = dayDocs[bizPrev] || {};
+      const pslots = pd.dinner && Array.isArray(pd.dinner.rbSlots) ? pd.dinner.rbSlots : [];
+      const pc = dnCalSplitDay(bizPrev, pslots, pd.calSplit || null, appBy[bizPrev] || [], dnCalExtraOf(pd), pd.dinner && pd.dinner.rbVisits);
+      counts[bizPrev] = pc.res;
+      walks[bizPrev] = pc.walk;
     }
   } catch(e) {
     console.warn("dinner calendar load error:", e);
@@ -4183,7 +4266,8 @@ function renderDinnerCalendar(){
     const isMon = isDinnerClosed(ymd); // v24: 月曜定休＋正月休み（12/28は年末特別営業のため営業日）
     const isSun = wd === 0;
     const cnt = dnCalState.counts[ymd] || 0;
-    const wcnt = (!isPast && isToday && dnCalState.walks) ? (dnCalState.walks[ymd] || 0) : 0;
+    const bizNight = isPast && ymd === calSplitBizYmd() && ymd === calSplitPrevYmd(DAY); // 0:00〜4:59 の前営業日
+    const wcnt = (((!isPast && isToday) || bizNight) && dnCalState.walks) ? (dnCalState.walks[ymd] || 0) : 0;
     const wHtml = wcnt > 0 ? '<span class="dc-walk">来店' + wcnt + '件</span>' : '';
     const spCal = isMon ? null : getDinnerSpecialSchedule(ymd);
 
@@ -4203,15 +4287,15 @@ function renderDinnerCalendar(){
     let sub = "";
     if (isMon) {
       sub = '<span class="dc-off">休</span>';
-    } else if (!isPast && spCal && spCal.short && cnt > 0) {
+    } else if ((!isPast || bizNight) && spCal && spCal.short && cnt > 0) {
       sub = '<span class="dc-sun-note">' + spCal.short + '</span>' + (cnt > 0 || !wcnt ? '<span class="dc-res">予約' + cnt + '件</span>' : '') + wHtml;
-    } else if (!isPast && spCal && spCal.short) {
+    } else if ((!isPast || bizNight) && spCal && spCal.short) {
       sub = '<span class="dc-sun-note">' + spCal.short + '</span>' + wHtml;
-    } else if (!isPast && cnt > 0) {
+    } else if ((!isPast || bizNight) && cnt > 0) {
       sub = '<span class="dc-res">予約' + cnt + '件</span>' + wHtml;
-    } else if (!isPast && wcnt > 0) {
+    } else if ((!isPast || bizNight) && wcnt > 0) {
       sub = wHtml;
-    } else if (!isPast && isSun) {
+    } else if ((!isPast || bizNight) && isSun) {
       sub = '<span class="dc-sun-note">要相談</span>';
     }
     btn.innerHTML = '<span class="dc-day">' + d + '</span>' + sub;
