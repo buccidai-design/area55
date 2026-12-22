@@ -120,20 +120,27 @@ button{font:inherit;cursor:pointer}
 .seat.t1half.on{background:#0b5d3b;color:#ffffff;border-color:#0b5d3b}
 .seat.t1half small{color:inherit}
 .t1halfchoice.t1halfhold{visibility:hidden}
-.t1seatbar{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:26px 32px;margin-top:0;height:58px;overflow:hidden}
-#view-staff-lunch #togetherHint{margin-top:8px}
-.t1seatbar .t1halfchoice{margin:0;flex-wrap:nowrap;align-self:center;gap:5px}
-.t1seatbar .t1halfchoice .t1halfbtn{min-height:26px;padding:0 9px;font-size:13px}
+/* A: 半分の選択ボタンは押しやすい 40px 以上。テーブル1を選んでいる間は、案内を1行に縮めてボタンの下に置く */
+.t1seatbar{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:40px 26px;margin-top:0;height:66px;overflow:hidden}
+#view-staff-lunch #togetherHint{margin-top:0}
+.t1seatbar .t1halfchoice{grid-row:1;grid-column:1;justify-self:start;align-self:center;margin:0;flex-wrap:nowrap;gap:8px}
+.t1seatbar .t1halfchoice .t1halfbtn{min-height:40px;padding:2px 12px;font-size:14px}
 .t1seatbar .t1halfchoice .t1halflabel{font-size:12px}
-.t1seatbar .seatinfo{margin-top:0;align-self:center;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:4px;font-size:12px;line-height:16px;max-height:34px;overflow:hidden}
+.t1seatbar .seatinfo{grid-row:2;grid-column:1;align-self:center;margin-top:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:4px;font-size:12px;line-height:16px;max-height:26px;overflow:hidden}
+.t1seatbar .seatinfo{font-size:11px;line-height:13px}
 .t1seatbar .seatinfo .sitxt{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.t1seatbar .seatinfo .mini{padding:2px 6px;min-height:26px;font-size:12px}
+.t1seatbar .seatinfo .mini{padding:1px 6px;min-height:24px;font-size:12px}
+.t1seatbar.t1holdchoice{grid-template-rows:66px}
+.t1seatbar.t1holdchoice .seatinfo{grid-row:1;max-height:40px;font-size:13px;line-height:17px}
+.t1seatbar.t1holdchoice .seatinfo .sitxt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.t1seatbar.t1holdchoice .seatinfo .mini{padding:2px 6px;min-height:26px}
 @media (min-width:801px){
-  .t1seatbar{grid-template-rows:34px;height:34px}
-  .t1seatbar .t1halfchoice{grid-row:1;grid-column:1;justify-self:start}
-  .t1seatbar .t1halfchoice .t1halfbtn{min-height:32px}
-  .t1seatbar .seatinfo{grid-row:1;grid-column:1;justify-self:end;max-width:calc(100% - 280px);max-height:34px;font-size:13px;line-height:17px}
-  .t1seatbar.t1holdchoice .seatinfo{max-width:100%}
+  .t1seatbar{grid-template-rows:46px;height:46px}
+  .t1seatbar .t1halfchoice{grid-row:1}
+  .t1seatbar .seatinfo{grid-row:1;justify-self:end;width:calc(100% - 290px);max-height:46px;font-size:12px;line-height:15px}
+  .t1seatbar:not(.t1holdchoice) .seatinfo .sitxt{-webkit-line-clamp:3}
+  .t1seatbar .seatinfo .sitxt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .t1seatbar.t1holdchoice .seatinfo{width:100%}
 }
 .seat small{display:block;font-weight:600;font-size:11px}
 .tables{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -2138,6 +2145,12 @@ function t1ArrangeSeatInfo(){
   if (!span) { span = document.createElement("span"); span.className = "sitxt"; info.insertBefore(span, info.firstChild); }
   loose.forEach(n => span.appendChild(n));
 }
+// 案内の文は席をタップした後に書き換わるので、そのたびに左の文をまとめる
+(function(){
+  const info = document.getElementById("seatResInfo");
+  if (!info || typeof MutationObserver === "undefined") return;
+  new MutationObserver(() => t1ArrangeSeatInfo()).observe(info, {childList:true});
+})();
 function renderT1HalfChoice(){
   const anchor = document.getElementById("seatResInfo");
   if (!anchor) return;
