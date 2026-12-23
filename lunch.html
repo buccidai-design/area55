@@ -994,6 +994,41 @@ body:not(.staff-home-mode){
   #counters .seat{font-size:18px}
   .dn-seat{font-size:19px}
 }
+/* T-77 ②: 会計・選んだ品・「この注文を受ける」を左の欄（スマホでは画面）の一番下に固定し、タブレットの下枠からはみ出さないようにする */
+.orderfoot{position:sticky;bottom:0;z-index:6;background:#ffffff;border-top:2px solid #d1d5db;box-shadow:0 -6px 12px -8px rgba(0,0,0,.35);margin:8px -12px -12px;padding:4px 12px calc(8px + env(safe-area-inset-bottom, 0px))}
+.orderfoot .total{margin:2px 0 2px;font-size:1.45rem}
+.orderfoot #cartText{max-height:2.6em;overflow:hidden}
+.orderfoot #cartList{max-height:5.2em;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.orderfoot .lphint{margin:2px 0 0}
+.orderfoot p{margin:6px 0 0}
+.orderfoot #orderBtn{width:100%;min-height:46px;font-size:1.05rem}
+/* T-77 ①: 会計（席ごと）は席を固定配置。会計待ちの席だけ紫に点灯して押せる */
+#bills{display:block}
+#bills .billfixed{display:grid;gap:6px;margin-bottom:6px}
+#bills .billfixed.tables{grid-template-columns:repeat(4,minmax(0,1fr))}
+#bills .billfixed.counters{grid-template-columns:repeat(6,minmax(0,1fr))}
+#bills .billfixed.takeouts{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+#bills .billseat{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:4px 2px;border:2px solid #d1d5db;border-radius:8px;background:#f3f4f6;color:#9ca3af;font-weight:800;font-size:13px;line-height:1.25;text-align:center;cursor:default;opacity:1}
+#bills .billfixed.counters .billseat{font-size:12px;padding:4px 1px}
+#bills .billfixed.counters .billseat .bsl span{display:inline}
+@media (max-width:800px){#bills .billfixed.counters .billseat .bsl span{display:block}#bills .billfixed.counters .billseat{font-size:11px}}
+#bills .billseat:disabled{opacity:1;color:#9ca3af;-webkit-text-fill-color:#9ca3af}
+#bills .billseat .bsl{display:block;white-space:nowrap}
+#bills .billseat .bslink{position:absolute;bottom:1px;right:1px;font-size:10px;font-weight:900;white-space:nowrap;background:#ffffff;border:1.5px solid #92400e;color:#92400e;border-radius:999px;padding:0 4px;line-height:1.3;z-index:1}
+#bills .billseat .phtag{display:block;margin:1px auto 0;font-size:11px;font-weight:900;line-height:1.25;border-radius:4px;padding:0 4px;white-space:nowrap;background:#d8b4fe;color:#111111}
+#bills .billfixed.counters .billseat .phtag{font-size:9px;padding:0 1px;letter-spacing:-.3px}
+#bills .billseat .phtag.ph-spacer{visibility:hidden}
+#bills .billseat.lit.bill.compact{flex:none;margin:0;border-width:2px;min-height:50px}
+#bills .billseat .top{display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:inherit}
+#bills .billseat.lit{background:#f3e8ff;border:2px solid #7e22ce;color:#111111;font-weight:900;cursor:pointer;box-shadow:0 0 0 2px #d8b4fe, 0 2px 8px rgba(126,34,206,.35)}
+#bills .billseat.lit .bslink{color:#581c87;background:#f3e8ff;border-color:#7e22ce}
+#bills .billseat.lit.openedseat{background:#f3e8ff;color:#111111;border-color:#7e22ce;outline:3px solid #7e22ce;outline-offset:1px;box-shadow:0 0 0 2px #d8b4fe}
+#bills .billseat.lit.openedseat .bslink{color:#581c87;border-color:#7e22ce}
+#bills .billdetails{margin-top:4px}
+#bills .billdetails .bill.opened{margin-bottom:8px;border-color:#7e22ce}
+#bills .billnone{margin:2px 0 0}
+/* T-77 ② スマホ：左の欄の overflow:auto が sticky の基準になって画面下に固定されないため、スマホでは visible にして画面（ページ）の下に固定する */
+@media (max-width:800px){#view-staff-lunch .left{overflow:visible}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -1179,7 +1214,7 @@ body:not(.staff-home-mode){
       <button type="button" id="arriveBtn">来店</button>
     </div>
     <p id="arriveMsg" aria-live="polite"></p>
-    <h2>ランチ</h2>
+    <h2 id="lunchMenuTitle">ランチ</h2>
     <div class="btns" id="food"></div>
     <details class="drinkbox" id="bentoBox">
       <summary><span id="bentoLabel">弁当（タップして開く）</span><span class="drinkcount" id="bentoCount"></span></summary>
@@ -1198,12 +1233,15 @@ body:not(.staff-home-mode){
         </div>
       </div>
     </details>
-    <div class="total">会計 <span id="total">0</span>円</div>
-    <div class="muted" id="cartText">まだ選んでいません</div>
-    <div id="cartList"></div>
-    <p class="lphint" id="cartLpHint" style="display:none">※間違えたメニューは長押しで削除できます</p>
-    <div id="cartDisc"></div>
-    <p><button class="act" id="orderBtn" type="button">この注文を受ける</button></p>
+    <div class="orderfoot" id="orderFoot">
+      <div class="total">会計 <span id="total">0</span>円</div>
+      <div class="muted" id="cartText">まだ選んでいません</div>
+      <div id="cartList"></div>
+      <p class="lphint" id="cartLpHint" style="display:none">※間違えたメニューは長押しで削除できます</p>
+      <div id="cartDisc"></div>
+      <p><button class="act" id="orderBtn" type="button">この注文を受ける</button></p>
+    </div>
+    <div id="lunchScrollSpacer" aria-hidden="true"></div>
   </section>
   <section class="right">
     <div class="cancelbar" id="cancelBar">
@@ -1220,7 +1258,7 @@ body:not(.staff-home-mode){
     <p class="lphint">※間違えたメニューは長押しで削除できます</p>
     <div id="queue"></div>
     <h2>会計（席ごと）</h2>
-    <p class="muted">席を押すと、その席をまとめて会計します。別々に払うときは、下の注文か品を押してください。</p>
+    <p class="muted">席はいつも同じ位置にあります。<b>会計待ち（紫）の席だけ</b>押せて、押すとその席をまとめて会計します。別々に払うときは、開いた会計の注文か品を押してください。</p>
     <p class="lphint">※間違えたメニューは長押しで削除できます</p>
     <div id="bills"></div>
     <h2>今日の集計</h2>
@@ -2310,50 +2348,139 @@ function scrollOpenedBillIntoView(key){
   const cb = document.getElementById("cancelBar"), pb = document.getElementById("paybar");
   if (cb && getComputedStyle(cb).position === "sticky") topLimit = Math.max(topLimit, cb.getBoundingClientRect().bottom);
   if (pb && getComputedStyle(pb).position === "sticky") bottomLimit = Math.min(bottomLimit, pb.getBoundingClientRect().top);
+  // T-77: 横画面では右側の欄の見える範囲（下の会計バーの上まで）を基準にする
+  const rbEl = document.getElementById("rightBody");
+  if (rbEl && rbEl.contains(el) && /(auto|scroll)/.test(getComputedStyle(rbEl).overflowY)) {
+    bottomLimit = Math.min(bottomLimit, rbEl.getBoundingClientRect().bottom);
+    topLimit = Math.max(topLimit, rbEl.getBoundingClientRect().top);
+    if (pb && pb.offsetParent !== null && getComputedStyle(pb).display !== "none") bottomLimit = Math.min(bottomLimit, pb.getBoundingClientRect().top);
+  }
   let dy = 0;
   if (r.bottom > bottomLimit - 4) dy = r.bottom - (bottomLimit - 4);
   if (r.top - dy < topLimit + 4) dy = r.top - (topLimit + 4);
-  if (Math.abs(dy) > 1) window.scrollBy(0, dy);
+  if (Math.abs(dy) <= 1) return;
+  // T-77: 横画面では右側の欄（.right-body）がスクロールするので、そちらを動かす
+  let sc = null;
+  for (let q = el.parentElement; q && q !== document.body; q = q.parentElement) {
+    const oy = getComputedStyle(q).overflowY;
+    if ((oy === "auto" || oy === "scroll") && q.scrollHeight > q.clientHeight + 1) { sc = q; break; }
+  }
+  if (sc) sc.scrollBy({top: dy, behavior: "smooth"}); else window.scrollBy(0, dy);
+}
+
+// T-77 ①: 会計（席ごと）は、テーブル1〜3・ボックス席／カウンター1〜6／テイクアウトをいつも同じ位置に固定表示する。
+// 「会計待ち」（その席＝一緒にした席のまとまりの未会計の注文の品がすべて ✓）の席だけ紫に点灯して押せる。
+function billGroupReady(g){
+  const items = g.orders.reduce((a, o) => a.concat(o.items || []), []);
+  return items.length > 0 && items.every(i => i.served);
+}
+function toggleBillGroup(key){
+  if (openBills.has(key)) {
+    openBills.delete(key);
+    if (billGroupKeyOfSelection(selectedBill) === key) selectedBill = null;
+    renderBills(); updatePaySel(); renderReviewBox();
+  } else {
+    openBills.add(key);
+    reviewBoxCollapsed = true;
+    selectedBill = {type:"group", key:key};
+    renderBills(); updatePaySel(); renderReviewBox();
+    scrollOpenedBillIntoView(key);
+  }
+}
+function billSeatShort(id){
+  if (id === "T1") return "1"; if (id === "T2") return "2"; if (id === "T3") return "3"; if (id === "BOX") return "B";
+  const m = /^C(\d)$/.exec(id); return m ? m[1] : id;
+}
+function makeBillSeatButton(label, seatId, g, ready){
+  const b = document.createElement("button");
+  b.type = "button";
+  b.dataset.seat = seatId;
+  const opened = !!(g && ready && openBills.has(g.key));
+  b.className = "billseat" + (ready ? " lit bill compact" : " off") + (opened ? " openedseat" : "");
+  b.dataset.ready = ready ? "1" : "0";
+  const l = document.createElement("span"); l.className = "bsl"; // 「top」を付けると .bill .top の縦並びが効き、iPad横でカウンター名が2段になって点灯時に高さが変わるため付けない
+  const cm = /^カウンター(\d)$/.exec(label);
+  if (cm) { const a = document.createElement("span"); a.textContent = "カウンター"; const n = document.createElement("span"); n.textContent = cm[1]; l.appendChild(a); l.appendChild(n); }
+  else l.textContent = label;
+  b.appendChild(l);
+  if (g && g.ids.length > 1 && !isTakeoutSeat(g.ids[0])) {
+    const lk = document.createElement("span"); lk.className = "bslink";
+    lk.textContent = "一緒 " + g.ids.map(billSeatShort).join("+");
+    b.appendChild(lk);
+  }
+  if (g) b.dataset.key = g.key;
+  if (ready) {
+    b.dataset.phase = "bill";
+    b.setAttribute("aria-expanded", opened ? "true" : "false");
+    { const t = document.createElement("span"); t.className = "phtag"; t.textContent = opened ? "会計待ち ▾" : "会計待ち"; b.appendChild(t); }
+    b.onclick = () => toggleBillGroup(g.key);
+  } else {
+    b.disabled = true;
+    b.setAttribute("aria-disabled", "true");
+    // 点灯時の「会計待ち」タグと同じ高さの場所を確保して、点灯しても並びが動かないようにする
+    const t = document.createElement("span"); t.className = "phtag ph-spacer"; t.textContent = "会計待ち"; t.setAttribute("aria-hidden", "true"); b.appendChild(t);
+  }
+  return b;
 }
 function renderBills(){
   const box = document.getElementById("bills");
-  const groups = unpaidGroups();
-  // 会計済みなどで無くなった席の開閉状態は捨てる
+  const all = unpaidGroups();
+  const groups = all.filter(billGroupReady);
+  // 会計済み・まだ会計待ちでない席の開閉状態は捨てる
   const liveKeys = new Set(groups.map(g => g.key));
   Array.from(openBills).forEach(k => { if (!liveKeys.has(k)) openBills.delete(k); });
   // v29: 開いている会計がなければ会計バーを隠し、注文順を広く見せる
   { const pb = document.getElementById("paybar"); if (pb) pb.classList.toggle("idle", openBills.size === 0); }
   // 閉じている会計が選ばれたままにならないようにする
   if (selectedBill) { const k = billGroupKeyOfSelection(selectedBill); if (!k || !openBills.has(k)) selectedBill = null; }
-  if (!groups.length){ box.innerHTML = '<p class="muted">会計待ちの席はありません</p>'; return; }
   box.innerHTML = "";
-  groups.forEach(g => {
-    const opened = openBills.has(g.key);
+  const bySeat = new Map();
+  all.forEach(g => g.ids.forEach(id => { if (!bySeat.has(id)) bySeat.set(id, g); }));
+  const mkRow = (cls, list) => {
+    const row = document.createElement("div");
+    row.className = "billfixed " + cls;
+    list.forEach(s => {
+      const g = bySeat.get(s.id) || null;
+      row.appendChild(makeBillSeatButton(s.label, s.id, g, !!(g && billGroupReady(g))));
+    });
+    box.appendChild(row);
+  };
+  mkRow("tables", tables);
+  mkRow("counters", seats.filter(s => /^C\d$/.test(s.id)));
+  // テイクアウト：注文ごとに別の会計。未会計のテイクアウトがあればその数だけ並べ、なければ消灯した「テイクアウト」を1つ置く
+  const toRow = document.createElement("div");
+  toRow.className = "billfixed takeouts";
+  const tos = all.filter(g => g.ids.length && isTakeoutSeat(g.ids[0]))
+    .sort((a, b) => Math.min(...a.orders.map(o => o.seq || 0)) - Math.min(...b.orders.map(o => o.seq || 0)));
+  if (!tos.length) {
+    toRow.appendChild(makeBillSeatButton(TAKEOUT_SEAT.label, "TO", null, false));
+  } else {
+    tos.forEach(g => {
+      const seq = Math.min(...g.orders.map(o => o.seq || 0));
+      const label = TAKEOUT_SEAT.label + (tos.length > 1 ? "（注文" + seq + "）" : "");
+      toRow.appendChild(makeBillSeatButton(label, g.ids[0], g, billGroupReady(g)));
+    });
+  }
+  box.appendChild(toRow);
+  if (!groups.length) {
+    const p = document.createElement("p"); p.className = "muted billnone"; p.textContent = "会計待ちの席はありません"; box.appendChild(p);
+  }
+  const details = document.createElement("div");
+  details.className = "billdetails";
+  box.appendChild(details);
+  groups.filter(g => openBills.has(g.key)).forEach(g => {
     const el = document.createElement("div");
-    el.className = "bill" + (opened ? " opened" : " compact") + (opened && sameSel(selectedBill, {type:"group", key:g.key}) ? " on" : "");
+    el.className = "bill opened" + (sameSel(selectedBill, {type:"group", key:g.key}) ? " on" : "");
     el.dataset.key = g.key;
     const labels = g.ids.map(seatLabel).join("・");
     const together = g.ids.length > 1 ? "（一緒）" : "";
     const top = document.createElement("div");
     top.className = "top";
     top.setAttribute("role", "button");
-    top.setAttribute("aria-expanded", opened ? "true" : "false");
-    top.innerHTML = opened ? `<span><span class="billcaret">▾</span>${labels}${together}　${g.people}名</span><span>${yen(g.total)}円</span>` : `<span><span class="billcaret">▸</span>${labels}${together}</span>`;
-    top.onclick = () => {
-      if (openBills.has(g.key)) {
-        openBills.delete(g.key);
-        if (billGroupKeyOfSelection(selectedBill) === g.key) selectedBill = null;
-        renderBills(); updatePaySel(); renderReviewBox();
-      } else {
-        openBills.add(g.key);
-        reviewBoxCollapsed = true;
-        selectedBill = {type:"group", key:g.key};
-        renderBills(); updatePaySel(); renderReviewBox();
-        scrollOpenedBillIntoView(g.key);
-      }
-    };
+    top.setAttribute("aria-expanded", "true");
+    top.innerHTML = '<span><span class="billcaret">▾</span>' + labels + together + '　' + g.people + '名</span><span>' + yen(g.total) + '円</span>';
+    top.onclick = () => toggleBillGroup(g.key);
     el.appendChild(top);
-    if (!opened) { box.appendChild(el); return; }
     const body = el;
     if (g.disc5 || g.rev) {
       const note = document.createElement("div");
@@ -2413,7 +2540,7 @@ function renderBills(){
         el.appendChild(irow);
       });
     });
-    box.appendChild(el);
+    details.appendChild(el);
   });
 }
 function orderPicked(o){
@@ -3346,6 +3473,37 @@ function recordArrival(ids, at, ppl){
     list.forEach(x => { next.arrivals[x] = {at, people: ppl}; delete next.arrivalOff[x]; });
   });
 }
+// T-77 ③: 「来店」が成功したら、「ランチ」の見出しをスクロールしている欄の一番上へ寄せる
+function ensureLunchScrollRoom(container, target, viewH){
+  // 下に余白が足りず「ランチ」を一番上まで寄せられないときは、左の欄の一番下（固定フッターの後ろ）に余白を足す
+  const sp = document.getElementById("lunchScrollSpacer");
+  if (!sp) return;
+  sp.style.height = "0px";
+  const maxTop = container ? container.scrollHeight - container.clientHeight : document.documentElement.scrollHeight - viewH;
+  const lack = target - maxTop;
+  if (lack > 0) sp.style.height = (Math.ceil(lack) + 2) + "px";
+}
+function scrollLunchMenuToTop(){
+  const h = document.getElementById("lunchMenuTitle");
+  if (!h) return;
+  let sc = null;
+  for (let p = h.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+    const oy = getComputedStyle(p).overflowY;
+    if ((oy === "auto" || oy === "scroll" || oy === "hidden") && p.scrollHeight > p.clientHeight + 1) { sc = p; break; }
+  }
+  if (sc) {
+    const top = h.getBoundingClientRect().top - sc.getBoundingClientRect().top - sc.clientTop + sc.scrollTop - 4;
+    ensureLunchScrollRoom(sc, top, sc.clientHeight);
+    sc.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  } else {
+    const hd = document.getElementById("mainHeader");
+    const hs = hd ? getComputedStyle(hd) : null;
+    const hh = (hs && (hs.position === "sticky" || hs.position === "fixed")) ? hd.getBoundingClientRect().height : 0;
+    const top = h.getBoundingClientRect().top + window.scrollY - hh - 4;
+    ensureLunchScrollRoom(null, top, window.innerHeight);
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  }
+}
 document.getElementById("arriveBtn").onclick = () => {
   if (togetherMode) { showArriveMsg("「一緒にする」を終えてから、席を選んで「来店」を押してください。", true); return; }
   if (!seat) { showArriveMsg("先にテーブルかカウンターの席を選んでください。", true); return; }
@@ -3358,6 +3516,7 @@ document.getElementById("arriveBtn").onclick = () => {
   const label = ids.map(seatLabel).join("・");
   recordArrival(ids, at, people);
   showArriveMsg(label + " を「来店」にしました。", false);
+  scrollLunchMenuToTop(); // T-77 ③
 };
 function cancelArrival(id){
   const ids = groupOf(id);
