@@ -113,6 +113,19 @@ h2.vt{font-size:18px;margin:2px 0 10px;color:var(--green-dark)}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:2px solid}
 .legend .f i{background:var(--free-bg);border-color:var(--free)}
 .legend .b i{background:var(--busy-bg);border-color:var(--busy)}
+
+/* T-76: ランチ席の状態（来店＝黄・注文中＝橙・会計待ち＝紫）。夜の席の「来店中」（.seat.busy）の色は変えない */
+#view-seats .seat.busy.ph-arrived{background:#fef9c3;border-color:#a16207}
+#view-seats .seat.busy.ph-ordering{background:#ffedd5;border-color:#c2410c}
+#view-seats .seat.busy.ph-bill{background:#f3e8ff;border-color:#7e22ce}
+#view-seats .seat.busy.ph-arrived .st{color:#854d0e}
+#view-seats .seat.busy.ph-ordering .st{color:#9a3412}
+#view-seats .seat.busy.ph-bill .st{color:#6b21a8}
+#view-seats .seat.busy .sub{color:#0b1f16}
+#view-seats .legend .ph-arrived i{background:#fef9c3;border-color:#a16207}
+#view-seats .legend .ph-ordering i{background:#ffedd5;border-color:#c2410c}
+#view-seats .legend .ph-bill i{background:#f3e8ff;border-color:#7e22ce}
+#view-seats .legend{gap:6px 12px}
 .legend .r i{background:var(--res-bg);border-color:var(--res)}
 .note-box{font-size:12px;color:var(--sub);line-height:1.6;margin-top:10px}
 .cta{display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:var(--green-dark);color:#fff;font-weight:900;font-size:16px}
@@ -823,7 +836,7 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
       <div class="counterbar" aria-hidden="true"></div>
       <div class="entrance"><span>← 入口</span><span>カウンター（入口から1〜6）</span><span>トイレ →</span></div>
     </div>
-    <div class="legend"><span class="f"><i></i>空席</span><span class="b"><i></i>滞在中</span><span class="r"><i></i>予約あり</span></div>
+    <div class="legend"><span class="f"><i></i>空席</span><span class="ph-arrived"><i></i>来店</span><span class="ph-ordering"><i></i>注文中</span><span class="ph-bill"><i></i>会計待ち</span><span class="r"><i></i>予約あり</span></div>
     <button class="cta" id="lunchReserveCta" type="button" onclick="document.getElementById('lunchReserveSection').scrollIntoView({behavior:'smooth'})">↓ 当日ランチを予約する（1名様から）</button>
 
     <div class="sec-divider" id="lunchReserveSection">
@@ -1334,7 +1347,9 @@ function seatStates(){
     const res = activeReservations().filter(r => resSeats(r).includes(s.id)).sort((a,b)=>hm2min(a.time)-hm2min(b.time));
     if (occ) {
       const mins = Math.max(0, Math.floor((Date.now() - occ.since)/60000));
-      out[s.id] = {state:"busy", mins, next: res[0] || null};
+      // T-76: phase がない古いデータは「来店」として表示
+      const phase = (occ.phase === "ordering" || occ.phase === "bill") ? occ.phase : "arrived";
+      out[s.id] = {state:"busy", phase, mins, next: res[0] || null};
     } else if (res.length) {
       out[s.id] = {state:"reserved", res: res[0]};
     } else {
@@ -1350,11 +1365,12 @@ function renderSeats(){
   const draw = (s, counter) => {
     const x = states[s.id];
     const el = document.createElement("div");
-    el.className = "seat " + x.state;
+    el.className = "seat " + x.state + (x.state === "busy" ? " ph-" + (x.phase || "arrived") : "");
     el.dataset.seat = s.id;
+    if (x.state === "busy") el.dataset.phase = x.phase || "arrived";
     let body = "";
     if (x.state === "busy") {
-      body = '<div class="st">滞在中</div><div class="sub">' + x.mins + '分</div>';
+      body = '<div class="st">' + ({arrived:"来店", ordering:"注文中", bill:"会計待ち"}[x.phase] || "来店") + '</div><div class="sub">' + x.mins + '分</div>';
       if (x.next) body += '<span class="tag">予約 ' + esc(x.next.time) + '〜</span>';
     } else if (x.state === "reserved") {
       body = '<div class="st">予約あり</div><div class="sub">' + esc(x.res.time) + '〜</div>' + (resSeats(x.res).length > 1 ? '<div class="lnk">' + esc(unitLabel(resSeats(x.res))) + '</div>' : "");
@@ -1389,7 +1405,7 @@ function renderSeats(){
     '<div class="level ' + cls + '"><div class="lv">' + lv + '</div><div class="lvs">' + lvs + '</div></div>' +
     '<div class="txt"><div class="big">' + big + '</div>' +
     '<div class="row">空席 <b>' + free + '</b>／' + ids.length + '席<br><span class="nowrap">テーブル席 ' + tablesFree + '</span>　<span class="nowrap">カウンター ' + counterFree + '</span></div>' +
-    '<div class="row">滞在中 ' + busy + '席　予約あり ' + reserved + '席</div>' +
+    '<div class="row">来店 ' + ids.filter(id => states[id].state === "busy" && states[id].phase === "arrived").length + '席　注文中 ' + ids.filter(id => states[id].state === "busy" && states[id].phase === "ordering").length + '席　会計待ち ' + ids.filter(id => states[id].state === "busy" && states[id].phase === "bill").length + '席<br>予約あり ' + reserved + '席</div>' +
     (store.statusMissing ? '<div class="upd">本日のランチ情報はまだありません</div>' : '<div class="upd">' + min2hm(nm) + ' 時点' + (upcoming ? '　本日の予約 ' + upcoming + '件' : '') + '</div>') +
     '</div>';
 }

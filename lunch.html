@@ -156,12 +156,45 @@ button{font:inherit;cursor:pointer}
 .seat .resbadge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#1d4ed8;color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:2px 7px;white-space:nowrap;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25);z-index:2;line-height:1.2}
 .counters .seat .resbadge{font-size:9px;padding:1px 4px;top:-9px}
 .seat.reserved{border-color:#1d4ed8;box-shadow:inset 0 0 0 2px #93c5fd}
+
+/* T-76: ランチ席の状態（来店＝黄・注文中＝橙・会計待ち＝紫）。枠の太さは変えず、中の色で区別する */
+#tables .seat.ph-arrived,#counters .seat.ph-arrived{background:#fef9c3;border-color:#a16207;color:#111111}
+#tables .seat.ph-ordering,#counters .seat.ph-ordering{background:#ffedd5;border-color:#c2410c;color:#111111}
+#tables .seat.ph-bill,#counters .seat.ph-bill{background:#f3e8ff;border-color:#7e22ce;color:#111111}
+#tables .seat.ph-arrived small,#counters .seat.ph-arrived small,#tables .seat.ph-ordering small,#counters .seat.ph-ordering small,#tables .seat.ph-bill small,#counters .seat.ph-bill small{color:#111111}
+.seat .phtag{display:block;margin:2px auto 0;font-size:11px;font-weight:900;line-height:1.25;border-radius:4px;padding:0 3px;white-space:nowrap;color:#111111}
+.counters .seat .phtag{font-size:9px;padding:0 1px;letter-spacing:-.3px}
+.seat.ph-arrived .phtag{background:#fde047;color:#713f12}
+.seat.ph-ordering .phtag{background:#fdba74;color:#7c2d12}
+.seat.ph-bill .phtag{background:#d8b4fe;color:#581c87}
+/* 選んでいる席は今までどおり緑＋白文字。状態の文字は白枠で残す */
+#tables .seat.on[class*="ph-"],#counters .seat.on[class*="ph-"]{background:#0b5d3b;color:#ffffff;border-color:#0b5d3b}
+#tables .seat.on[class*="ph-"] small,#counters .seat.on[class*="ph-"] small{color:#ffffff}
+.seat.on .phtag{background:transparent;color:#ffffff;box-shadow:inset 0 0 0 1.5px #ffffff}
+.seatlegend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:6px 0 0;font-size:12px;font-weight:800;color:#111111}
+.seatlegend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.seatlegend i{display:inline-block;width:14px;height:14px;border-radius:3px;border:2px solid #4b5563;background:#ffffff}
+.seatlegend .lg-arrived i{background:#fef9c3;border-color:#a16207}
+.seatlegend .lg-ordering i{background:#ffedd5;border-color:#c2410c}
+.seatlegend .lg-bill i{background:#f3e8ff;border-color:#7e22ce}
+.seatlegend .lg-res i{background:#eff6ff;border-color:#1d4ed8;outline:2px solid #1d4ed8;outline-offset:-1px}
+.people #arriveBtn{width:auto;min-width:84px;margin-left:10px;min-height:42px;padding:6px 18px;border-radius:6px;border:2px solid #a16207;background:#fde047;color:#422006;font-size:17px;font-weight:900;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.people #arriveBtn:active{background:#facc15}
+#arriveMsg{font-size:13px;font-weight:800;color:#854d0e;margin:4px 0 0;min-height:1.2em}
+#arriveMsg.err{color:#b91c1c}
+#arriveList{margin:0 0 6px}
+#arriveList .logrow.arrrow{background:#fefce8}
 /* T-75: 予約が入っている席をはっきり囲って目立たせる（枠の太さは変えず、輪郭と光で囲む＝並びがずれない） */
 #tables .seat.reserved,#counters .seat.reserved{border-color:#1d4ed8;background:#eff6ff;color:#111111;font-weight:900;outline:3px solid #1d4ed8;outline-offset:0;box-shadow:inset 0 0 0 2px #60a5fa,0 0 7px 1px rgba(29,78,216,.6)}
 #tables .seat.reserved small,#counters .seat.reserved small{color:#111111}
 #tables .seat .resbadge,#counters .seat .resbadge{background:#1d4ed8;color:#ffffff;border-color:#ffffff}
 #tables .seat.on.reserved,#counters .seat.on.reserved{background:#0b5d3b;color:#ffffff;border-color:#f59e0b;outline:3px solid #f59e0b;outline-offset:0;box-shadow:inset 0 0 0 3px #ffffff,0 0 7px 1px rgba(245,158,11,.7)}
 #tables .seat.on.reserved small,#counters .seat.on.reserved small{color:#ffffff}
+/* T-76: 予約が入っている席でも、お客様がいれば状態の色（中の色）を出す。予約の青い囲みとバッジはそのまま */
+#tables .seat.reserved.ph-arrived,#counters .seat.reserved.ph-arrived{background:#fef9c3}
+#tables .seat.reserved.ph-ordering,#counters .seat.reserved.ph-ordering{background:#ffedd5}
+#tables .seat.reserved.ph-bill,#counters .seat.reserved.ph-bill{background:#f3e8ff}
+#tables .seat.reserved.on[class*="ph-"],#counters .seat.reserved.on[class*="ph-"]{background:#0b5d3b;color:#ffffff}
 /* iPhone幅では隣り合う予約席のバッジ（時間＋人数）が重なるので、少し小さくして収める */
 @media (max-width:480px){
   #tables .seat .resbadge{font-size:10px;padding:1px 5px;letter-spacing:-.2px}
@@ -1125,6 +1158,7 @@ body:not(.staff-home-mode){
 <div class="wrap">
   <section class="left">
     <h2>席</h2>
+    <div class="seatlegend" id="seatLegend" aria-label="席の色の意味"><span><i></i>空席</span><span class="lg-arrived"><i></i>来店</span><span class="lg-ordering"><i></i>注文中</span><span class="lg-bill"><i></i>会計待ち</span><span class="lg-res"><i></i>予約あり</span></div>
     <div class="tables" id="tables"></div>
     <p class="muted" style="margin:8px 0 0">カウンター（入口から1〜6）</p>
     <div class="counters" id="counters"></div>
@@ -1142,7 +1176,9 @@ body:not(.staff-home-mode){
       <b id="people">1</b>
       <button type="button" id="plus">＋</button>
       <span class="muted">名</span>
+      <button type="button" id="arriveBtn">来店</button>
     </div>
+    <p id="arriveMsg" aria-live="polite"></p>
     <h2>ランチ</h2>
     <div class="btns" id="food"></div>
     <details class="drinkbox" id="bentoBox">
@@ -1173,6 +1209,7 @@ body:not(.staff-home-mode){
     <div class="cancelbar" id="cancelBar">
       <div class="barline"><h2>注文順（作る順）</h2><div class="right-actions"><button id="resvBtn" type="button">予約一覧</button><button class="mini danger" id="cancelToggle" type="button" aria-expanded="false">来店取り消し</button></div></div>
       <div class="cancelpanel" id="cancelPanel">
+        <div id="arriveList"></div>
         <p class="ptitle">取り消す注文を選ぶ</p>
         <p class="muted" style="margin:0 0 4px">「取り消す」を押してから、「本当に取り消す」を押すと取り消せます。出し終わって注文順から消えた注文や、会計済みの注文もここから取り消せます。</p>
         <div id="log"></div>
@@ -1915,10 +1952,15 @@ let togetherPick = [];
 function normalize(s){
   s = s || {};
   const links = (s.links || []).map(link => Array.isArray(link) ? link.slice() : (link.seats || []).slice());
-  return {orders: s.orders || [], seq: s.seq || 1, links};
+  const arrivals = (s.arrivals && typeof s.arrivals === "object" && !Array.isArray(s.arrivals)) ? {...s.arrivals} : {};
+  const arrivalOff = (s.arrivalOff && typeof s.arrivalOff === "object" && !Array.isArray(s.arrivalOff)) ? {...s.arrivalOff} : {};
+  return {orders: s.orders || [], seq: s.seq || 1, links, arrivals, arrivalOff};
 }
 function pack(s){
-  return {orders: s.orders || [], seq: s.seq || 1, links: (s.links || []).map(link => ({seats: link.slice()}))};
+  const out = {orders: s.orders || [], seq: s.seq || 1, links: (s.links || []).map(link => ({seats: link.slice()}))};
+  if (s.arrivals && typeof s.arrivals === "object") out.arrivals = s.arrivals;
+  if (s.arrivalOff && typeof s.arrivalOff === "object" && Object.keys(s.arrivalOff).length) out.arrivalOff = s.arrivalOff;
+  return out;
 }
 function load(){
   try { return normalize(JSON.parse(localStorage.getItem(KEY))); }
@@ -2062,8 +2104,11 @@ function renderSeatButton(s, small){
   const b = document.createElement("button");
   b.type = "button";
   const picked = togetherMode ? togetherPick.includes(s.id) : seat===s.id;
-  b.className = "seat" + (picked ? " on" : "") + (isLinked(s.id) ? " linked" : "");
-  b.innerHTML = (small ? s.label : s.label) + (s.note ? `<small>${s.note}</small>` : "") + (isLinked(s.id) ? "<small>一緒</small>" : "");
+  const phase = (s.id === "TO") ? "free" : seatPhase(s.id);
+  b.className = "seat" + (picked ? " on" : "") + (isLinked(s.id) ? " linked" : "") + (phase !== "free" ? " ph-" + phase : "");
+  if (s.id !== "TO") b.dataset.seat = s.id;
+  b.dataset.phase = phase;
+  b.innerHTML = (small ? s.label : s.label) + (s.note ? `<small>${s.note}</small>` : "") + (isLinked(s.id) ? "<small>一緒</small>" : "") + (phase !== "free" ? `<small class="phtag">${PHASE_LABEL[phase]}</small>` : "");
   b.onclick = () => {
     if (s.id === "TO") {
       if (togetherMode) return; // テイクアウトは「一緒にする」の対象外
@@ -2639,6 +2684,7 @@ function renderAll(){
   renderQueue();
   renderBills();
   renderLog();
+  renderArrivalList();
   updateBentoCount();
   updateDrinkCount();
   updatePaySel();
@@ -2747,6 +2793,14 @@ document.getElementById("orderBtn").onclick = () => {
   renderAll();
   commit(next => {
     next.orders.push({...order, seq: next.seq++});
+    // T-76: 来店していた席に注文が入ったら「注文中」へ（来店の記録は消す）
+    if (next.arrivals && !takeout) {
+      const ids = groupOfState(next, order.seat);
+      if (ids.some(x => next.arrivals[x])) {
+        next.arrivals = {...next.arrivals};
+        ids.forEach(x => { delete next.arrivals[x]; });
+      }
+    }
   });
 };
 document.querySelectorAll(".pay").forEach(b => {
@@ -2891,6 +2945,9 @@ function seatedAtForNewOrder(seatId, now){
   const ids = groupOf(seatId);
   const starts = state.orders.filter(o => !o.paid && ids.includes(o.seat)).map(orderStartMsL).filter(x => x != null);
   if (starts.length) return Math.min.apply(null, starts);
+  const arr = state.arrivals || {};
+  const ats = ids.filter(x => arr[x] && Number(arr[x].at) > 0).map(x => Number(arr[x].at));
+  if (ats.length) return Math.min.apply(null, ats);
   if (pendingArrival && pendingArrival.at && (pendingArrival.seats || [pendingArrival.seat]).includes(seatId)) return pendingArrival.at;
   return now.getTime();
 }
@@ -3070,6 +3127,8 @@ function arriveReservation(id){
       next.links.push(Array.from(merged));
     });
   }
+  // T-76: 予約の「来店」でも、注文前から席を「来店」として両方のアプリに出す
+  recordArrival(ids, pendingArrival.at, Math.max(1, Number(r.people) || 1));
   seat = ids[0];
   people = Math.max(1, Math.min(20, Number(r.people) || 1));
   togetherMode = false;
@@ -3234,22 +3293,150 @@ function setReviewAll(orderIds, on, only){
     });
   });
 }
+
+/* ===================== T-76: ランチ席の状態（来店・注文中・会計待ち） =====================
+ state.arrivals = { 席ID: { at: ms, people: n } } … 「来店」を押したが、まだ注文が入っていない席。lunchDays/{DAY} に保存して端末間で共有する。
+ 人数の集計（ランチ来店人数）は会計済みの注文だけで数えるので、arrivals は人数に入らない。
+ 状態の決め方（席ごと、一緒にした席はまとめて）
+  ・未会計の注文がある → すべての品に ✓ が付いていれば「会計待ち」(bill)、そうでなければ「注文中」(ordering)
+  ・注文がなく arrivals にある → 「来店」(arrived)
+  ・それ以外 → 空席 (free)
+======================================================================================= */
+const PHASE_LABEL = {arrived: "来店", ordering: "注文中", bill: "会計待ち"};
+function groupOfState(st, id){
+  const g = (st.links || []).find(link => link.includes(id));
+  return g ? g.slice() : [id];
+}
+function seatPhaseIn(st, id, resv){
+  if (!id || isTakeoutSeat(id)) return "free";
+  const ids = groupOfState(st, id);
+  const open = (st.orders || []).filter(o => !o.paid && ids.includes(o.seat));
+  if (open.length) {
+    const items = open.reduce((a, o) => a.concat(o.items || []), []);
+    return (items.length && items.every(i => i.served)) ? "bill" : "ordering";
+  }
+  const arr = st.arrivals || {};
+  if (ids.some(x => arr[x])) return "arrived";
+  if (seatedResvFallback(st, ids, resv)) return "arrived";
+  return "free";
+}
+// 「来店」を押した予約（注文前）も来店として表示（今までと同じく30分まで）。「来店を取り消す」を押した後（arrivalOff）は表示しない
+function seatedResvFallback(st, ids, resv){
+  const off = st.arrivalOff || {};
+  return (resv || []).some(r => r.status === "seated" && r.seatedAt && resSeatsL(r).some(x => ids.includes(x))
+      && !ids.some(x => Number(off[x]) >= r.seatedAt)
+      && !st.orders.some(o => o.seat && ids.includes(o.seat) && orderStartMsL(o) >= r.seatedAt - 60000)
+      && Date.now() - r.seatedAt < 30*60000);
+}
+function seatPhase(id){ return seatPhaseIn(state, id, reservations); }
+function showArriveMsg(text, err){
+  const el = document.getElementById("arriveMsg");
+  if (!el) return;
+  el.textContent = text || "";
+  el.classList.toggle("err", !!err);
+  clearTimeout(showArriveMsg.t);
+  if (text) showArriveMsg.t = setTimeout(() => { el.textContent = ""; el.classList.remove("err"); }, 6000);
+}
+function recordArrival(ids, at, ppl){
+  const list = ids.filter(x => x && !isTakeoutSeat(x));
+  if (!list.length) return;
+  commit(next => {
+    next.arrivals = {...(next.arrivals || {})};
+    next.arrivalOff = {...(next.arrivalOff || {})};
+    list.forEach(x => { next.arrivals[x] = {at, people: ppl}; delete next.arrivalOff[x]; });
+  });
+}
+document.getElementById("arriveBtn").onclick = () => {
+  if (togetherMode) { showArriveMsg("「一緒にする」を終えてから、席を選んで「来店」を押してください。", true); return; }
+  if (!seat) { showArriveMsg("先にテーブルかカウンターの席を選んでください。", true); return; }
+  if (seat === "TO") { showArriveMsg("テイクアウトは「来店」を使いません。", true); return; }
+  const ids = groupOf(seat);
+  if (state.orders.some(o => !o.paid && ids.includes(o.seat))) {
+    showArriveMsg(ids.map(seatLabel).join("・") + " はすでに注文が入っています（" + PHASE_LABEL[seatPhase(seat)] + "）。", true); return;
+  }
+  const at = Date.now();
+  const label = ids.map(seatLabel).join("・");
+  recordArrival(ids, at, people);
+  showArriveMsg(label + " を「来店」にしました。", false);
+};
+function cancelArrival(id){
+  const ids = groupOf(id);
+  commit(next => {
+    next.arrivals = {...(next.arrivals || {})};
+    next.arrivalOff = {...(next.arrivalOff || {})};
+    ids.forEach(x => { delete next.arrivals[x]; next.arrivalOff[x] = Date.now(); });
+  });
+  showArriveMsg(ids.map(seatLabel).join("・") + " の来店を取り消しました。", false);
+}
+function renderArrivalList(){
+  const box = document.getElementById("arriveList");
+  if (!box) return;
+  box.innerHTML = "";
+  const arr = state.arrivals || {};
+  const seen = new Set();
+  const rows = [];
+  const cand = Object.keys(arr);
+  reservations.filter(r => r.status === "seated" && r.seatedAt).forEach(r => resSeatsL(r).forEach(x => { if (!cand.includes(x)) cand.push(x); }));
+  cand.forEach(id => {
+    const ids = groupOf(id);
+    const key = groupKey(ids);
+    if (seen.has(key)) return;
+    seen.add(key);
+    if (state.orders.some(o => !o.paid && ids.includes(o.seat))) return;
+    const hasArr = ids.some(x => arr[x]);
+    if (!hasArr && !seatedResvFallback(state, ids, reservations)) return;
+    let at, ppl;
+    if (hasArr) {
+      at = Math.min.apply(null, ids.filter(x => arr[x]).map(x => Number(arr[x].at) || Date.now()));
+      ppl = (arr[id] || ids.map(x => arr[x]).find(Boolean) || {}).people;
+    } else {
+      const rs = reservations.filter(r => r.status === "seated" && r.seatedAt && resSeatsL(r).some(x => ids.includes(x)));
+      at = Math.min.apply(null, rs.map(r => r.seatedAt));
+      ppl = rs.length ? Number(rs[0].people) || 0 : 0;
+    }
+    rows.push({id, ids, at, people: ppl});
+  });
+  if (!rows.length) return;
+  const t = document.createElement("p");
+  t.className = "ptitle";
+  t.textContent = "来店（まだ注文なし）の取り消し";
+  box.appendChild(t);
+  rows.forEach(r => {
+    const row = document.createElement("div");
+    row.className = "logrow arrrow";
+    row.dataset.seat = r.id;
+    const text = document.createElement("span");
+    text.textContent = r.ids.map(seatLabel).join("・") + "　来店　" + (r.people ? r.people + "名　" : "") + new Date(r.at).toLocaleTimeString("ja-JP", {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Tokyo"});
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "mini danger arrcancel"; btn.textContent = "来店を取り消す";
+    btn.onclick = () => cancelArrival(r.id);
+    row.appendChild(text); row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
 /* ---- 公開用の席状況を書き出す（スタッフ端末のみ） ---- */
 function computeSeatStatus(){
   const seatsOut = {};
   const inStore = new Set(seats.map(x => x.id)); // 店内10席だけ（テイクアウトは含めない）
-  state.orders.filter(o => !o.paid && inStore.has(o.seat)).forEach(o => {
-    const st = orderStartMsL(o);
-    if (st == null) return;
-    if (!seatsOut[o.seat] || st < seatsOut[o.seat].since) seatsOut[o.seat] = {since: st};
-  });
-  // 「来店」を押して注文前の予約席も滞在中として表示
-  reservations.filter(r => r.status === "seated" && r.seatedAt).forEach(r => {
-    resSeatsL(r).forEach(sid => {
-      if (seatsOut[sid]) return;
-      const stillOpen = !state.orders.some(o => o.seat === sid && orderStartMsL(o) >= r.seatedAt - 60000);
-      if (stillOpen && Date.now() - r.seatedAt < 30*60000) seatsOut[sid] = {since: r.seatedAt};
-    });
+  const arr = state.arrivals || {};
+  seats.forEach(sx => {
+    const id = sx.id;
+    const phase = seatPhaseIn(state, id, reservations);
+    if (phase === "free") return;
+    const ids = groupOf(id);
+    let since = null;
+    const starts = state.orders.filter(o => !o.paid && ids.includes(o.seat)).map(orderStartMsL).filter(x => x != null);
+    if (starts.length) since = Math.min.apply(null, starts);
+    if (since == null) {
+      const ats = ids.filter(x => arr[x] && Number(arr[x].at) > 0).map(x => Number(arr[x].at));
+      if (ats.length) since = Math.min.apply(null, ats);
+    }
+    if (since == null) {
+      const rs = reservations.filter(r => r.status === "seated" && r.seatedAt && resSeatsL(r).some(x => ids.includes(x))).map(r => r.seatedAt);
+      if (rs.length) since = Math.min.apply(null, rs);
+    }
+    if (since == null) since = Date.now();
+    seatsOut[id] = {since, phase};
   });
   return {seats: seatsOut, links: (state.links || []).map(l => ({seats: l.filter(id => inStore.has(id))}))};
 }
