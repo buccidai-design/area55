@@ -660,6 +660,11 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
 .dn-cal-cell.is-today{border:1.5px solid #7ee0a2;box-shadow:inset 0 0 0 1px rgba(126,224,162,.3)}
 .dn-cal-cell.has-res{background:linear-gradient(180deg,rgba(245,197,24,.18),rgba(13,65,48,.75));border-color:rgba(245,197,24,.65)}
 .dn-cal-cell.is-selected{border:2px solid #f5c518;background:rgba(245,197,24,.24);box-shadow:0 0 12px rgba(245,197,24,.35)}
+/* T-79: 特定日の休業・臨時営業 */
+.dc-sp79-lbl{display:block;font-size:8.5px;font-weight:800;line-height:1.15;color:#fca5a5;white-space:nowrap}
+.dc-sp79-open{display:block;font-size:8.5px;font-weight:900;line-height:1.15;color:#7ee0a2;white-space:nowrap}
+.dc-sp79-hrs{display:block;font-size:8px;font-weight:800;line-height:1.15;color:#d1fae5;white-space:nowrap;letter-spacing:-.2px}
+.dn-cal-cell.is-sp79-lunchoff{border-style:dashed}
 .dc-day{font-size:12.5px;font-weight:900;line-height:1.15}
 .dc-res{background:#f5c518;color:#07140f;font-size:9px;font-weight:900;line-height:1.15;padding:2px 2px;border-radius:4px;white-space:nowrap;letter-spacing:-.03em;max-width:100%;overflow:hidden}
 .dc-off{font-size:9.5px;font-weight:800;color:#8fa69a;line-height:1.1}
@@ -1482,6 +1487,14 @@ function unitNote(u, time){
   return busy.length ? "ご利用中ですが着席から25分以降のため選べます" : "空いています";
 }
 function slotOpen(time){
+  // T-79: 臨時営業の日は指定時間内のランチ枠だけ
+  const so = spOpenOf(DAY);
+  if (so) {
+    const r = spRange(so), t = hm2min(time);
+    if (!spOpenHasLunch(DAY) || t < r.s || t + CFG.stayMin > r.e) return false;
+    return t > nowMin();
+  }
+  if (spLunchClosedOverride(DAY) === true) return false;
   if (DEMO) return hm2min(time) > nowMin();
   const p = jstParts();
   const wd = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[p.wd];
@@ -1673,7 +1686,7 @@ document.getElementById("resSubmit").onclick = async () => {
   if (!email) return showErr("メールアドレスを入力してください。");
   if (!v19ValidEmail(email)) return showErr("メールアドレスを正しく入力してください（例：taro@example.com）。");
   saveProfile(name, phone, email);   // 入力が正しければ、この端末に記憶して次回の初期値にする
-  if (isClosed()) return showErr(isLunchClosed(DAY) ? "年末年始休業のため、本日のランチ予約を受け付けておりません（ランチは1/5（火）より通常営業）。" : "本日のランチは臨時休業のため、予約を受け付けておりません。");
+  if (isClosed()) return showErr(spLunchClosedToday() ? (spClosedOf(DAY) && spClosedOf(DAY).scope === "lunch" ? "本日のランチはお休みのため、予約を受け付けておりません。" : "本日はお休みのため、ランチ予約を受け付けておりません。") : isNyLunchMsgDay(DAY) ? "年末年始休業のため、本日のランチ予約を受け付けておりません（ランチは1/5（火）より通常営業）。" : "本日のランチは臨時休業のため、予約を受け付けておりません。");
   if (!slotOpen(pickTime)) return showErr("この時間は受付を終了しました。");
   const btn = document.getElementById("resSubmit"); btn.disabled = true;
   try {
@@ -1967,7 +1980,7 @@ function renderClosed(){
   if (closed) b.innerHTML = '<div class="cb-title">本日のランチは臨時休業いたします</div><div class="cb-msg">' + esc(closedMsg()) + '</div><div class="cb-sub">本日のランチ予約は受け付けておりません。ご迷惑をおかけして申し訳ございません。</div>';
   const cta = document.getElementById("lunchReserveCta");
   if (cta) { cta.disabled = closed;
-  cta.textContent = closed ? (isLunchClosed(DAY) ? "年末年始休業のためランチ予約は受付停止中です" : "本日のランチ予約は受付停止中です") : "当日ランチを予約する（1名様から）"; }
+  cta.textContent = closed ? (spLunchClosedToday() ? "本日のランチはお休みのため予約停止中です" : isNyLunchMsgDay(DAY) ? "年末年始休業のためランチ予約は受付停止中です" : "本日のランチ予約は受付停止中です") : "当日ランチを予約する（1名様から）"; }
   const stop = document.getElementById("closedStop");
   stop.style.display = closed ? "" : "none";
   if (closed) stop.innerHTML = '本日のランチは臨時休業のため、予約の受付を停止しています。<small>' + esc(closedMsg()) + '</small>';
@@ -2002,13 +2015,25 @@ function mdw(ymd){
   const wd = new Intl.DateTimeFormat("ja-JP", {timeZone:"Asia/Tokyo", weekday:"short"}).format(d);
   return (Number(ymd.slice(5,7))) + "/" + (Number(ymd.slice(8,10))) + "(" + wd + ")";
 }
-function isClosed(){ return !!(store.status && store.status.closed) || isLunchClosed(DAY); } // v24: 年末年始ランチ休業
+function isClosed(){
+  const ov = spLunchClosedOverride(DAY);   // T-79
+  if (ov != null) return ov;
+  return !!(store.status && store.status.closed) || isLunchClosed(DAY);
+} // v24: 年末年始ランチ休業
 function memoOf(x){ const m = (x && x.closedMessage) || ""; return m === "臨時休業します" ? "" : m; }
 function renderClosed(){
   const closed = isClosed();
   const b = document.getElementById("closedBanner");
   b.style.display = closed ? "" : "none";
-  if (closed && isLunchClosed(DAY)) b.innerHTML = '<div class="cb-title">本日のランチは年末年始休業です</div><div class="cb-msg">年内のランチは12/25（金）までで終了しました。ランチは1/5（火）より通常営業いたします。</div><div class="cb-sub">本日のランチ予約は受け付けておりません。ご迷惑をおかけして申し訳ございません。</div>';
+  const spcT = spClosedOf(DAY), spoT = spOpenOf(DAY);
+  if (closed && spLunchClosedToday()) {
+    const onlyL = spcT && spcT.scope === "lunch";
+    const nt = spcT && spcT.note ? '<div class="cb-msg">' + esc(spcT.note) + '</div>' : "";
+    if (onlyL) b.innerHTML = '<div class="cb-title">本日のランチはお休みです</div>' + nt + '<div class="cb-sub">夜は通常どおり18:00より営業いたします。本日のランチ予約は受け付けておりません。</div>';
+    else if (spcT) b.innerHTML = '<div class="cb-title">本日は臨時休業です</div>' + nt + '<div class="cb-sub">本日のランチ・夜のご予約は受け付けておりません。ご迷惑をおかけして申し訳ございません。</div>';
+    else b.innerHTML = '<div class="cb-title">本日のランチはお休みです</div><div class="cb-sub">本日は臨時営業（' + esc(spOpenLabel(spoT)) + '）のため、ランチの予約は受け付けておりません。</div>';
+  }
+  else if (closed && isNyLunchMsgDay(DAY)) b.innerHTML = '<div class="cb-title">本日のランチは年末年始休業です</div><div class="cb-msg">年内のランチは12/25（金）までで終了しました。ランチは1/5（火）より通常営業いたします。</div><div class="cb-sub">本日のランチ予約は受け付けておりません。ご迷惑をおかけして申し訳ございません。</div>';
   else if (closed) b.innerHTML = '<div class="cb-title">本日のランチは臨時休業します</div>' + (memoOf(store.status) ? '<div class="cb-msg">' + esc(memoOf(store.status)) + '</div>' : "") + '<div class="cb-sub">本日のランチ予約は受け付けておりません。ご迷惑をおかけして申し訳ございません。</div>';
   const tm = store.tomorrow;
   const tb = document.getElementById("tomorrowBanner");
@@ -2017,17 +2042,21 @@ function renderClosed(){
   if (tmClosed) tb.innerHTML = '<div class="nb-title">お知らせ：明日 ' + esc(mdw(TOMORROW)) + ' のランチは<br>臨時休業します</div>' + (memoOf(tm) ? '<div class="nb-msg">' + esc(memoOf(tm)) + '</div>' : "");
   const cta = document.getElementById("lunchReserveCta");
   if (cta) { cta.disabled = closed;
-  cta.textContent = closed ? (isLunchClosed(DAY) ? "年末年始休業のためランチ予約は受付停止中です" : "本日のランチ予約は受付停止中です") : "当日ランチを予約する（1名様から）"; }
+  cta.textContent = closed ? (spLunchClosedToday() ? "本日のランチはお休みのため予約停止中です" : isNyLunchMsgDay(DAY) ? "年末年始休業のためランチ予約は受付停止中です" : "本日のランチ予約は受付停止中です") : "当日ランチを予約する（1名様から）"; }
   const stop = document.getElementById("closedStop");
   stop.style.display = closed ? "" : "none";
-  if (closed && isLunchClosed(DAY)) stop.innerHTML = '年末年始休業のため、本日のランチ予約の受付を停止しています（ランチは1/5（火）より通常営業）。';
+  if (closed && spLunchClosedToday()) stop.innerHTML = (spcT && spcT.scope === "lunch" ? '本日のランチはお休みのため、予約の受付を停止しています。' : '本日はお休みのため、ランチ予約の受付を停止しています。') + (spcT && spcT.note ? '<small>' + esc(spcT.note) + '</small>' : "");
+  else if (closed && isNyLunchMsgDay(DAY)) stop.innerHTML = '年末年始休業のため、本日のランチ予約の受付を停止しています（ランチは1/5（火）より通常営業）。';
   else if (closed) stop.innerHTML = '本日のランチは臨時休業のため、予約の受付を停止しています。' + (memoOf(store.status) ? '<small>' + esc(memoOf(store.status)) + '</small>' : "");
   const form = document.getElementById("resForm");
   form.classList.toggle("stopped", closed);
-  form.querySelectorAll("input, button").forEach(el => { el.disabled = closed; });
+  // T-79: 受付中のときは入力欄だけ戻し、時間ボタンの可否は renderReserve（slotOpen）の判定を残す
+  //   （従来は受付中だと renderClosed が時間ボタンを全部 enabled に戻し、受付終了・臨時営業の時間外の枠まで押せる表示になっていた）
+  form.querySelectorAll("input, button").forEach(el => { if (closed) el.disabled = true; else if (!el.closest("#timeChips")) el.disabled = false; });
+  if (!closed) { try { renderReserve(); } catch(e){} }
   const sb = document.getElementById("resSubmit");
   sb.disabled = closed;
-  sb.textContent = closed ? (isLunchClosed(DAY) ? "年末年始休業のため受付停止中" : "臨時休業のため受付停止中") : "この内容で予約する";
+  sb.textContent = closed ? (spLunchClosedToday() ? "本日ランチお休みのため受付停止中" : isNyLunchMsgDay(DAY) ? "年末年始休業のため受付停止中" : "臨時休業のため受付停止中") : "この内容で予約する";
 }
 store.onChange(() => { renderSeats(); renderReserve(); renderClosed(); });
 const DEMO_CLOSURES_KEY = "area55-demo-closures";
@@ -2279,7 +2308,14 @@ function renderDinner(){
   const dinner = info.dinner;
   const pre = document.getElementById("dinnerPreBanner");
   if (pre) {
-    if (!isDinnerTime()) {
+    const c = spClosedOf(DAY), o = spOpenOf(DAY);
+    if (c && c.scope === "all") {
+      pre.style.display = "";
+      pre.textContent = "⚠ 本日は臨時休業です。" + (c.note ? c.note + "　" : "") + "本日の夜のご予約は受け付けておりません。";
+    } else if (o) {
+      pre.style.display = "";
+      pre.textContent = "🏮 本日は臨時営業（" + spOpenLabel(o) + "）です。" + (o.note ? o.note : "");
+    } else if (!isDinnerTime()) {
       pre.style.display = "";
       pre.textContent = info.hasData
         ? "18:00より夜営業いたします（本日の予約・席状況を参考表示しています）。"
@@ -2354,7 +2390,8 @@ function renderDinner(){
   const sum = document.getElementById("dinnerSummary");
   if (sum) {
     let cls, lv, lvs, big;
-    if (info.ov === "full") { cls = "lv-busy"; lv = "満席"; lvs = "スタッフ更新"; big = "ただいま満席です"; }
+    if (spClosedOf(DAY) && spClosedOf(DAY).scope === "all") { cls = "lv-closed"; lv = "休業"; lvs = "臨時休業"; big = "本日は臨時休業です"; }
+    else if (info.ov === "full") { cls = "lv-busy"; lv = "満席"; lvs = "スタッフ更新"; big = "ただいま満席です"; }
     else if (info.ov === "counter_only") { cls = "lv-some"; lv = "カウンター"; lvs = "少し空き"; big = "カウンター席に空きがあります"; }
     else if (info.ov === "open") { cls = "lv-free"; lv = "空きあり"; lvs = "ゆったり"; big = "お席に余裕があります"; }
     else if (!info.hasData && !isDinnerTime()) { cls = "lv-closed"; lv = "18:00〜"; lvs = "夜営業"; big = "18:00より夜営業いたします"; }
@@ -2410,6 +2447,9 @@ function renderHome(){
   if (dinnerMode) {
     const info = getDinnerSummary();
     badge.textContent = "🌙 18:00より夜営業";
+    { const c = spClosedOf(DAY), o = spOpenOf(DAY);
+      if (c && c.scope === "all") badge.textContent = "⚠ 本日は臨時休業です";
+      else if (o) badge.textContent = "🏮 本日は臨時営業（" + spOpenLabel(o) + "）"; }
     upd.textContent = info.dinner && info.dinner.updatedAt ? fmtClockJp(info.dinner.updatedAt) + " 更新" : min2hm(nowMin()) + " 時点";
     if (info.ov === "full") {
       main.textContent = "× ただいま満席です";
@@ -2430,6 +2470,13 @@ function renderHome(){
     actions.innerHTML =
       '<button class="hh-btn" type="button" data-go="dinner">夜の空席・予約へ</button>' +
       '<button class="hh-btn ghost" type="button" data-go="dinner-reserve">今すぐ夜を予約</button>';
+    { const cH = spClosedOf(DAY);   // T-79
+      if (cH && cH.scope === "all") {
+        main.textContent = "⚠ 本日は臨時休業です";
+        sub.textContent = (cH.note ? cH.note + "　" : "") + "本日はランチ・夜ともお休みです。ご予約は受け付けておりません。";
+        actions.innerHTML = '<button class="hh-btn ghost" type="button" data-go="news">お知らせを見る</button>';
+        actions.querySelectorAll("[data-go]").forEach(b => b.onclick = () => showTab(b.dataset.go));
+      } }
   } else {
     const states = seatStates();
     const ids = SEATS.map(s => s.id);
@@ -2438,7 +2485,26 @@ function renderHome(){
     const free = tablesFree + countersFree;
     badge.textContent = "☀️ 昼の営業状況（11:30〜14:00）";
     upd.textContent = min2hm(nowMin()) + " 時点";
-    if (isClosed() && isLunchClosed(DAY)) {
+    const spcH = spClosedOf(DAY), spoH = spOpenOf(DAY);
+    if (spcH && spcH.scope === "all") {
+      main.textContent = "⚠ 本日は臨時休業です";
+      sub.textContent = (spcH.note ? spcH.note + "　" : "") + "本日はランチ・夜ともお休みです。ご予約は受け付けておりません。";
+      actions.innerHTML = '<button class="hh-btn ghost" type="button" data-go="news">お知らせを見る</button>';
+    } else if (spoH && !spOpenHasLunch(DAY)) {
+      main.textContent = "🏮 本日は臨時営業（" + spOpenLabel(spoH) + "）";
+      sub.textContent = (spoH.note ? spoH.note + "　" : "") + "本日のランチはお休みです。" + (spOpenHasNight(DAY) ? "夜は " + spOpenLabel(spoH) + " で営業します。" : "");
+      actions.innerHTML = '<button class="hh-btn ghost" type="button" data-go="dinner-reserve">夜の予約を見る</button>';
+    } else if (spoH) {
+      main.textContent = "🏮 本日は臨時営業（" + spOpenLabel(spoH) + "）";
+      sub.textContent = (spoH.note ? spoH.note + "　" : "") + "ランチのご予約も受け付けています。";
+      actions.innerHTML =
+        '<button class="hh-btn" type="button" data-go="seats">昼の空席・予約へ</button>' +
+        '<button class="hh-btn ghost" type="button" data-go="reserve">当日ランチ予約</button>';
+    } else if (spcH && spcH.scope === "lunch") {
+      main.textContent = "⚠ 本日のランチはお休みです";
+      sub.textContent = (spcH.note ? spcH.note + "　" : "") + "夜は通常どおり18:00より営業いたします。";
+      actions.innerHTML = '<button class="hh-btn ghost" type="button" data-go="dinner-reserve">夜の予約を見る</button>';
+    } else if (isClosed() && isNyLunchMsgDay(DAY)) {
       main.textContent = "⚠ 本日のランチは年末年始休業です";
       sub.textContent = "ランチは1/5（火）より通常営業いたします。本日のランチ予約は受付を停止しております。";
       actions.innerHTML = '<button class="hh-btn ghost" type="button" data-go="dinner-reserve">夜の予約を見る</button>';
@@ -2553,6 +2619,79 @@ function ymdWeekday(ymd){
   const w = new Intl.DateTimeFormat("en-US", {timeZone:"Asia/Tokyo", weekday:"short"}).format(d);
   return {Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6}[w];
 }
+/* ===================== T-79: 特定日の休業・臨時営業（スタッフアプリ シフト作成 → 定休日設定） =====================
+ 保存先: lunchSeatStatus/shift-config（スタッフ用アプリ・お客様用アプリとも読める公開の営業日設定。個人情報なし）
+   specialClosed: { "YYYY-MM-DD": { scope: "all" | "lunch", note?: string } }   … 特定日の休業（全日／ランチのみ）
+   specialOpen:   { "YYYY-MM-DD": { start: "HH:MM", end: "HH:MM", note?: string } } … 通常店休日などの臨時営業（24:00・25:00 などの深夜表記あり）
+ 優先順位: ① シフト設定の特定日（specialClosed / specialOpen）→ ② スタッフの「臨時休業」ボタン（その日のランチ）→ ③ 年末年始スケジュール → ④ 通常の曜日ルール
+ デモ（?demo=1）では localStorage "area55-demo-shift-config" から読む（スタッフアプリのデモと同じキー）
+------------------------------------------------------------------------------------------------------------------------ */
+const SP_DEMO_CFG_KEY = "area55-demo-shift-config";
+let spCfg = { specialClosed: {}, specialOpen: {} };
+function spSetCfg(d){
+  d = d || {};
+  const c = {}, o = {};
+  if (d.specialClosed && typeof d.specialClosed === "object") Object.keys(d.specialClosed).forEach(k => {
+    const v = d.specialClosed[k];
+    if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v === "object") c[k] = { scope: v.scope === "lunch" ? "lunch" : (v.scope === "night" ? "night" : "all"), note: String(v.note || "") };
+  });
+  if (d.specialOpen && typeof d.specialOpen === "object") Object.keys(d.specialOpen).forEach(k => {
+    const v = d.specialOpen[k];
+    if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && spHm(v.start) != null && spHm(v.end) != null) o[k] = { start: v.start, end: v.end, note: String(v.note || "") };
+  });
+  // 同じ日に両方あれば休業を優先（スタッフ画面では片方しか登録できないようにしている）
+  Object.keys(c).forEach(k => { delete o[k]; });
+  spCfg = { specialClosed: c, specialOpen: o };
+}
+function spHm(t){
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || ""));
+  if (!m) return null;
+  const h = +m[1], mi = +m[2];
+  if (h > 29 || mi > 59) return null;
+  return h * 60 + mi;
+}
+function spHmLabel(min){ return String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0"); }
+// 終了時刻（分）。開始より前なら翌日扱い（例 18:00〜01:00 → 25:00）
+function spRange(o){
+  if (!o) return null;
+  const s = spHm(o.start); let e = spHm(o.end);
+  if (s == null || e == null) return null;
+  if (e <= s) e += 24 * 60;
+  return { s, e };
+}
+function spOpenLabel(o){ const r = spRange(o); return r ? spHmLabel(r.s) + "〜" + spHmLabel(r.e) : ""; }
+function spClosedOf(ymd){ return (ymd && spCfg.specialClosed[ymd]) || null; }
+function spOpenOf(ymd){ return (ymd && !spCfg.specialClosed[ymd] && spCfg.specialOpen[ymd]) || null; }
+const SP_LUNCH_START = 11 * 60 + 30, SP_LUNCH_END = 14 * 60, SP_LUNCH_LAST = 13 * 60 + 20;
+const SP_NIGHT_START = 18 * 60, SP_NIGHT_END = 25 * 60;
+// 臨時営業の時間帯がランチ（11:30〜14:00）にかかるか
+function spOpenHasLunch(ymd){ const r = spRange(spOpenOf(ymd)); return !!r && r.s < SP_LUNCH_END && r.e > SP_LUNCH_START; }
+// 臨時営業の時間帯が夜（18:00〜25:00）にかかるか
+function spOpenHasNight(ymd){ const r = spRange(spOpenOf(ymd)); return !!r && r.s < SP_NIGHT_END && r.e > SP_NIGHT_START; }
+// 特定日の設定でランチが休みになるか（true/false）。特定日の設定が無ければ null
+function spLunchClosedOverride(ymd){
+  const c = spClosedOf(ymd);
+  if (c) return c.scope !== "night";
+  if (spOpenOf(ymd)) return !spOpenHasLunch(ymd);
+  return null;
+}
+function spNoteOf(ymd){ const c = spClosedOf(ymd); if (c) return c.note || ""; const o = spOpenOf(ymd); return o ? (o.note || "") : ""; }
+function spLoadDemoCfg(){
+  if (!DEMO) return;
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(SP_DEMO_CFG_KEY) || "null"); } catch(e){}
+  spSetCfg(d);
+}
+function startSpecialDaysSync(){
+  if (DEMO) { spLoadDemoCfg(); return; }
+  if (!db) return;
+  db.collection("lunchSeatStatus").doc("shift-config").onSnapshot(s => {
+    spSetCfg(s.exists ? s.data() : null);
+    store.emit();
+    try { renderReserve(); } catch(e){}
+  }, () => {});
+}
+window.addEventListener("storage", e => { if (DEMO && e.key === SP_DEMO_CFG_KEY) { spLoadDemoCfg(); store.emit(); try { renderReserve(); } catch(err){} } });
 /* ===================== v24: 年末年始スケジュール（2026-12-27〜2027-01-05） =====================
   ランチ：12/25（金）まで年内営業、12/26〜1/4 ランチ休業、1/5（火）から通常
   夜　：12/27（日）12:00〜21:00 特別営業（有馬記念スペシャル）／12/28（月）18:00〜25:00 年末特別営業
@@ -2563,6 +2702,20 @@ const NY_HOLIDAY_MSG = "12/31〜1/4は正月休みのためご予約いただけ
 const DN_SPECIAL_SLOTS_1227 = ["12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00"];
 function isNewYearHoliday(ymd){ return !!ymd && ymd >= NY_HOLIDAY_START && ymd <= NY_HOLIDAY_END; }
 function getDinnerSpecialSchedule(ymd){
+  // T-79: シフト設定の特定日が最優先
+  const so = spOpenOf(ymd);
+  if (so) {
+    if (!spOpenHasNight(ymd)) return null;
+    const slots = spDinnerSlots(so);
+    if (!slots.length) return null;
+    const lab = spOpenLabel(so), nt = so.note ? "（" + so.note + "）" : "";
+    return { kind: "special", slots: slots.join(",") === DN_SLOTS.join(",") ? null : slots,
+      timeLabel: "③ 来店時間（" + slots[0] + "〜" + slots[slots.length - 1] + "）",
+      note: "🎉 " + fmtYmdJp(ymd) + " は臨時営業（" + lab + "）" + nt + "です。ご予約をお待ちしております。",
+      short: "臨時営業", sp79: true, hours: lab };
+  }
+  const sc = spClosedOf(ymd);
+  if (sc && sc.scope !== "lunch") return null;   // 全日休み
   if (ymd === "2026-12-27") return { kind: "special", slots: DN_SPECIAL_SLOTS_1227, timeLabel: "③ 来店時間（12:00〜20:00）",
     note: "🎉 12/27（日）は 12:00〜21:00 特別営業（有馬記念スペシャル）です。ご予約をお待ちしております。", short: "特別営業" };
   if (ymd === "2026-12-28") return { kind: "special", slots: null, timeLabel: null,
@@ -2571,8 +2724,31 @@ function getDinnerSpecialSchedule(ymd){
     note: "※" + fmtYmdJp(ymd) + " は年末特別営業（18:00〜25:00・夜のみ）です。", short: null };
   return null;
 }
+
+// T-79: 臨時営業の日の来店時間（30分刻み）。指定の開始〜終了の範囲内で、
+//   ・通常の夜の受付と同じく最後は 23:30 まで
+//   ・終了の1時間前まで（12:00〜21:00 なら 20:00 まで＝12/27 有馬記念と同じ）
+//   開始が 18:00 より前なら、その時刻からの枠も出す（昼〜夜の臨時営業）。終了が 15:00 以前なら夜の枠なし。
+function spDinnerSlots(o){
+  const r = spRange(o);
+  if (!r) return [];
+  if (r.e <= 15 * 60) return [];
+  const out = [];
+  const first = Math.ceil(r.s / 30) * 30;
+  const last = Math.min(23 * 60 + 30, r.e - 60);   // 終了の1時間前まで（12:00〜21:00 なら 20:00）
+  for (let t = first; t <= last; t += 30) out.push(spHmLabel(t));
+  return out;
+}
 function isDinnerClosed(ymd){
   if (!ymd) return false;
+  // T-79: シフト設定の特定日が最優先
+  const sc79 = spClosedOf(ymd);
+  if (sc79) {
+    if (sc79.scope === "all" || sc79.scope === "night") return true;   // 全日休み
+    // ランチのみ休み → 夜は従来の判定
+  } else if (spOpenOf(ymd)) {
+    return spDinnerSlots(spOpenOf(ymd)).length === 0;                 // 臨時営業（夜にかかる時間があれば予約可）
+  }
   if (isNewYearHoliday(ymd)) return true;                 // 正月休み
   const sp = getDinnerSpecialSchedule(ymd);
   if (sp && sp.kind === "special" && (ymd === "2026-12-27" || ymd === "2026-12-28")) return false; // 特別営業（月曜も営業）
@@ -2580,13 +2756,31 @@ function isDinnerClosed(ymd){
 }
 function dnDinnerClosedReason(ymd){
   if (!isDinnerClosed(ymd)) return null;
-  return isNewYearHoliday(ymd) ? "newyear" : "monday";
+  const sc = spClosedOf(ymd);
+  if (sc && sc.scope !== "lunch") return "special";
+  if (spOpenOf(ymd)) return "special";   // T-79: 臨時営業だが夜の枠がない日
+  if (isNewYearHoliday(ymd)) return "newyear";
+  return ymdWeekday(ymd) === 1 ? "monday" : "special";
+}
+function dnClosedShortMsg(ymd){
+  const r = dnDinnerClosedReason(ymd);
+  if (r === "special") return "この日はお休みのため予約できません";
+  if (r === "newyear") return NY_HOLIDAY_MSG;
+  return "月曜日は定休日です";
 }
 function dnSlotsForDate(ymd){
   const sp = getDinnerSpecialSchedule(ymd);
   return (sp && sp.slots) ? sp.slots : DN_SLOTS;
 }
-function isLunchClosed(ymd){ return !!ymd && ymd >= "2026-12-26" && ymd <= "2027-01-04"; }
+function isNyLunchClosed(ymd){ return !!ymd && ymd >= "2026-12-26" && ymd <= "2027-01-04"; }
+function isLunchClosed(ymd){
+  const ov = spLunchClosedOverride(ymd);   // T-79: シフト設定の特定日が最優先
+  if (ov != null) return ov;
+  return isNyLunchClosed(ymd);
+}
+// 本日のランチが「シフト設定の特定日」で休みになっているか（表示文言の切り替え用）
+function spLunchClosedToday(){ const ov = spLunchClosedOverride(DAY); return ov === true; }
+function isNyLunchMsgDay(ymd){ return isNyLunchClosed(ymd) && spLunchClosedOverride(ymd) == null; }
 function fmtYmdJp(ymd){
   if (!ymd) return "";
   const d = new Date(ymd + "T12:00:00+09:00");
@@ -3123,7 +3317,16 @@ function renderDinnerReserve(){
   const dnSpecial = isMon ? null : getDinnerSpecialSchedule(dnForm.date);
   const dnTimeLabel = tChips.parentElement ? tChips.parentElement.querySelector("label.fl") : null;
   if (dnTimeLabel) dnTimeLabel.textContent = (dnSpecial && dnSpecial.timeLabel) ? dnSpecial.timeLabel : "③ 来店時間（18:00〜23:30）";
-  if (isMon && isNewYearHoliday(dnForm.date)) {
+  const spcF = spClosedOf(dnForm.date);
+  if (isMon && spcF && spcF.scope !== "lunch") {
+    dayNote.style.display = "";
+    dayNote.className = "dn-day-note warn";
+    dayNote.textContent = "⚠ " + fmtYmdJp(dnForm.date) + " はお休みのため予約できません。" + (spcF.note ? "（" + spcF.note + "）" : "") + "別の日付をお選びください。";
+  } else if (isMon && spOpenOf(dnForm.date)) {
+    dayNote.style.display = "";
+    dayNote.className = "dn-day-note warn";
+    dayNote.textContent = "⚠ " + fmtYmdJp(dnForm.date) + " は臨時営業（" + spOpenLabel(spOpenOf(dnForm.date)) + "）ですが、夜のご予約は受け付けておりません。別の日付をお選びください。";
+  } else if (isMon && isNewYearHoliday(dnForm.date)) {
     dayNote.style.display = "";
     dayNote.className = "dn-day-note warn";
     dayNote.textContent = "⚠ " + NY_HOLIDAY_MSG + "（" + fmtYmdJp(dnForm.date) + "）。1/5（火）以降の日付をお選びください。";
@@ -3233,7 +3436,8 @@ function renderDinnerReserve(){
   // T-74: フードラストオーダー・閉店の注意書きと、23:00 より後の開始は滞在が短くなる注意
   (function(){
     const lo = document.getElementById("dnLoNote"), sh = document.getElementById("dnShortNote");
-    const special1227 = dnForm.date === "2026-12-27";
+    const spOLo = spOpenOf(dnForm.date), spRLo = spRange(spOLo);
+    const special1227 = dnForm.date === "2026-12-27" || !!(spRLo && spRLo.e < 24 * 60);
     if (lo) lo.style.display = special1227 ? "none" : "";
     if (sh) {
       const t = dnForm.time ? dnBizMin(dnForm.time) : null;
@@ -3288,7 +3492,7 @@ function renderDinnerReserve(){
     manualGrid.innerHTML = "";
     if (!dnForm.time || isMon) {
       manualCap.className = "dn-manual-cap";
-      manualCap.textContent = isMon ? (isNewYearHoliday(dnForm.date) ? NY_HOLIDAY_MSG + "。" : "月曜日は定休日です。") : "先に ③ 来店時間 を選ぶと、空いているお席を複数タップして選べます。";
+      manualCap.textContent = isMon ? (dnDinnerClosedReason(dnForm.date) === "special" ? dnClosedShortMsg(dnForm.date) + "。" : isNewYearHoliday(dnForm.date) ? NY_HOLIDAY_MSG + "。" : "月曜日は定休日です。") : "先に ③ 来店時間 を選ぶと、空いているお席を複数タップして選べます。";
     } else {
       dnForm.manualSeats = dnForm.manualSeats.filter(id => dnIsSeatFree(id, dnForm.date, dnForm.time));
       ALL_DINNER_SEAT_IDS.forEach(id => {
@@ -3353,7 +3557,7 @@ function renderDinnerReserve(){
   // Assign result display
   if (isMon) {
     resBox.className = "result ng";
-    resBox.textContent = isNewYearHoliday(dnForm.date) ? NY_HOLIDAY_MSG + "。1/5（火）以降の日付をお選びください。" : "月曜日は定休日です。火〜日の日付をお選びください。";
+    resBox.textContent = dnDinnerClosedReason(dnForm.date) === "special" ? fmtYmdJp(dnForm.date) + " は" + dnClosedShortMsg(dnForm.date) + "。別の日付をお選びください。" : isNewYearHoliday(dnForm.date) ? NY_HOLIDAY_MSG + "。1/5（火）以降の日付をお選びください。" : "月曜日は定休日です。火〜日の日付をお選びください。";
     submitBtn.disabled = true;
   } else if (!firstAvail) {
     resBox.className = "result ng";
@@ -3464,6 +3668,7 @@ function renderDnBookingType(){
   }
 }
 
+let dnSpDateBlocked = false; // T-79
 function initDinnerReserve(){
   const dateInp = document.getElementById("dnResDate");
   if (dateInp) {
@@ -3471,6 +3676,7 @@ function initDinnerReserve(){
       const v = dateInp.value;
       if (!v || v < DAY) { dateInp.value = DAY; dnForm.date = DAY; }
       else dnForm.date = v;
+      dnSpDateBlocked = !!(v && v >= DAY && isDinnerClosed(v));
       dnForm.time = null;
       dnForm.manualSeats = [];
       subscribeDinnerDateRes(dnForm.date);
@@ -3539,7 +3745,8 @@ function initDinnerReserve(){
       const errEl = document.getElementById("dnResErr");
       errEl.textContent = "";
       if (dnForm.submitting) return;
-      if (isDinnerClosed(dnForm.date)) { errEl.textContent = isNewYearHoliday(dnForm.date) ? NY_HOLIDAY_MSG + "。別の日付を選んでください。" : "月曜日は定休日です。別の日付を選んでください。"; return; }
+      if (dnForm.date < DAY) { errEl.textContent = "過去の日付はご予約いただけません。別の日付を選んでください。"; return; }
+      if (isDinnerClosed(dnForm.date)) { errEl.textContent = dnDinnerClosedReason(dnForm.date) === "special" ? fmtYmdJp(dnForm.date) + " はお休みのため予約できません。別の日付を選んでください。" : isNewYearHoliday(dnForm.date) ? NY_HOLIDAY_MSG + "。別の日付を選んでください。" : "月曜日は定休日です。別の日付を選んでください。"; return; }
       if (!dnForm.time) { errEl.textContent = "来店時間を選んでください。"; return; }
       if (!dnSlotsForDate(dnForm.date).includes(dnForm.time)) { errEl.textContent = "来店時間を選び直してください。"; return; }
       // v20: コース予約でコース未選択なら送信しない
@@ -4286,6 +4493,7 @@ function renderDinnerCalendar(){
     const wcnt = (((!isPast && isToday) || bizNight) && dnCalState.walks) ? (dnCalState.walks[ymd] || 0) : 0;
     const wHtml = wcnt > 0 ? '<span class="dc-walk">来店' + wcnt + '件</span>' : '';
     const spCal = isMon ? null : getDinnerSpecialSchedule(ymd);
+    const spcC = spClosedOf(ymd), spoC = spOpenOf(ymd);
 
     const btn = document.createElement("button");
     btn.type = "button";
@@ -4294,6 +4502,7 @@ function renderDinnerCalendar(){
       (isToday ? " is-today" : "") +
       (isSel ? " is-selected" : "") +
       (isMon ? " is-mon" : "") +
+      (spcC && spcC.scope === "lunch" ? " is-sp79-lunchoff" : "") +
       (isSun ? " is-sun" : "") +
       (wd === 6 ? " is-sat" : "") +
       (!isPast && (cnt > 0 || wcnt > 0) ? " has-res" : "");
@@ -4301,8 +4510,14 @@ function renderDinnerCalendar(){
     btn.disabled = isPast;
 
     let sub = "";
-    if (isMon) {
+    if (isMon && spcC && spcC.scope === "all") {
+      sub = '<span class="dc-off">休</span><span class="dc-sp79-lbl">臨時休業</span>';
+    } else if (isMon && spoC) {
+      sub = '<span class="dc-off">休</span><span class="dc-sp79-lbl">昼のみ営業</span>';
+    } else if (isMon) {
       sub = '<span class="dc-off">休</span>';
+    } else if (spoC && spCal && spCal.sp79) {
+      sub = '<span class="dc-sp79-open">臨時営業</span><span class="dc-sp79-hrs">' + esc(spOpenLabel(spoC)) + '</span>' + ((!isPast || bizNight) && cnt > 0 ? '<span class="dc-res">予約' + cnt + '件</span>' : '') + wHtml;
     } else if ((!isPast || bizNight) && spCal && spCal.short && cnt > 0) {
       sub = '<span class="dc-sun-note">' + spCal.short + '</span>' + (cnt > 0 || !wcnt ? '<span class="dc-res">予約' + cnt + '件</span>' : '') + wHtml;
     } else if ((!isPast || bizNight) && spCal && spCal.short) {
@@ -4314,9 +4529,12 @@ function renderDinnerCalendar(){
     } else if ((!isPast || bizNight) && isSun) {
       sub = '<span class="dc-sun-note">要相談</span>';
     }
+    if (spcC && spcC.scope === "lunch" && !isMon) sub += '<span class="dc-sp79-lbl">昼休</span>';
     btn.innerHTML = '<span class="dc-day">' + d + '</span>' + sub;
+    btn.setAttribute("aria-label", fmtYmdJp(ymd) + (isMon ? " 休み（予約できません）" : (spoC ? " 臨時営業 " + spOpenLabel(spoC) : "")));
     btn.onclick = () => {
       if (isPast) return;
+      dnSpDateBlocked = isMon;
       dnForm.date = ymd;
       dnForm.time = null;
       dnForm.manualSeats = [];
@@ -4347,6 +4565,32 @@ function initDinnerCalendar(){
 }
 
 store.onChange(() => { renderDinner(); renderDinnerReserve(); renderDinnerCalendar(); renderHome(); renderNews(); });
+
+/* T-79: 「18:00より夜営業」の固定文言を、本日が臨時営業／全日休みのときだけ差し替える */
+(function(){
+  const sel = [".mc-dinner .mc-sub", "#dinnerReserveSection .sd-badge"];
+  const orig = new Map();
+  function apply(){
+    const c = spClosedOf(DAY), o = spOpenOf(DAY);
+    sel.forEach(q => document.querySelectorAll(q).forEach(el => {
+      if (!orig.has(el)) orig.set(el, el.textContent);
+      const base = orig.get(el);
+      if (c && c.scope === "all") el.textContent = base.replace("18:00より夜営業", "本日は臨時休業");
+      else if (o) el.textContent = base.replace("18:00より夜営業", "本日は臨時営業（" + spOpenLabel(o) + "）");
+      else el.textContent = base;
+    }));
+    const rule = [...document.querySelectorAll(".rule > b")].find(x => x.dataset.sp79 || x.textContent.indexOf("夜営業") >= 0);
+    if (rule) {
+      if (!rule.dataset.sp79) rule.dataset.sp79 = rule.textContent;
+      const o2 = spOpenOf(DAY);
+      const c2 = spClosedOf(DAY);
+      rule.textContent = (c2 && c2.scope === "all") ? "本日は臨時休業" : o2 ? "本日は臨時営業（" + spOpenLabel(o2) + "）" : rule.dataset.sp79;
+    }
+  }
+  apply();
+  store.onChange(apply);
+  window.addEventListener("storage", () => setTimeout(apply, 0));
+})();
 window.addEventListener("storage", e => {
   if (DEMO && (e.key === DEMO_DINNER_KEY || e.key === DEMO_NEWS_KEY)) {
     applyDemoV9();
@@ -4598,6 +4842,8 @@ function bindReviewClickTracking(){
 
 startData();
 startTomorrowSync();
+startSpecialDaysSync();
+if (DEMO) { spLoadDemoCfg(); store.emit(); try { renderReserve(); renderClosed(); } catch(e){} }   // T-79: デモ設定を読み込んだあと各表示を描き直す
 startNewsSync();
 startBroadcastSync();
 trackAppBoot();

@@ -641,6 +641,42 @@ header#mainHeader .demobadge{background:#f5c518;color:#1a070b;font-weight:900;bo
 
 .sf-cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
 .sf-wd-checks{display:flex;gap:6px;flex-wrap:wrap}
+/* T-79: 特定日の休業・臨時営業 */
+.sf-sp79{margin-top:14px;border-top:1.5px dashed #d1d5db;padding-top:10px}
+.sf-sp79-sec{background:#fff;border:1.5px solid #e5e7eb;border-radius:10px;padding:10px;margin-bottom:10px}
+.sf-sp79-h{font-weight:900;font-size:13.5px;margin-bottom:4px}
+.sf-sp79-note{font-size:11.5px;color:#4b5563;font-weight:700;line-height:1.5;margin-bottom:6px}
+.sf-sp79-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.sf-sp79-f{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:800;color:#374151;min-width:0}
+.sf-sp79-grow{flex:1 1 180px}
+.sf-sp79-f input[type="date"],.sf-sp79-f input[type="text"],.sf-sp79-f select{font:inherit;font-size:14px;font-weight:800;padding:8px;border:1.5px solid #d1d5db;border-radius:8px;background:#fff;color:#111827;min-height:42px;box-sizing:border-box;max-width:100%}
+.sf-sp79-scope{display:flex;gap:6px}
+.sf-sp79-sb{font:inherit;font-size:13px;font-weight:900;padding:8px 12px;min-height:42px;border-radius:8px;border:1.5px solid #d1d5db;background:#f9fafb;color:#374151;cursor:pointer}
+.sf-sp79-sb.on{background:#111827;color:#f5c518;border-color:#111827}
+.sf-sp79-add{min-height:42px;font-size:13px}
+.sf-sp79-list{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.sf-sp79-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;background:#f9fafb;border:1px solid #e5e7eb;font-size:13px;font-weight:800}
+.sf-sp79-row .sf-sp79-tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;margin-left:6px}
+.sf-sp79-tag.t-all{background:#fee2e2;color:#b91c1c}
+.sf-sp79-tag.t-lunch{background:#fef3c7;color:#92400e}
+.sf-sp79-tag.t-open{background:#dcfce7;color:#166534}
+.sf-sp79-row .sf-sp79-memo{font-weight:700;color:#6b7280;font-size:12px;margin-left:6px}
+.sf-sp79-del{font:inherit;font-size:12px;font-weight:900;padding:6px 12px;min-height:36px;border-radius:8px;border:1.5px solid #d7263d;background:#fff;color:#d7263d;cursor:pointer;flex:none}
+.sf-sp79-del.confirm{background:#d7263d;color:#fff}
+.sf-sp79-empty{font-size:12px;color:#9ca3af;font-weight:700}
+.sf-sp79-msg{margin:4px 0 8px;padding:8px 10px;border-radius:8px;font-size:12.5px;font-weight:800;background:#eff6ff;border:1.5px solid #93c5fd;color:#1e3a8a}
+.sf-sp79-msg.err{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+.sf-sp79-pill{display:block;font-size:9.5px;font-weight:900;line-height:1.2;margin-top:1px}
+.sf-day.sp-closed{background:#fee2e2;border-color:#fca5a5;opacity:1}
+.sf-day.sp-lunchoff{background:#fef3c7;border-color:#fcd34d}
+.sf-day.sp-open{background:#dcfce7;border-color:#86efac;border-style:solid;opacity:1}
+.sf-table tbody tr.sp-open td.sf-day-col{color:#166534}
+@media (max-width:600px){
+  .sf-sp79-f{flex:1 1 140px}
+  .sf-sp79-add{flex:1 1 100%}
+  .sf-sp79-scope{width:100%}
+  .sf-sp79-sb{flex:1}
+}
 .sf-wd-checks label{
   display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:8px;
   border:1.5px solid #d1d5db;font-size:12.5px;font-weight:800;cursor:pointer;background:#f9fafb;
@@ -941,6 +977,9 @@ body:not(.staff-home-mode){
 .dn-cal-cell.is-today{border:1.5px solid #7ee0a2;box-shadow:inset 0 0 0 1px rgba(126,224,162,.3)}
 .dn-cal-cell.has-res{background:linear-gradient(180deg,rgba(245,197,24,.18),rgba(13,65,48,.75));border-color:rgba(245,197,24,.65)}
 .dn-cal-cell.is-selected{border:2px solid #f5c518;background:rgba(245,197,24,.24);box-shadow:0 0 12px rgba(245,197,24,.35)}
+.dc-sp79-lbl{display:block;font-size:8.5px;font-weight:800;line-height:1.15;color:#fca5a5;white-space:nowrap}
+.dc-sp79-open{display:block;font-size:8.5px;font-weight:900;line-height:1.15;color:#7ee0a2;white-space:nowrap}
+.dc-sp79-hrs{display:block;font-size:8px;font-weight:800;line-height:1.15;color:#d1fae5;white-space:nowrap}
 .dc-day{font-size:12.5px;font-weight:900;line-height:1.15}
 .dc-res{background:#f5c518;color:#07140f;font-size:9px;font-weight:900;line-height:1.15;padding:2px 2px;border-radius:4px;white-space:nowrap;letter-spacing:-.03em;max-width:100%;overflow:hidden}
 .dc-walk{background:#7dd3fc;color:#07140f;font-size:9px;font-weight:900;line-height:1.15;padding:2px 2px;border-radius:4px;white-space:nowrap;letter-spacing:-.03em;max-width:100%;overflow:hidden}
@@ -1691,6 +1730,40 @@ body:not(.staff-home-mode){
         <div id="sfCfgPanel" style="display:none;background:#f9fafb;border:1.5px solid #d1d5db;border-radius:12px;padding:12px;margin-bottom:12px">
           <div style="font-weight:900;font-size:13.5px;margin-bottom:6px">定休日（チェックした曜日は休み表示）</div>
           <div class="sf-wd-checks" id="sfClosedWdChecks"></div>
+
+          <!-- T-79: 特定日の休業・臨時営業（lunchSeatStatus/shift-config の specialClosed / specialOpen。お客様アプリにも反映） -->
+          <div class="sf-sp79" id="sfSp79Box">
+            <div class="sf-sp79-sec">
+              <div class="sf-sp79-h">📌 特定日の休業を追加</div>
+              <div class="sf-sp79-note">曜日の定休日とは別に、特定の日付を休みにします。お客様アプリのカレンダー・予約にすぐ反映されます。</div>
+              <div class="sf-sp79-form">
+                <label class="sf-sp79-f"><span>日付</span><input type="date" id="sfSpClosedDate" aria-label="休業にする日付"></label>
+                <div class="sf-sp79-f"><span>区分</span>
+                  <div class="sf-sp79-scope" role="group" aria-label="休業の区分">
+                    <button type="button" class="sf-sp79-sb on" data-scope="all" id="sfSpScopeAll">全日休み</button>
+                    <button type="button" class="sf-sp79-sb" data-scope="lunch" id="sfSpScopeLunch">ランチのみ休み</button>
+                  </div>
+                </div>
+                <label class="sf-sp79-f sf-sp79-grow"><span>メモ（任意）</span><input type="text" id="sfSpClosedNote" maxlength="40" placeholder="例：私用、貸切準備"></label>
+                <button type="button" class="pc-btn red sf-sp79-add" id="sfSpClosedAdd">＋ 休業を追加</button>
+              </div>
+              <div class="sf-sp79-list" id="sfSpClosedList"></div>
+            </div>
+            <div class="sf-sp79-sec">
+              <div class="sf-sp79-h">🏮 通常店休日の臨時営業を追加</div>
+              <div class="sf-sp79-note">通常は休みの日に営業するとき、営業時間を指定して登録します。深夜は 24:00・25:00（翌1:00）のように選べます。</div>
+              <div class="sf-sp79-form">
+                <label class="sf-sp79-f"><span>日付</span><input type="date" id="sfSpOpenDate" aria-label="臨時営業する日付"></label>
+                <label class="sf-sp79-f"><span>開始</span><select id="sfSpOpenStart" aria-label="開始時刻"></select></label>
+                <label class="sf-sp79-f"><span>終了</span><select id="sfSpOpenEnd" aria-label="終了時刻"></select></label>
+                <label class="sf-sp79-f sf-sp79-grow"><span>メモ（任意）</span><input type="text" id="sfSpOpenNote" maxlength="40" placeholder="例：特別営業、イベント営業"></label>
+                <button type="button" class="pc-btn green sf-sp79-add" id="sfSpOpenAdd">＋ 臨時営業を追加</button>
+              </div>
+              <div class="sf-sp79-list" id="sfSpOpenList"></div>
+            </div>
+            <div class="sf-sp79-msg" id="sfSpMsg" role="status" style="display:none"></div>
+            <div class="sf-sp79-note">※同じ日に休業と臨時営業を登録すると、あとから追加したほうに置き換わります。登録した特定日は、年末年始の予定や曜日の定休日より優先されます。</div>
+          </div>
           <div style="font-weight:900;font-size:13.5px;margin:10px 0 6px">曜日ごとの必要人数（既存シフトアプリ設定準拠：昼 11:00-15:00 / 夜 17:00-23:00）</div>
           <div id="sfReqTable" style="overflow-x:auto"></div>
           <div style="margin-top:10px;text-align:right">
@@ -4361,6 +4434,7 @@ function startV9StaffSync(){
 }
 
 startClosureSync();
+
 tick(); setInterval(tick, 30000);
 renderAll();
 startSync();
@@ -4953,6 +5027,136 @@ function sfEsc(t){
   return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+
+/* ===================== T-79: 特定日の休業・臨時営業（シフト作成 → 定休日設定） =====================
+ 保存先: lunchSeatStatus/shift-config に
+   specialClosed: { "YYYY-MM-DD": { scope: "all" | "lunch", note?: string } }
+   specialOpen:   { "YYYY-MM-DD": { start: "HH:MM", end: "HH:MM", note?: string } }
+ お客様アプリ（app.html）も同じ shift-config を購読して、営業表示・カレンダー・予約可否に反映する（個人情報は入れない）。
+ 優先順位: 特定日（specialClosed / specialOpen）＞ 年末年始スケジュール ＞ 曜日の定休日
+================================================================================================== */
+function sfSpHm(t){ const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || "")); if (!m) return null; return (+m[1]) * 60 + (+m[2]); }
+function sfSpLabel(min){ return String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0"); }
+function sfSpClosedMap(){ if (!sfConfig.specialClosed || typeof sfConfig.specialClosed !== "object" || Array.isArray(sfConfig.specialClosed)) sfConfig.specialClosed = {}; return sfConfig.specialClosed; }
+function sfSpOpenMap(){ if (!sfConfig.specialOpen || typeof sfConfig.specialOpen !== "object" || Array.isArray(sfConfig.specialOpen)) sfConfig.specialOpen = {}; return sfConfig.specialOpen; }
+function sfSpClosedOf(ymd){ const v = sfSpClosedMap()[ymd]; return (v && typeof v === "object") ? v : null; }
+function sfSpOpenOf(ymd){ if (sfSpClosedOf(ymd)) return null; const v = sfSpOpenMap()[ymd]; return (v && typeof v === "object" && sfSpHm(v.start) != null && sfSpHm(v.end) != null) ? v : null; }
+function sfSpRange(o){ const s = sfSpHm(o.start); let e = sfSpHm(o.end); if (e <= s) e += 24 * 60; return { s, e }; }
+function sfSpOpenHours(o){ const r = sfSpRange(o); return sfSpLabel(r.s) + "〜" + sfSpLabel(r.e); }
+function sfSpOpenHasNight(ymd){ const o = sfSpOpenOf(ymd); if (!o) return false; const r = sfSpRange(o); return r.s < 25 * 60 && r.e > 18 * 60 || (r.e > 15 * 60 && r.e > r.s + 30 && r.s < 18 * 60); }
+// シフト表でのその日の扱い: { closed: 全日休み扱い, kind: "closed"|"lunchoff"|"open"|null, label }
+function sfSpDayInfo(ymd, wd){
+  const c = sfSpClosedOf(ymd);
+  if (c) {
+    if (c.scope === "lunch") return { closed: false, kind: "lunchoff", label: "ランチ休" };
+    return { closed: true, kind: "closed", label: "全日休" };
+  }
+  const o = sfSpOpenOf(ymd);
+  if (o) return { closed: false, kind: "open", label: "臨時営業 " + sfSpOpenHours(o) };
+  return { closed: !!sfConfig.closedWeekdays[wd], kind: null, label: "" };
+}
+function sfSpOpenHasLunchDay(ymd){ const o = sfSpOpenOf(ymd); if (!o) return false; const r = sfSpRange(o); return r.s < 14 * 60 && r.e > 11 * 60 + 30; }
+function sfSpYmd(d){ return sfMonth + "-" + String(d).padStart(2, "0"); }
+function sfSpDateJp(ymd){
+  const wd = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", weekday: "short" }).format(new Date(ymd + "T12:00:00+09:00"));
+  return ymd.slice(0, 4) + "/" + Number(ymd.slice(5, 7)) + "/" + Number(ymd.slice(8, 10)) + "（" + wd + "）";
+}
+let sfSpScope = "all";
+let sfSpPendingDel = null, sfSpPendingTimer = null;
+function sfSpMsg(text, err){
+  const el = document.getElementById("sfSpMsg");
+  if (!el) return;
+  el.textContent = text || "";
+  el.classList.toggle("err", !!err);
+  el.style.display = text ? "" : "none";
+}
+function sfSpFillTimes(){
+  const st = document.getElementById("sfSpOpenStart"), en = document.getElementById("sfSpOpenEnd");
+  if (!st || !en || st.options.length) return;
+  const lab = m => sfSpLabel(m) + (m >= 24 * 60 ? "（翌" + (Math.floor(m / 60) - 24) + ":" + String(m % 60).padStart(2, "0") + "）" : "");
+  for (let m = 6 * 60; m <= 25 * 60; m += 30) {
+    if (m < 25 * 60) { const o = document.createElement("option"); o.value = sfSpLabel(m); o.textContent = lab(m); st.appendChild(o); }
+    if (m > 6 * 60) { const o = document.createElement("option"); o.value = sfSpLabel(m); o.textContent = lab(m); en.appendChild(o); }
+  }
+  st.value = "18:00"; en.value = "25:00";
+}
+function sfSpRenderRow(box, ymd, tagCls, tagTxt, memo, kind){
+  const row = document.createElement("div");
+  row.className = "sf-sp79-row";
+  row.dataset.date = ymd; row.dataset.kind = kind;
+  const left = document.createElement("div");
+  left.innerHTML = '<span>' + sfSpDateJp(ymd) + '</span><span class="sf-sp79-tag ' + tagCls + '">' + sfEsc(tagTxt) + '</span>' + (memo ? '<span class="sf-sp79-memo">' + sfEsc(memo) + '</span>' : "");
+  const del = document.createElement("button");
+  del.type = "button";
+  del.className = "sf-sp79-del" + (sfSpPendingDel === kind + ymd ? " confirm" : "");
+  del.textContent = sfSpPendingDel === kind + ymd ? "本当に削除" : "削除";
+  del.onclick = async () => {
+    if (sfSpPendingDel !== kind + ymd) {
+      sfSpPendingDel = kind + ymd;
+      sfSpRenderSpecial();
+      clearTimeout(sfSpPendingTimer);
+      sfSpPendingTimer = setTimeout(() => { sfSpPendingDel = null; sfSpRenderSpecial(); }, 4000);
+      return;
+    }
+    sfSpPendingDel = null;
+    if (kind === "closed") delete sfSpClosedMap()[ymd]; else delete sfSpOpenMap()[ymd];
+    sfRenderAll();
+    try { await sfSaveConfig(); sfSpMsg(sfSpDateJp(ymd) + " の" + (kind === "closed" ? "休業" : "臨時営業") + "を削除しました"); }
+    catch(e) { console.error(e); sfSpMsg("削除の保存に失敗しました。通信状況を確認してください", true); }
+  };
+  row.appendChild(left); row.appendChild(del);
+  box.appendChild(row);
+}
+function sfSpRenderSpecial(){
+  const cb = document.getElementById("sfSpClosedList"), ob = document.getElementById("sfSpOpenList");
+  if (!cb || !ob) return;
+  sfSpFillTimes();
+  cb.innerHTML = ""; ob.innerHTML = "";
+  const ck = Object.keys(sfSpClosedMap()).filter(k => sfSpClosedOf(k)).sort();
+  const ok = Object.keys(sfSpOpenMap()).filter(k => sfSpOpenOf(k)).sort();
+  if (!ck.length) cb.innerHTML = '<div class="sf-sp79-empty">登録されている特定日の休業はありません</div>';
+  ck.forEach(k => { const v = sfSpClosedOf(k); sfSpRenderRow(cb, k, v.scope === "lunch" ? "t-lunch" : "t-all", v.scope === "lunch" ? "ランチのみ休み" : "全日休み", v.note || "", "closed"); });
+  if (!ok.length) ob.innerHTML = '<div class="sf-sp79-empty">登録されている臨時営業はありません</div>';
+  ok.forEach(k => { const v = sfSpOpenOf(k); sfSpRenderRow(ob, k, "t-open", "臨時営業 " + sfSpOpenHours(v), v.note || "", "open"); });
+  document.querySelectorAll("#sfSp79Box .sf-sp79-sb").forEach(b => b.classList.toggle("on", b.dataset.scope === sfSpScope));
+}
+async function sfSpAddClosed(){
+  const ymd = document.getElementById("sfSpClosedDate").value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) { sfSpMsg("休業にする日付を選んでください", true); return; }
+  const note = document.getElementById("sfSpClosedNote").value.trim().slice(0, 40);
+  let msg = sfSpDateJp(ymd) + " を「" + (sfSpScope === "lunch" ? "ランチのみ休み" : "全日休み") + "」で登録しました";
+  if (sfSpOpenOf(ymd)) { delete sfSpOpenMap()[ymd]; msg += "（同じ日に登録されていた臨時営業は取り消しました）"; }
+  sfSpClosedMap()[ymd] = note ? { scope: sfSpScope, note } : { scope: sfSpScope };
+  document.getElementById("sfSpClosedNote").value = "";
+  sfRenderAll();
+  try { await sfSaveConfig(); sfSpMsg(msg); } catch(e) { console.error(e); sfSpMsg("保存に失敗しました。通信状況を確認してください", true); }
+}
+async function sfSpAddOpen(){
+  const ymd = document.getElementById("sfSpOpenDate").value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) { sfSpMsg("臨時営業する日付を選んでください", true); return; }
+  const st = document.getElementById("sfSpOpenStart").value, en = document.getElementById("sfSpOpenEnd").value;
+  const s = sfSpHm(st); let e = sfSpHm(en);
+  if (s == null || e == null) { sfSpMsg("開始時刻と終了時刻を選んでください", true); return; }
+  if (e < 5 * 60 && e <= s) e += 24 * 60;
+  if (e <= s) { sfSpMsg("終了時刻は開始時刻より後にしてください（深夜は 24:00・25:00 のように選びます）", true); return; }
+  const endStr = sfSpLabel(e);
+  const note = document.getElementById("sfSpOpenNote").value.trim().slice(0, 40);
+  let msg = sfSpDateJp(ymd) + " を「臨時営業 " + st + "〜" + endStr + "」で登録しました";
+  if (sfSpClosedOf(ymd)) { delete sfSpClosedMap()[ymd]; msg += "（同じ日に登録されていた休業は取り消しました）"; }
+  sfSpOpenMap()[ymd] = note ? { start: st, end: endStr, note } : { start: st, end: endStr };
+  document.getElementById("sfSpOpenNote").value = "";
+  sfRenderAll();
+  try { await sfSaveConfig(); sfSpMsg(msg); } catch(e2) { console.error(e2); sfSpMsg("保存に失敗しました。通信状況を確認してください", true); }
+}
+function sfSpBindUi(){
+  const a = document.getElementById("sfSpClosedAdd"), b = document.getElementById("sfSpOpenAdd");
+  if (!a || a.dataset.bound) return;
+  a.dataset.bound = "1";
+  a.onclick = () => sfSpAddClosed();
+  b.onclick = () => sfSpAddOpen();
+  document.querySelectorAll("#sfSp79Box .sf-sp79-sb").forEach(x => { x.onclick = () => { sfSpScope = x.dataset.scope === "lunch" ? "lunch" : "all"; sfSpRenderSpecial(); }; });
+}
+
 function sfRenderStaffSelect(){
   const sel = document.getElementById("sfStaffSelect");
   const prev = sel.value || localStorage.getItem("area55-sf-me") || "";
@@ -5020,13 +5224,17 @@ function sfRenderCalendar(){
   const n = sfDaysInMonth(sfMonth);
   for (let d = 1; d <= n; d++) {
     const wd = sfWeekday(sfMonth, d);
-    const closed = !!sfConfig.closedWeekdays[wd];
+    const spI = sfSpDayInfo(sfSpYmd(d), wd);
+    const closed = spI.closed;
     const code = sfDraftDays[String(d)] || "";
     const cell = document.createElement("button");
     cell.type = "button";
-    cell.className = "sf-day" + (wd === 0 ? " sun" : (wd === 6 ? " sat" : "")) + (closed ? " closed" : "");
+    cell.className = "sf-day" + (wd === 0 ? " sun" : (wd === 6 ? " sat" : "")) + (closed ? " closed" : "") + (spI.kind === "closed" ? " sp-closed" : spI.kind === "lunchoff" ? " sp-lunchoff" : spI.kind === "open" ? " sp-open" : "");
+    if (spI.kind) cell.dataset.sp79 = spI.kind;
     let pillHtml = "";
-    if (closed && !code) {
+    if (spI.kind === "closed") {
+      pillHtml = '<span class="dp c-closed">全日休</span>';
+    } else if (closed && !code) {
       pillHtml = '<span class="dp c-closed">定休</span>';
     } else if (code) {
       const info = sfPatInfo(code);
@@ -5035,6 +5243,8 @@ function sfRenderCalendar(){
     } else {
       pillHtml = '<span class="dp" style="color:#d1d5db">−</span>';
     }
+    if (spI.kind === "lunchoff") pillHtml += '<span class="sf-sp79-pill" style="color:#92400e">ランチ休</span>';
+    if (spI.kind === "open") pillHtml += '<span class="sf-sp79-pill" style="color:#166534">臨時営業<br>' + sfEsc(sfSpOpenHours(sfSpOpenOf(sfSpYmd(d)))) + '</span>';
     cell.innerHTML = '<span class="dn">' + d + '</span>' + pillHtml;
     cell.onclick = () => {
       const val = sfSelectedPat === "T"
@@ -5081,7 +5291,8 @@ function sfRenderBuildTable(){
 
   for (let d = 1; d <= n; d++) {
     const wd = sfWeekday(sfMonth, d);
-    const closed = !!sfConfig.closedWeekdays[wd];
+    const spI = sfSpDayInfo(sfSpYmd(d), wd);
+    const closed = spI.closed;
     const asg = (sfMonthData.assign && sfMonthData.assign[String(d)]) || {};
     let lunchCnt = 0, dinnerCnt = 0;
     staffNames.forEach(nm => {
@@ -5094,11 +5305,19 @@ function sfRenderBuildTable(){
     const reqL = closed ? 0 : (sfConfig.req.lunch[wd] || 0);
     const reqD = closed ? 0 : (sfConfig.req.dinner[wd] || 0);
 
-    const rowCls = closed ? "is-closed" : (wd === 0 ? "is-sun" : (wd === 6 ? "is-sat" : ""));
-    html += '<tr class="' + rowCls + '"><td class="sf-day-col">' + d + '日(' + SF_WD[wd] + ')' + (closed ? ' 休' : '') + '</td>';
+    const rowCls = (closed ? "is-closed" : (wd === 0 ? "is-sun" : (wd === 6 ? "is-sat" : ""))) + (spI.kind === "open" ? " sp-open" : "");
+    html += '<tr class="' + rowCls + '"' + (spI.kind ? ' data-sp79="' + spI.kind + '"' : "") + '><td class="sf-day-col">' + d + '日(' + SF_WD[wd] + ')' + (closed ? (spI.kind === "closed" ? ' 全日休' : ' 休') : '') + '</td>';
     html += '<td class="sf-need-col">';
     if (closed) {
-      html += '<span class="muted">定休日</span>';
+      html += '<span class="muted">' + (spI.kind === "closed" ? "臨時休業（全日）" : "定休日") + '</span>';
+    } else if (spI.kind === "open" || spI.kind === "lunchoff") {
+      if (spI.kind === "open") html += '<span class="sf-badge ok" style="background:#dcfce7;color:#166534">臨時営業 ' + sfEsc(sfSpOpenHours(sfSpOpenOf(sfSpYmd(d)))) + '</span>';
+      else html += '<span class="sf-badge" style="background:#fef3c7;color:#92400e">ランチ休み</span>';
+      if (spI.kind === "open" || spI.kind === "lunchoff") {
+        const noL = spI.kind === "lunchoff" || !sfSpOpenHasLunchDay(sfSpYmd(d));
+        if (!noL) html += '<span class="sf-badge ' + (lunchCnt >= reqL ? "ok" : "short") + '">昼 ' + lunchCnt + '/' + reqL + '</span>';
+        if (spI.kind !== "open" || sfSpOpenHasNight(sfSpYmd(d))) html += '<span class="sf-badge ' + (dinnerCnt >= reqD ? "ok" : "short") + '">夜 ' + dinnerCnt + '/' + reqD + '</span>';
+      }
     } else {
       html += '<span class="sf-badge ' + (lunchCnt >= reqL ? "ok" : "short") + '">昼 ' + lunchCnt + '/' + reqL + '</span>';
       html += '<span class="sf-badge ' + (dinnerCnt >= reqD ? "ok" : "short") + '">夜 ' + dinnerCnt + '/' + reqD + '</span>';
@@ -5238,6 +5457,8 @@ async function sfAddStaffByName(nm){
 }
 
 function sfRenderAll(){
+  sfSpBindUi();
+  sfSpRenderSpecial();
   sfRenderPalette();
   sfRenderStaffSelect();
   sfRenderStaffManage();
@@ -5342,7 +5563,7 @@ document.getElementById("sfCopyLineBtn").onclick = async () => {
   const staffNames = sfStaffNames();
   for (let d = 1; d <= n; d++) {
     const wd = sfWeekday(sfMonth, d);
-    if (sfConfig.closedWeekdays[wd]) continue;
+    if (sfSpDayInfo(sfMonth + "-" + String(d).padStart(2, "0"), wd).closed) continue;
     const asg = (sfMonthData.assign && sfMonthData.assign[String(d)]) || {};
     const entries = Object.entries(asg).filter(([nm,c]) => c && c !== "X" && staffNames.includes(nm));
     if (!entries.length) continue;
@@ -5356,6 +5577,20 @@ document.getElementById("sfCopyLineBtn").onclick = async () => {
   try { await navigator.clipboard.writeText(out); showToast("LINE共有用シフトをコピーしました！"); }
   catch(e) { showToast("コピー完了（" + lines.length + "行）"); }
 };
+
+/* T-79: 夜予約カレンダー用に shift-config（特定日の休業・臨時営業）を最初から読む */
+(function sfSpBootSync(){
+  const refresh = () => { try { if (typeof renderStaffDinnerCalendar === "function" && dnStaffV16Ready) renderStaffDinnerCalendar(); } catch(e){} try { sfRenderAll(); } catch(e){} };
+  if (DEMO || !ALLOW_WRITE || !db) {
+    try { const cfg = JSON.parse(localStorage.getItem("area55-demo-shift-config") || "null"); if (cfg && Array.isArray(cfg.pats)) sfConfig = cfg; } catch(e){}
+    window.addEventListener("storage", e => { if (e.key === "area55-demo-shift-config") { try { const cfg = JSON.parse(localStorage.getItem("area55-demo-shift-config") || "null"); if (cfg && Array.isArray(cfg.pats)) sfConfig = cfg; } catch(err){} refresh(); } });
+    return;
+  }
+  db.collection("lunchSeatStatus").doc("shift-config").onSnapshot(doc => {
+    if (doc.exists && doc.data()) sfConfig = Object.assign(JSON.parse(JSON.stringify(SF_DEFAULT_CONFIG)), doc.data());
+    refresh();
+  }, () => {});
+})();
 
 // Initial route via ?view= parameter
 (function bootStaffRoute(){
@@ -7103,13 +7338,25 @@ function dnStaffWd(ymd){ return new Date(ymd + "T12:00:00+09:00").getUTCDay(); }
 /* v24: 年末年始スケジュール（お客様アプリ app.html と同じ判定）
   12/27（日）12:00〜21:00 特別営業／12/28（月）年末特別営業（月曜だが営業）／12/31（木）〜1/4（月）正月休み */
 function dnStaffIsNewYearHoliday(ymd){ return !!ymd && ymd >= "2026-12-31" && ymd <= "2027-01-04"; }
+// T-79: シフト設定の特定日（shift-config の specialClosed / specialOpen）。お客様アプリ app.html と同じ判定
+function dnStaffSpClosed(ymd){ const m = sfConfig && sfConfig.specialClosed; const v = (m && typeof m === "object") ? m[ymd] : null; return (v && typeof v === "object") ? v : null; }
+function dnStaffSpOpen(ymd){ if (dnStaffSpClosed(ymd)) return null; const m = sfConfig && sfConfig.specialOpen; const v = (m && typeof m === "object") ? m[ymd] : null; return (v && typeof v === "object" && sfSpHm(v.start) != null && sfSpHm(v.end) != null) ? v : null; }
+function dnStaffSpOpenNight(ymd){
+  const o = dnStaffSpOpen(ymd); if (!o) return false;
+  const r = sfSpRange(o);
+  if (r.e <= 15 * 60) return false;
+  return Math.ceil(r.s / 30) * 30 <= Math.min(23 * 60 + 30, r.e - 30);
+}
 function dnStaffIsDinnerClosed(ymd){
   if (!ymd) return false;
+  const c = dnStaffSpClosed(ymd);
+  if (c) { if (c.scope !== "lunch") return true; }
+  else if (dnStaffSpOpen(ymd)) return !dnStaffSpOpenNight(ymd);
   if (dnStaffIsNewYearHoliday(ymd)) return true;
   if (ymd === "2026-12-27" || ymd === "2026-12-28") return false;
   return dnStaffWd(ymd) === 1;
 }
-function dnStaffSpecialLabel(ymd){ return (ymd === "2026-12-27" || ymd === "2026-12-28") ? "特別営業" : ""; }
+function dnStaffSpecialLabel(ymd){ if (dnStaffSpOpen(ymd)) return dnStaffSpOpenNight(ymd) ? "臨時営業" : ""; if (dnStaffSpClosed(ymd)) return ""; return (ymd === "2026-12-27" || ymd === "2026-12-28") ? "特別営業" : ""; }
 function dnStaffYmKey(y, m){ return y + "-" + String(m).padStart(2, "0"); }
 function dnStaffDaysInMonth(y, m){ return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
 function dnStaffYmd(y, m, d){ return dnStaffYmKey(y, m) + "-" + String(d).padStart(2, "0"); }
@@ -7268,13 +7515,15 @@ function renderStaffDinnerCalendar(){
       (!isPast && (cnt > 0 || wcnt > 0) ? " has-res" : "");
     btn.dataset.caldate = ymd;
     let sub = "";
-    if (dnStaffIsDinnerClosed(ymd)) sub = '<span class="dc-off">休</span>';
+    if (dnStaffIsDinnerClosed(ymd)) sub = '<span class="dc-off">休</span>' + (dnStaffSpClosed(ymd) && dnStaffSpClosed(ymd).scope !== "lunch" ? '<span class="dc-sp79-lbl">臨時休業</span>' : '');
+    else if (!isPast && dnStaffSpOpen(ymd)) sub = '<span class="dc-sp79-open">臨時営業</span><span class="dc-sp79-hrs">' + sfEsc(sfSpOpenHours(dnStaffSpOpen(ymd))) + '</span>' + (cnt > 0 || !wcnt ? (cnt > 0 ? '<span class="dc-res">予約' + cnt + '件</span>' : '') : '') + wHtml;
     else if (!isPast && dnStaffSpecialLabel(ymd)) sub = '<span class="dc-sun-note">' + dnStaffSpecialLabel(ymd) + '</span>' + (cnt > 0 || !wcnt ? '<span class="dc-res">予約' + cnt + '件</span>' : '') + wHtml;
     else if (!isPast && cnt > 0) sub = '<span class="dc-res">予約' + cnt + '件</span>' + wHtml;
     else if (!isPast && wcnt > 0) sub = wHtml;
     else if (!isPast && wd === 0) sub = '<span class="dc-sun-note">要相談</span>';
     else if (isPast && cnt > 0) sub = '<span class="dc-off">予約' + cnt + '件</span>' + wHtml;
     else if (isPast && wcnt > 0) sub = wHtml;
+    if (!dnStaffIsDinnerClosed(ymd) && dnStaffSpClosed(ymd) && dnStaffSpClosed(ymd).scope === "lunch") sub += '<span class="dc-sp79-lbl">昼休</span>';
     btn.innerHTML = '<span class="dc-day">' + d + '</span>' + sub;
     btn.setAttribute("aria-label", dnStaffFmtDate(ymd) + (cnt > 0 ? " 予約" + cnt + "件" : "") + (wcnt > 0 ? " 来店" + wcnt + "件" : ""));
     btn.onclick = () => { selectStaffDinnerDate(ymd); };
