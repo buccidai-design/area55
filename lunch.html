@@ -9234,26 +9234,68 @@ async function smDoDinnerOccMove(from, to){
 }
 
 /* ===================== 追加依頼: 「この注文を受ける」で注文が入ったら左の列を一番上へ ===================== */
-function scrollLunchLeftTop(){
-  const left = document.querySelector("#view-staff-lunch .left");
-  if (left) {
-    try { left.scrollTo({top: 0, behavior: "instant"}); } catch(e) { left.scrollTop = 0; }
-    left.scrollTop = 0;
-  }
-  const oy = left ? getComputedStyle(left).overflowY : "";
-  if (!left || !/(auto|scroll)/.test(oy)) {
-    try { window.scrollTo({top: 0, behavior: "instant"}); } catch(e) { window.scrollTo(0, 0); }
-  }
-  const view = document.getElementById("view-staff-lunch");
-  if (view && view.scrollTop) view.scrollTop = 0;
+function smIsScrollableY(el){
+  if (!el) return false;
+  const oy = getComputedStyle(el).overflowY;
+  return /(auto|scroll|overlay)/.test(oy) && el.scrollHeight > el.clientHeight + 1;
 }
+// 左の列（席・メニュー側）を実際にスクロールさせている要素を探す。右の列（.right / #rightBody）は対象にしない
+function lunchLeftScrollers(){
+  const left = document.querySelector("#view-staff-lunch .left");
+  const out = [];
+  if (!left) return out;
+  if (smIsScrollableY(left)) out.push(left);
+  for (let p = left.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+    if (smIsScrollableY(p)) out.push(p);
+  }
+  return out;
+}
+function smSetTop(el){
+  if (!el) return;
+  // iPad Safari の慣性スクロール中でも確実に止めて先頭へ戻すため、overflow を一瞬切り替えてから 0 にする
+  if (el !== document.scrollingElement && el !== document.documentElement && el !== document.body) {
+    const prev = el.style.overflowY;
+    el.style.overflowY = "hidden";
+    void el.offsetHeight;
+    el.style.overflowY = prev;
+  }
+  try { el.scrollTop = 0; } catch(e) {}
+}
+function scrollLunchLeftTop(){
+  const scrollers = lunchLeftScrollers();
+  scrollers.forEach(smSetTop);
+  if (!scrollers.length) {
+    // 1列表示（スマホ・幅800px以下）ではページ全体がスクロールするので、ページを先頭へ
+    const se = document.scrollingElement || document.documentElement;
+    try { se.scrollTop = 0; } catch(e) {}
+    try { document.body.scrollTop = 0; } catch(e) {}
+    try { window.scrollTo(0, 0); } catch(e) {}
+  }
+}
+let lunchLeftTopTimers = [];
+function scheduleLunchLeftTop(){
+  lunchLeftTopTimers.forEach(t => clearTimeout(t));
+  lunchLeftTopTimers = [];
+  scrollLunchLeftTop();
+  requestAnimationFrame(() => { scrollLunchLeftTop(); requestAnimationFrame(scrollLunchLeftTop); });
+  // 保存後の再描画・iPad の慣性スクロール・タップ後のフォーカス移動で戻される場合に備えて、少しの間だけ再適用する
+  [30, 80, 160, 300, 500, 800].forEach(ms => lunchLeftTopTimers.push(setTimeout(scrollLunchLeftTop, ms)));
+}
+// 再適用の途中でスタッフが左の列（またはページ）を自分でスクロールしたら、再適用をやめる
+function cancelLunchLeftTop(){ lunchLeftTopTimers.forEach(t => clearTimeout(t)); lunchLeftTopTimers = []; }
+["touchstart", "wheel", "mousedown"].forEach(type => document.addEventListener(type, e => {
+  if (!lunchLeftTopTimers.length) return;
+  const left = document.querySelector("#view-staff-lunch .left");
+  if (left && e.target instanceof Node && left.contains(e.target) && e.target.id !== "orderBtn" && !(e.target.closest && e.target.closest("#orderBtn"))) cancelLunchLeftTop();
+  else if (type !== "mousedown" && left && e.target instanceof Node && left.contains(e.target)) cancelLunchLeftTop();
+}, {capture: true, passive: true}));
 {
   const btn = document.getElementById("orderBtn");
   const prev = btn.onclick;
   btn.onclick = function(e){
     const ok = !lunchDayLocked() && !!seat && Object.keys(cart).length > 0 && !togetherMode && (seat === "TO" || seats.some(x => x.id === seat));
     const ret = prev.call(this, e);
-    if (ok) { scrollLunchLeftTop(); requestAnimationFrame(scrollLunchLeftTop); }
+    if (ok) scheduleLunchLeftTop();
     return ret;
   };
 }
