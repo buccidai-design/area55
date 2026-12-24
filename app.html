@@ -3952,10 +3952,89 @@ function calSplitNormSlots(slots){
   });
   return out;
 }
+// ---- v2.3.0: レストランボードの複数席予約を1件として数える（拡張 v2.3.0 が同じ予約の席に共通の番号 g を付ける）----
+// g の無い枠（古い拡張・単席予約）はこれまでどおり1枠＝1件。
+// 台帳 calSplit の各項目には、アプリ側で付けた安定した組番号 g を残す（拡張の g は同期のたびに振り直されることがあるため、
+// 拡張の g が同じ「今見えている枠」同士を同じ組として結び、一度結んだ組は枠が消えても台帳の g で1件のまま数え続ける）。
+function calSplitGNum(v){
+  if (v === null || v === undefined || v === "" || typeof v === "boolean") return 0;
+  const g = Number(v);
+  return Number.isInteger(g) && g > 0 && g < 10000 ? g : 0;
+}
+function calSplitPartyCountLedger(entries){
+  const seen = new Set();
+  let n = 0;
+  (Array.isArray(entries) ? entries : []).forEach(e => {
+    const g = calSplitGNum(e && e.g);
+    if (g) { if (seen.has(g)) return; seen.add(g); }
+    n++;
+  });
+  return n;
+}
+function calSplitRbPartyCount(slots){
+  const seenK = new Set(), seenG = new Set();
+  let n = 0;
+  (Array.isArray(slots) ? slots : []).forEach(s => {
+    if (!s || !s.seatId || !s.start || s.status === "cancelled") return;
+    const k = calSplitKey(s);
+    if (seenK.has(k)) return;
+    seenK.add(k);
+    const g = calSplitGNum(s.g);
+    if (g) { if (seenG.has(g)) return; seenG.add(g); }
+    n++;
+  });
+  return n;
+}
+function calSplitNextGid(l){
+  let m = 0;
+  ((l && l.pre) || []).concat((l && l.walk) || []).forEach(e => { const g = calSplitGNum(e && e.g); if (g > m) m = g; });
+  return m + 1;
+}
+function calSplitLinkGroups(l, slots){
+  if (!l) return l;
+  const byG = new Map();
+  (Array.isArray(slots) ? slots : []).forEach(s => {
+    if (!s || !s.seatId || !s.start || s.status === "cancelled") return;
+    const g = calSplitGNum(s.g);
+    if (!g) return;
+    if (!byG.has(g)) byG.set(g, new Set());
+    byG.get(g).add(calSplitKey(s));
+  });
+  if (!byG.size) return l;
+  const entries = (Array.isArray(l.pre) ? l.pre : []).concat(Array.isArray(l.walk) ? l.walk : []);
+  byG.forEach(keys => {
+    const hit = entries.filter(e => e && keys.has(e.k));
+    if (!hit.length) return;
+    const existing = Array.from(new Set(hit.map(e => calSplitGNum(e.g)).filter(Boolean)));
+    const gid = existing.length ? Math.min.apply(null, existing) : calSplitNextGid(l);
+    const merge = new Set(existing.filter(x => x !== gid));
+    entries.forEach(e => { if (!e) return; if (keys.has(e.k) || merge.has(calSplitGNum(e.g))) e.g = gid; });
+  });
+  return l;
+}
+function calSplitCollapseRbItems(items){
+  const groups = new Map(), out = [];
+  (items || []).forEach(it => {
+    const g = calSplitGNum(it.g);
+    const seats = (Array.isArray(it.seats) && it.seats.length) ? it.seats.slice() : [it.seatId];
+    if (!g) { out.push(Object.assign({}, it, { seats })); return; }
+    if (groups.has(g)) {
+      const p = groups.get(g);
+      seats.forEach(s => { if (p.seats.indexOf(s) < 0) p.seats.push(s); });
+      if (it.kind === "res") p.kind = "res";
+      return;
+    }
+    const p = Object.assign({}, it, { seats });
+    groups.set(g, p);
+    out.push(p);
+  });
+  return out;
+}
+function calSplitItemSeats(r){ return (Array.isArray(r.seats) && r.seats.length) ? r.seats : [r.seatId]; }
 function calSplitReadLedger(raw){
   if (!raw || typeof raw !== "object") return null;
-  const pre = Array.isArray(raw.pre) ? raw.pre.filter(e => e && typeof e.k === "string").map(e => ({ k: e.k, gone: e.gone === true, arrived: e.arrived === true })) : [];
-  const walk = Array.isArray(raw.walk) ? raw.walk.map(e => typeof e === "string" ? { k: e, gone: false } : e).filter(e => e && typeof e.k === "string").map(e => ({ k: e.k, gone: e.gone === true })) : [];
+  const pre = Array.isArray(raw.pre) ? raw.pre.filter(e => e && typeof e.k === "string").map(e => { const o = { k: e.k, gone: e.gone === true, arrived: e.arrived === true }; const g = calSplitGNum(e.g); if (g) o.g = g; return o; }) : [];
+  const walk = Array.isArray(raw.walk) ? raw.walk.map(e => typeof e === "string" ? { k: e, gone: false } : e).filter(e => e && typeof e.k === "string").map(e => { const o = { k: e.k, gone: e.gone === true }; const g = calSplitGNum(e.g); if (g) o.g = g; return o; }) : [];
   return { pre, walk, frozenAt: Number(raw.frozenAt) || 0, updatedAt: Number(raw.updatedAt) || 0, staff: Array.isArray(raw.staff) ? raw.staff : [] };
 }
 function calSplitClone(l){ return l ? JSON.parse(JSON.stringify(l)) : null; }
@@ -3984,7 +4063,7 @@ function calSplitAdvance(ledgerRaw, slots, nowMs, ymd){
         const waiting = (raw.status || "reserved") === "reserved" && raw.arrived !== true;
         if (waiting) pre.push({ k: x.k, gone: false, arrived: false }); else walk.push({ k: x.k, gone: false });
       });
-      return { ledger: { pre, walk, frozenAt: nowMs, updatedAt: nowMs }, changed: true };
+      return { ledger: calSplitLinkGroups({ pre, walk, frozenAt: nowMs, updatedAt: nowMs }, slots), changed: true };
     }
     if (!l.frozenAt) l.frozenAt = nowMs;
     const preBy = {};
@@ -4002,7 +4081,9 @@ function calSplitAdvance(ledgerRaw, slots, nowMs, ymd){
       const old = take(goneNow, s);
       if (old) {
         l.pre = l.pre.filter(x => x !== old);
-        l.pre.push({ k: s.k, gone: false, arrived: s.arrived || old.arrived });
+        const moved = { k: s.k, gone: false, arrived: s.arrived || old.arrived };
+        if (calSplitGNum(old.g)) moved.g = calSplitGNum(old.g);
+        l.pre.push(moved);
       } else rest.push(s);
     });
     // 来店枠が消えて戻ってきた（同じ席・時間で再登録など）→ 同じ来店
@@ -4015,7 +4096,9 @@ function calSplitAdvance(ledgerRaw, slots, nowMs, ymd){
     rest2.forEach(s => {
       const old = take(goneWalk, s);
       if (old) l.walk = l.walk.filter(w => w !== old);
-      l.walk.push({ k: s.k, gone: false });
+      const movedW = { k: s.k, gone: false };
+      if (old && calSplitGNum(old.g)) movedW.g = calSplitGNum(old.g);
+      l.walk.push(movedW);
     });
     // 消えた予約枠：開始前に消えた（来店済みでない）ならキャンセル、それ以外は退店として数え続ける
     goneNow.forEach(e => {
@@ -4029,6 +4112,7 @@ function calSplitAdvance(ledgerRaw, slots, nowMs, ymd){
     });
     l.updatedAt = nowMs;
   }
+  calSplitLinkGroups(l, slots);
   const cmp = x => x ? JSON.stringify({ pre: x.pre, walk: x.walk, frozen: !!x.frozenAt }) : "null";
   return { ledger: l, changed: cmp(JSON.parse(before)) !== cmp(l) };
 }
@@ -4040,11 +4124,11 @@ function calSplitRbCounts(ledgerRaw, slots, nowMs, ymd){
   const openMs = calSplitOpenMs(ymd);
   const cur = calSplitNormSlots(slots);
   const curKeys = new Set(cur.map(s => s.k));
-  if (nowMs < openMs && !l0.frozenAt) return { res: cur.length, walk: 0 };
+  if (nowMs < openMs && !l0.frozenAt) return { res: calSplitRbPartyCount(slots), walk: 0 };
   // 記録係が止まっていた間の変化も、表示のときは同じ規則で進めて読む（書き込みはしない）
   const adv = calSplitAdvance(l0, slots, Math.max(nowMs, openMs), ymd).ledger || l0;
-  const res = adv.pre.length;
-  const walk = adv.walk.length;
+  const res = calSplitPartyCountLedger(adv.pre);
+  const walk = calSplitPartyCountLedger(adv.walk);
   return { res, walk };
 }
 
@@ -4072,19 +4156,20 @@ function calSplitRbItems(ledgerRaw, slots, nowMs, ymd){
   const l0 = calSplitReadLedger(ledgerRaw);
   const byKey = {};
   (Array.isArray(slots) ? slots : []).forEach(s => { if (s && s.seatId && s.start) { const k = calSplitKey(s); if (!byKey[k]) byKey[k] = s; } });
-  const mk = (k, kind) => { const p = k.split("|"); return { k, seatId: p[0], start: p[1] || "", end: p[2] || "", kind }; };
+  const mk = (k, kind, g) => { const p = k.split("|"); const o = { k, seatId: p[0], start: p[1] || "", end: p[2] || "", kind }; const gg = calSplitGNum(g); if (gg) o.g = gg; return o; };
+  const slotG = k => calSplitGNum((byKey[k] || {}).g);
   const out = [];
   if (l0) {
     const openMs = calSplitOpenMs(ymd);
     let adv = l0;
     if (!(nowMs < openMs && !l0.frozenAt)) adv = calSplitAdvance(l0, slots, Math.max(nowMs, openMs), ymd).ledger || l0;
     if (nowMs < openMs && !l0.frozenAt) {
-      calSplitNormSlots(slots).forEach(s => out.push(mk(s.k, "res")));
-      return out;
+      calSplitNormSlots(slots).forEach(s => out.push(mk(s.k, "res", slotG(s.k))));
+      return calSplitCollapseRbItems(out);
     }
-    adv.pre.forEach(e => out.push(mk(e.k, "res")));
-    adv.walk.forEach(e => out.push(mk(e.k, "walk")));
-    return out;
+    adv.pre.forEach(e => out.push(mk(e.k, "res", e.g || slotG(e.k))));
+    adv.walk.forEach(e => out.push(mk(e.k, "walk", e.g)));
+    return calSplitCollapseRbItems(out);
   }
   // 記録なし：まだ来ていない予約（reserved）だけ予約の証拠とみなして予約。
   // 来店中（occupied）の枠は、オープン前の予約だったか直接来店だったか区別できないので来店にする（予約以外は全て来店）
@@ -4095,9 +4180,9 @@ function calSplitRbItems(ledgerRaw, slots, nowMs, ymd){
     if (seen.has(k)) return;
     seen.add(k);
     const waiting = (s.status || "reserved") === "reserved" && s.arrived !== true;
-    out.push(mk(k, waiting ? "res" : "walk"));
+    out.push(mk(k, waiting ? "res" : "walk", s.g));
   });
-  return out;
+  return calSplitCollapseRbItems(out);
 }
 function calSplitAppItems(list, ymd){
   const openMs = calSplitOpenMs(ymd);
@@ -4129,7 +4214,7 @@ function calSplitCombine(rbItems, appItems){
     if (a.kind === "walk") walk++; else res++;
     if (a.start == null || !a.seats.length) return;
     rbItems.forEach((r, i) => {
-      if (used.has(i) || a.seats.indexOf(r.seatId) < 0) return;
+      if (used.has(i) || !calSplitItemSeats(r).some(x => a.seats.indexOf(x) >= 0)) return;
       const rr = calSplitItemRange(r);
       if (rr && a.start < rr[1] && rr[0] < a.end) used.add(i);
     });
@@ -4224,12 +4309,12 @@ function calSplitOverlapsItem(a, b){
 }
 function calSplitDayCountsVisits(ledgerRaw, slots, appList, nowMs, ymd, extra, visits){
   const rb = calSplitRbItems(ledgerRaw, slots, nowMs, ymd);
-  const resItems = rb.filter(x => x.kind === "res").map(x => Object.assign({}, x, { seats: [x.seatId] }));
+  const resItems = rb.filter(x => x.kind === "res").map(x => Object.assign({}, x, { seats: calSplitItemSeats(x).slice() }));
   const ap = calSplitAppItems(appList, ymd);
   const appRes = ap.filter(a => a.kind !== "walk"), appWalk = ap.filter(a => a.kind === "walk");
   // 予約（オープン前からの予約）に当たる組か
   const isReservation = p =>
-    resItems.some(r => p.seats.indexOf(r.seatId) >= 0 && calSplitOverlapsItem(p, r)) ||
+    resItems.some(r => calSplitItemSeats(r).some(x => p.seats.indexOf(x) >= 0) && calSplitOverlapsItem(p, r)) ||
     appRes.some(a => a.start != null && (a.seats || []).some(s => p.seats.indexOf(String(s)) >= 0) && calSplitOverlapsItem(p, { start: a.start, end: a.end }));
   const appWalkHit = p => appWalk.some(a => a.start != null && (a.seats || []).some(s => p.seats.indexOf(String(s)) >= 0) && calSplitOverlapsItem(p, { start: a.start, end: a.end }));
   const parties = [];
@@ -4240,9 +4325,9 @@ function calSplitDayCountsVisits(ledgerRaw, slots, appList, nowMs, ymd, extra, v
   });
   // 記録（calSplit.walk）の来店で、rbVisits にも予約にも無い組（拡張が入る前に帰った組の補完など）も残す
   rb.filter(x => x.kind === "walk").forEach(w => {
-    const p = Object.assign({}, w, { seats: [w.seatId] });
+    const p = Object.assign({}, w, { seats: calSplitItemSeats(w).slice() });
     if (isReservation(p) || appWalkHit(p)) return;
-    if (parties.some(q => q.seats.indexOf(p.seatId) >= 0 && calSplitOverlapsItem(p, q))) return;
+    if (parties.some(q => p.seats.some(x => q.seats.indexOf(x) >= 0) && calSplitOverlapsItem(p, q))) return;
     parties.push(p);
   });
   const walkItems = parties.map(p => ({ k: "visit|" + p.seats.join("+") + "|" + p.start, seatId: p.seats[0], seats: p.seats.slice(), start: p.start, end: p.end, kind: "walk" }));
@@ -4275,7 +4360,7 @@ function calSplitDayCounts(ledgerRaw, slots, appList, nowMs, ymd, extra, visits)
 
 // 1日分の表示件数を決める。fut=true（明日以降）は全部予約。ledger が無い日は RB 分を予約として数える（以前と同じ）
 function dnCalSplitDay(ymd, slots, ledger, appList, extra, visits){
-  const rbN = Array.isArray(slots) ? calSplitNormSlots(slots).length : 0;
+  const rbN = Array.isArray(slots) ? calSplitRbPartyCount(slots) : 0; // v2.3.0: 複数席の予約は1件
   const app = calSplitAppCounts(appList, ymd);
   if (ymd > DAY) return { res: rbN + app.res + app.walk, walk: 0 };
   try {
@@ -4398,7 +4483,7 @@ async function loadDinnerCalendarMonth(y, m, force){
       dayDocs[doc.id] = data;
       const dn = data.dinner || null;
       if (dn && Array.isArray(dn.rbSlots) && dn.rbSlots.length) {
-        counts[doc.id] = (counts[doc.id] || 0) + dn.rbSlots.length;
+        counts[doc.id] = (counts[doc.id] || 0) + calSplitRbPartyCount(dn.rbSlots); // v2.3.0: 複数席の予約は1件
       }
     });
 
