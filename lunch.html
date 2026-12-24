@@ -1089,6 +1089,55 @@ body:not(.staff-home-mode){
 /* T-82 ③: 今日の集計（今日のランチ会計）の確定表示 */
 .sumfixed{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:#0b5d3b;color:#fff;font-size:12px;font-weight:900;vertical-align:middle}
 .sumfixed.open{background:#fef3c7;color:#92400e;border:1.5px solid #f59e0b}
+/* ===== T-83: 席移動 ===== */
+.rowbtns #seatMoveBtn{border-style:dashed}
+#seatMoveModal{z-index:70}
+#seatMoveModal .modal{max-width:600px;border-top-color:#7c3aed}
+#seatMoveModal .mhead{border-bottom-color:#c4b5fd}
+#seatMoveModal .smfrom{font-weight:900;margin:0 0 4px;color:#111}
+#seatMoveModal .smnote{font-size:12px;margin:0 0 8px;color:#374151;font-weight:700;line-height:1.5}
+#seatMoveModal .smtitle{font-weight:900;font-size:13px;margin:10px 0 6px;color:#111}
+#seatMoveModal .smgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#seatMoveModal .smgrid.sm9{grid-template-columns:repeat(3,minmax(0,1fr))}
+#seatMoveModal .smgrid.smc{grid-template-columns:repeat(6,minmax(0,1fr))}
+#seatMoveModal .smseat{min-height:56px;min-width:0;border-radius:10px;border:2px solid #6b7280;background:#fff;color:#111;font-weight:900;font-size:14px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;line-height:1.2}
+#seatMoveModal .smseat small{font-size:10.5px;font-weight:800;white-space:nowrap}
+#seatMoveModal .smseat.sm-arrived{background:#fef9c3;border-color:#ca8a04}
+#seatMoveModal .smseat.sm-ordering{background:#ffedd5;border-color:#ea580c}
+#seatMoveModal .smseat.sm-bill{background:#ede9fe;border-color:#7c3aed}
+#seatMoveModal .smseat.sm-occ{background:#ffedd5;border-color:#ea580c}
+#seatMoveModal .smseat.sm-res{box-shadow:inset 0 0 0 2px #93c5fd;border-color:#1d4ed8}
+#seatMoveModal .smseat.sm-res small.smr{color:#1d4ed8}
+#seatMoveModal .smseat.sm-cur{background:#e5e7eb;border-style:dashed;color:#374151;cursor:default}
+#seatMoveModal .smseat.on{outline:4px solid #7c3aed;outline-offset:1px;background:#f5f3ff}
+#seatMoveModal .smseat:disabled{opacity:.85}
+#seatMoveModal .smunits{display:flex;flex-wrap:wrap;gap:8px}
+#seatMoveModal .smunits button{min-height:44px;border-radius:8px;border:2px solid #6b7280;background:#fff;color:#111;font-weight:900;padding:6px 12px;cursor:pointer}
+#seatMoveModal .smunits button.on{outline:4px solid #7c3aed;outline-offset:1px;background:#f5f3ff}
+#seatMoveModal .smunits button.sm-res{border-color:#1d4ed8;box-shadow:inset 0 0 0 2px #93c5fd}
+#seatMoveModal .smlegend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;font-weight:800;margin:8px 0 0;color:#374151}
+#seatMoveModal .smlegend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:2px solid #6b7280;vertical-align:-2px;margin-right:3px;background:#fff}
+#seatMoveModal .smlegend .l1 i{background:#fef9c3;border-color:#ca8a04}
+#seatMoveModal .smlegend .l2 i{background:#ffedd5;border-color:#ea580c}
+#seatMoveModal .smlegend .l3 i{background:#ede9fe;border-color:#7c3aed}
+#seatMoveModal .smlegend .l4 i{border-color:#1d4ed8;box-shadow:inset 0 0 0 2px #93c5fd}
+#seatMoveModal .smlegend .l5 i{background:#e5e7eb;border-style:dashed}
+#seatMoveModal .smcharter{display:flex;align-items:center;gap:8px;font-weight:900;margin:10px 0 0;min-height:40px}
+#seatMoveModal .smcharter input{width:24px;height:24px}
+#seatMoveModal .smwarn{display:none;margin:10px 0 0;padding:10px 12px;border-radius:8px;background:#fef2f2;border:2px solid #dc2626;color:#7f1d1d;font-weight:800;font-size:13.5px;line-height:1.6;white-space:pre-wrap}
+#seatMoveModal .smwarn.show{display:block}
+#seatMoveModal .smwarn.info{background:#eff6ff;border-color:#1d4ed8;color:#1e3a8a}
+#seatMoveModal .smacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#seatMoveModal .smacts button{flex:1 1 140px;min-height:48px;border-radius:8px;font-weight:900;font-size:15px;cursor:pointer;border:2px solid #6b7280;background:#fff;color:#111}
+#seatMoveModal .smacts button.smgo{background:#7c3aed;border-color:#7c3aed;color:#fff}
+#seatMoveModal .smacts button.smforce{background:#dc2626;border-color:#dc2626;color:#fff}
+#seatMoveModal .smacts button:disabled{opacity:.45;cursor:default}
+#dnSeatMoveRow{margin:10px 0 0}
+#dnSeatMoveRow button{min-height:40px;border-radius:8px;border:2px dashed #7c3aed;background:#fff;color:#5b21b6;font-weight:900;padding:6px 14px;cursor:pointer}
+.dn-staff-acts .btn-move{background:#fff;color:#5b21b6;border-color:#7c3aed}
+.resrow .rbtns button.rmove{background:#fff;color:#5b21b6;border-color:#7c3aed}
+.dn-rb-move-note{font-size:11.5px;font-weight:700;color:#4b5563;margin:4px 0 6px}
+@media (max-width:420px){#seatMoveModal .smgrid.smc{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -8592,6 +8641,624 @@ function collapseOpenedByBlankTap(){
     collapseOpenedByBlankTap();
   }, false);
 })();
+
+/* ===================== T-83: 席移動（ランチ予約・夜予約・ランチの着席中/注文中・夜の来店中） =====================
+ すべてモーダル（#seatMoveModal）の中で操作する。画面上のボタンは小さく控えめに置き、連打で位置が動かないようにする。
+ ・お客様向け公開データ lunchSeatStatus/... には seat / seats / seatType / charter だけを書き、名前・電話・メールは入れない
+ ・ランチの席移動・当日ランチ予約の席移動は 16:00 JST 確定ロック（lunchLockGuard）に従う。夜予約・夜の来店中は夜営業中も動かすので止めない
+========================================================================================================== */
+const SM_LUNCH_IDS = ["T1","T2","T3","BOX","C1","C2","C3","C4","C5","C6"];
+const SM_LUNCH_UNITS = [["T1"],["T2"],["T3"],["BOX"],["C1"],["C2"],["C3"],["C4"],["C5"],["C6"],["T1","T2"],["C1","C2"],["C2","C3"],["C3","C4"],["C4","C5"],["C5","C6"]];
+const SM_DN_IDS = ["T1","T2","BOX","C1","C2","C3","C4","C5","C6"];
+const SM_DN_SHORT = {T1:"T1", T2:"T2", BOX:"BOX", C1:"C1", C2:"C2", C3:"C3", C4:"C4", C5:"C5", C6:"C6"};
+const SM_LUNCH_STAY = 25, SM_DN_STAY = 120;
+let smCtx = null;
+
+(function smInit(){
+  const bg = document.createElement("div");
+  bg.className = "modalbg"; bg.id = "seatMoveModal";
+  bg.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="seatMoveTitle">' +
+    '<div class="mhead"><h2 id="seatMoveTitle">席移動</h2><button class="mini" id="seatMoveClose" type="button">閉じる</button></div>' +
+    '<div id="seatMoveBody"></div></div>';
+  document.body.appendChild(bg);
+  bg.onclick = e => { if (e.target.id === "seatMoveModal") smClose(); };
+  document.getElementById("seatMoveClose").onclick = smClose;
+
+  // ③ ランチの着席中・注文中： 「一緒を外す」の隣に小さく
+  const row = document.querySelector("#view-staff-lunch .rowbtns");
+  if (row) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "ghost"; b.id = "seatMoveBtn"; b.textContent = "席移動";
+    b.onclick = () => {
+      if (lunchDayLocked()) { showArriveMsg(LUNCH_LOCKED_MSG, true); return; }
+      if (togetherMode) { showArriveMsg("「一緒にする」を終えてから「席移動」を押してください。", true); return; }
+      const from = (seat && seat !== "TO" && smLunchPartyMovable(groupOf(seat))) ? groupOf(seat) : null;
+      smOpenLunchOcc(from);
+    };
+    row.appendChild(b);
+  }
+  // ④ 夜の来店中： 「② 夜9席」の下に小さく
+  const dnSave = document.getElementById("dnSaveState");
+  if (dnSave) {
+    const d = document.createElement("div"); d.id = "dnSeatMoveRow";
+    d.innerHTML = '<button type="button" id="dnSeatMoveBtn">席移動（来店中の席）</button>';
+    dnSave.parentNode.insertBefore(d, dnSave.nextSibling);
+    d.querySelector("button").onclick = () => smOpenDinnerOcc(null);
+  }
+  const rbList = document.getElementById("dnStaffRbList");
+  if (rbList && !document.getElementById("dnRbMoveNote")) {
+    const n = document.createElement("p"); n.className = "dn-rb-move-note"; n.id = "dnRbMoveNote";
+    n.textContent = "※レストランボード経由の予約枠は、このアプリからは席を変更できません（レストランボード側で変更してください）。";
+    rbList.parentNode.insertBefore(n, rbList);
+  }
+})();
+
+function smClose(){ document.getElementById("seatMoveModal").classList.remove("show"); smCtx = null; }
+function smShow(){ document.getElementById("seatMoveModal").classList.add("show"); }
+function smBody(){ return document.getElementById("seatMoveBody"); }
+function smLunchName(ids){ return resSeatLabelL({seats: ids}); }
+function smSortL(ids){ return ids.slice().sort((a,b) => SM_LUNCH_IDS.indexOf(a) - SM_LUNCH_IDS.indexOf(b)); }
+function smSortD(ids){ return ids.slice().sort((a,b) => SM_DN_IDS.indexOf(a) - SM_DN_IDS.indexOf(b)); }
+function smKey(ids){ return ids.slice().sort().join("+"); }
+function smEl(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+/* ---------- ランチ共通 ---------- */
+function smLunchPartyMovable(ids){
+  const arr = state.arrivals || {};
+  if (state.orders.some(o => !o.paid && ids.includes(o.seat))) return true;
+  if (ids.some(x => arr[x])) return true;
+  return reservations.some(r => r.status === "seated" && resSeatsL(r).some(x => ids.includes(x))) && seatPhase(ids[0]) === "arrived";
+}
+function smLunchParties(){
+  const seen = new Set(), out = [];
+  SM_LUNCH_IDS.forEach(id => {
+    const g = smSortL(groupOf(id)); const k = smKey(g);
+    if (seen.has(k)) return; seen.add(k);
+    if (smLunchPartyMovable(g)) out.push(g);
+  });
+  return out;
+}
+function smLunchSeatInfo(id){
+  return {phase: seatPhase(id), res: resForSeat(id)};
+}
+function smMakeLunchSeatBtn(id, opt){
+  const info = smLunchSeatInfo(id);
+  const b = smEl("button", "smseat"); b.type = "button"; b.dataset.seat = id;
+  b.appendChild(smEl("span", "", id[0] === "C" ? "C" + id.slice(1) : seatLabel(id)));
+  if (opt.cur) { b.classList.add("sm-cur"); b.appendChild(smEl("small", "", "今の席")); b.disabled = true; }
+  else {
+    if (info.phase !== "free") { b.classList.add("sm-" + info.phase); b.appendChild(smEl("small", "", PHASE_LABEL[info.phase])); }
+    if (info.res.length) { b.classList.add("sm-res"); b.appendChild(smEl("small", "smr", "予約 " + info.res.map(r => r.time).join("・"))); }
+  }
+  if (opt.on) b.classList.add("on");
+  if (opt.click && !opt.cur) b.onclick = opt.click;
+  return b;
+}
+function smLunchLegend(){
+  const l = smEl("div", "smlegend");
+  l.innerHTML = '<span class="l1"><i></i>来店</span><span class="l2"><i></i>注文中</span><span class="l3"><i></i>会計待ち</span><span class="l4"><i></i>予約あり</span><span class="l5"><i></i>今の席</span>';
+  return l;
+}
+
+/* ---------- ③ ランチの着席中・注文中 ---------- */
+function smOpenLunchOcc(from){
+  smCtx = {kind: "lunchOcc", from: from ? smSortL(from) : null, to: [], warn: null, msg: ""};
+  smRenderLunchOcc(); smShow();
+}
+function smLunchOccConflicts(from, to){
+  const warns = [];
+  const toIds = Array.from(new Set(to.map(t => groupOf(t)).flat()));
+  const dest = toIds.filter(x => !from.includes(x));
+  const busy = dest.filter(x => seatPhase(x) !== "free");
+  if (busy.length) {
+    const ph = Array.from(new Set(busy.map(x => smLunchName(smSortL(groupOf(x))) + "（" + PHASE_LABEL[seatPhase(x)] + "）")));
+    warns.push("移動先の " + ph.join("、") + " にはすでにお客様がいます。このまま移動すると、同じ席のお客様として一緒になります（人数・注文が同じ席にまとまります）。");
+  }
+  const rs = activeRes().filter(r => resSeatsL(r).some(x => dest.includes(x)));
+  if (rs.length) warns.push("移動先には予約があります：" + rs.map(r => r.time + " " + smLunchName(resSeatsL(r)) + " " + (r.people || "") + "名").join("、") + "。");
+  return warns;
+}
+function smRenderLunchOcc(){
+  const c = smCtx, body = smBody(); body.innerHTML = "";
+  document.getElementById("seatMoveTitle").textContent = "席移動（ランチ：来店中・注文中）";
+  if (!c.from) {
+    const ps = smLunchParties();
+    body.appendChild(smEl("p", "smfrom", "移動する席を選んでください"));
+    if (!ps.length) { body.appendChild(smEl("p", "smnote", "いま移動できる席（来店中・注文中・会計待ち）はありません。")); return; }
+    const g = smEl("div", "smunits");
+    ps.forEach(p => {
+      const b = smEl("button", "", smLunchName(p) + "（" + PHASE_LABEL[seatPhase(p[0])] + "）"); b.type = "button"; b.dataset.from = smKey(p);
+      b.onclick = () => { c.from = p; c.to = []; c.warn = null; smRenderLunchOcc(); };
+      g.appendChild(b);
+    });
+    body.appendChild(g);
+    body.appendChild(smEl("p", "smnote", "席の図で席を選んでから「席移動」を押すと、その席が移動元になります。"));
+    return;
+  }
+  const from = c.from;
+  body.appendChild(smEl("p", "smfrom", "移動元：" + smLunchName(from) + "（" + PHASE_LABEL[seatPhase(from[0])] + "）" + (from.length > 1 ? "　※「一緒」の席はまとめて移動します" : "")));
+  body.appendChild(smEl("p", "smtitle", from.length > 1 ? "移動先の席を押してください（1席、または同じ数の席）" : "移動先の席を押してください"));
+  const mk = (idsBox, list) => list.forEach(id => idsBox.appendChild(smMakeLunchSeatBtn(id, {
+    cur: from.includes(id), on: c.to.includes(id),
+    click: () => {
+      if (from.length > 1) { c.to = c.to.includes(id) ? c.to.filter(x => x !== id) : c.to.concat([id]); }
+      else c.to = [id];
+      c.warn = null; c.msg = ""; smRenderLunchOcc();
+    }})));
+  const gt = smEl("div", "smgrid"); mk(gt, ["T1","T2","T3","BOX"]); body.appendChild(gt);
+  body.appendChild(smEl("p", "smtitle", "カウンター"));
+  const gc = smEl("div", "smgrid smc"); mk(gc, ["C1","C2","C3","C4","C5","C6"]); body.appendChild(gc);
+  body.appendChild(smLunchLegend());
+  if (c.to.length) body.appendChild(smEl("p", "smnote", "移動先：" + smLunchName(smSortL(c.to))));
+  smAppendWarnAndActs(c, () => {
+    const to = smSortL(c.to);
+    if (!to.length) return "移動先の席を選んでください。";
+    if (from.length > 1 && to.length !== 1 && to.length !== from.length) return "移動先は1席、または" + from.length + "席選んでください。";
+    return "";
+  }, async () => {
+    const to = smSortL(c.to);
+    if (lunchDayLocked()) { c.msg = LUNCH_LOCKED_MSG; c.warn = "block"; smRenderLunchOcc(); return; }
+    if (!c.warn) {
+      const w = smLunchOccConflicts(from, to);
+      if (w.length) { c.warn = w; smRenderLunchOcc(); return; }
+    }
+    await smDoLunchOccMove(from, to);
+  }, () => smRenderLunchOcc());
+}
+
+function smLunchMap(from, to){
+  const map = {};
+  if (to.length === 1) from.forEach(f => map[f] = to[0]);
+  else from.forEach((f, i) => map[f] = to[i]);
+  return map;
+}
+function smApplyLunchOccMove(next, from, to){
+  const map = smLunchMap(from, to);
+  const fromSet = new Set(from), toIds = Array.from(new Set(Object.values(map)));
+  const origLinks = (next.links || []).map(l => l.slice());
+  // 未会計の注文だけ移動（会計済みは元の席のまま）
+  (next.orders || []).forEach(o => {
+    if (o.paid || !fromSet.has(o.seat)) return;
+    o.seat = map[o.seat]; o.seatLabel = seatLabel(o.seat);
+  });
+  // 来店の記録
+  const arr = {...(next.arrivals || {})};
+  const moved = [];
+  from.forEach(f => { if (arr[f]) { moved.push([map[f], arr[f]]); delete arr[f]; } });
+  moved.forEach(([t, a]) => {
+    if (arr[t]) arr[t] = {at: Math.min(Number(arr[t].at) || Number(a.at) || Date.now(), Number(a.at) || Number(arr[t].at) || Date.now()), people: (Number(arr[t].people) || 0) + (Number(a.people) || 0)};
+    else arr[t] = {...a};
+  });
+  next.arrivals = arr;
+  // 「一緒」：移動元を外す。移動先が複数席なら移動先を一緒にする。1席へまとめた場合は、その席が属する組はそのまま
+  let links = origLinks.map(l => l.filter(x => !fromSet.has(x))).filter(l => l.length > 1);
+  let destGroup;
+  if (to.length > 1) destGroup = to.slice();
+  else destGroup = Array.from(new Set(toIds.map(t => groupOfState({links: origLinks}, t)).flat())).filter(x => !fromSet.has(x) || toIds.includes(x));
+  if (destGroup.length > 1) {
+    const merged = new Set(destGroup);
+    links = links.filter(l => { if (l.some(x => merged.has(x))) { l.forEach(x => merged.add(x)); return false; } return true; });
+    if (merged.size > 1) links.push(smSortL(Array.from(merged)));
+  }
+  next.links = links;
+  if (next.arrivalOff) { next.arrivalOff = {...next.arrivalOff}; toIds.forEach(t => { delete next.arrivalOff[t]; }); }
+  return map;
+}
+async function smDoLunchOccMove(from, to){
+  const map = smLunchMap(from, to);
+  // 来店済み（注文前）の予約が紐づいているか（移動前に判定）
+  const linked = reservations.filter(r => r.status === "seated" && resSeatsL(r).some(x => from.includes(x)));
+  await commit(next => { smApplyLunchOccMove(next, from, to); });
+  if (seat && from.includes(seat)) seat = map[seat];
+  if (pendingArrival && (pendingArrival.seats || [pendingArrival.seat]).some(x => from.includes(x))) {
+    const ns = Array.from(new Set((pendingArrival.seats || [pendingArrival.seat]).map(x => map[x] || x)));
+    pendingArrival.seats = ns; pendingArrival.seat = ns[0];
+  }
+  for (const r of linked) {
+    const ns = smSortL(Array.from(new Set(resSeatsL(r).map(x => map[x] || x))));
+    await smWriteLunchResSeat(r, ns);
+  }
+  renderAll();
+  smClose();
+  showArriveMsg(smLunchName(from) + " をお客様ごと " + smLunchName(to) + " へ移動しました。", false);
+}
+async function smWriteLunchResSeat(r, ns){
+  const data = {seat: smKey(ns), seats: ns};
+  if (DEMO || !ALLOW_WRITE || !db) { Object.assign(r, data); return; }
+  try {
+    const batch = db.batch();
+    batch.set(db.collection("lunchReservations").doc(DAY).collection("items").doc(r.id), data, {merge:true});
+    batch.set(db.collection("lunchSeatStatus").doc(DAY).collection("reservations").doc(r.id), data, {merge:true});
+    await batch.commit();
+    Object.assign(r, data);
+  } catch(e) { alert("予約の席の更新ができませんでした。通信を確認してください。"); }
+}
+
+/* ---------- 警告と確定ボタン（共通） ---------- */
+function smAppendWarnAndActs(c, validate, onGo, rerender){
+  const body = smBody();
+  const w = smEl("div", "smwarn", "");
+  w.id = "seatMoveWarn";
+  if (c.warn === "block") { w.textContent = c.msg; w.classList.add("show"); }
+  else if (Array.isArray(c.warn)) { w.textContent = "⚠ " + c.warn.join("\n") + "\nこのまま移動しますか？"; w.classList.add("show"); }
+  else if (c.msg) { w.textContent = c.msg; w.classList.add("show", "info"); }
+  body.appendChild(w);
+  const acts = smEl("div", "smacts");
+  const go = smEl("button", Array.isArray(c.warn) ? "smforce" : "smgo", Array.isArray(c.warn) ? "そのまま移動する" : "この席へ移動する"); go.type = "button"; go.id = "seatMoveGo";
+  const err = validate();
+  go.disabled = !!err || c.warn === "block";
+  go.onclick = () => { const e2 = validate(); if (e2) { c.msg = e2; rerender(); return; } onGo(); };
+  const cancel = smEl("button", "", Array.isArray(c.warn) ? "キャンセル" : "閉じる"); cancel.type = "button"; cancel.id = "seatMoveCancel";
+  cancel.onclick = () => { if (Array.isArray(c.warn)) { c.warn = null; rerender(); } else smClose(); };
+  acts.appendChild(go); acts.appendChild(cancel);
+  body.appendChild(acts);
+  if (err && ((c.to && c.to.length) || (c.pick && c.pick.length))) body.appendChild(smEl("p", "smnote", err));
+}
+
+/* ---------- ① ランチ予約 ---------- */
+function smOpenLunchRes(id){
+  const r = reservations.find(x => x.id === id);
+  if (!r) return;
+  if ((r.status || "booked") === "seated") {
+    const ids = resSeatsL(r);
+    closeResvModal();
+    if (lunchDayLocked()) { showArriveMsg(LUNCH_LOCKED_MSG, true); return; }
+    smOpenLunchOcc(smLunchPartyMovable(groupOf(ids[0])) ? smSortL(groupOf(ids[0])) : null);
+    return;
+  }
+  if (lunchDayLocked()) { alert(LUNCH_LOCKED_MSG); return; }
+  smCtx = {kind: "lunchRes", id, pick: null, warn: null, msg: ""};
+  smRenderLunchRes(); smShow();
+}
+function smLunchResConflicts(r, unit){
+  const warns = [];
+  const t = hm2minL(r.time);
+  const others = activeRes().filter(o => o.id !== r.id && resSeatsL(o).some(x => unit.includes(x)) && (t == null || hm2minL(o.time) == null || Math.abs(hm2minL(o.time) - t) < SM_LUNCH_STAY));
+  if (others.length) warns.push("移動先には同じ時間帯の予約があります：" + others.map(o => o.time + " " + smLunchName(resSeatsL(o)) + " " + (o.people || "") + "名").join("、") + "。");
+  const busy = unit.filter(x => seatPhase(x) !== "free");
+  if (busy.length) warns.push("移動先の " + busy.map(x => seatLabel(x) + "（" + PHASE_LABEL[seatPhase(x)] + "）").join("、") + " はいま使用中です。");
+  return warns;
+}
+function smRenderLunchRes(){
+  const c = smCtx, body = smBody(); body.innerHTML = "";
+  const r = reservations.find(x => x.id === c.id);
+  document.getElementById("seatMoveTitle").textContent = "席移動（ランチ予約）";
+  if (!r) { body.appendChild(smEl("p", "smnote", "この予約は見つかりません。")); return; }
+  const cur = resSeatsL(r);
+  body.appendChild(smEl("p", "smfrom", "予約：" + (r.time || "") + "　" + (r.people || "") + "名　" + (r.name ? r.name + " 様" : "")));
+  body.appendChild(smEl("p", "smnote", "今の席：" + smLunchName(cur)));
+  body.appendChild(smEl("p", "smtitle", "移動先を押してください"));
+  const g = smEl("div", "smunits");
+  SM_LUNCH_UNITS.forEach(u => {
+    const k = smKey(u);
+    const b = smEl("button", "", smLunchName(u)); b.type = "button"; b.dataset.unit = k;
+    if (smKey(cur) === k) { b.disabled = true; b.textContent += "（今の席）"; }
+    if (u.some(x => resForSeat(x).some(o => o.id !== r.id))) b.classList.add("sm-res");
+    if (c.pick === k) b.classList.add("on");
+    b.onclick = () => { c.pick = k; c.warn = null; c.msg = ""; smRenderLunchRes(); };
+    g.appendChild(b);
+  });
+  body.appendChild(g);
+  body.appendChild(smLunchLegend());
+  smAppendWarnAndActs(c, () => c.pick ? "" : "移動先を選んでください。", async () => {
+    if (lunchDayLocked()) { c.warn = "block"; c.msg = LUNCH_LOCKED_MSG; smRenderLunchRes(); return; }
+    const unit = SM_LUNCH_UNITS.find(u => smKey(u) === c.pick);
+    if (!c.warn) { const w = smLunchResConflicts(r, unit); if (w.length) { c.warn = w; smRenderLunchRes(); return; } }
+    const before = smLunchName(resSeatsL(r));
+    await smWriteLunchResSeat(r, unit.slice().sort());
+    renderAll(); smClose();
+    showToast("ランチ予約（" + (r.time || "") + "）の席を " + before + " → " + smLunchName(unit) + " に変更しました。");
+  }, () => smRenderLunchRes());
+}
+
+/* ---------- 予約一覧に「席移動」ボタンを足す ---------- */
+const _smRenderReservations = renderReservations;
+renderReservations = function(){
+  _smRenderReservations();
+  const box = document.getElementById("resvList");
+  if (!box) return;
+  const rows = reservations.slice().sort((a,b) => (hm2minL(a.time)||0) - (hm2minL(b.time)||0));
+  const els = Array.from(box.children).filter(e => e.classList && e.classList.contains("resrow"));
+  els.forEach((el, i) => {
+    const r = rows[i]; if (!r) return;
+    const st = r.status || "booked";
+    if (st !== "booked" && st !== "seated") return;
+    let btns = el.querySelector(".rbtns");
+    if (!btns) { btns = document.createElement("div"); btns.className = "rbtns"; el.appendChild(btns); }
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "rmove"; b.dataset.resId = r.id; b.textContent = "席移動";
+    b.onclick = () => smOpenLunchRes(r.id);
+    btns.appendChild(b);
+  });
+};
+
+/* ---------- ② 夜予約 ---------- */
+function smDnRbSlots(){
+  const src = (typeof dnStaffDateDinner !== "undefined" && dnStaffDateDinner && Array.isArray(dnStaffDateDinner.rbSlots)) ? dnStaffDateDinner : (dnStaffDate === DAY ? dinnerState : null);
+  return (src && Array.isArray(src.rbSlots)) ? src.rbSlots : [];
+}
+function smDnBiz(s){ const m = hm2minL(s); if (m == null) return null; return m < 5*60 ? m + 24*60 : m; }
+function smDnSeatState(id){
+  const out = {occ: false, res: []};
+  if (dnStaffDate === DAY) {
+    const x = dnStaffSeatShown(id);
+    if (x && x.status === "occupied") out.occ = true;
+    if ((dnStaffReservations || []).some(r => r.status === "seated" && dnStaffSeatIds(r).includes(id))) out.occ = true;
+  }
+  (dnStaffReservations || []).forEach(r => { if ((r.status || "booked") === "booked" && dnStaffSeatIds(r).includes(id)) out.res.push(r.time || ""); });
+  smDnRbSlots().forEach(sl => { if (sl && sl.seatId === id && sl.status !== "cancelled") { if (dnStaffDate === DAY && (sl.arrived === true || (sl.arrived === undefined && sl.status === "occupied"))) out.occ = true; else out.res.push(sl.start || ""); } });
+  return out;
+}
+function smDnConflicts(r, seatsNew, charter){
+  const warns = [];
+  const t = smDnBiz(r.time);
+  const others = (dnStaffReservations || []).filter(o => o.id !== r.id && ["booked", "seated"].includes(o.status || "booked"));
+  const hit = [];
+  seatsNew.forEach(sid => {
+    others.forEach(o => {
+      const ot = smDnBiz(o.time);
+      if (!dnStaffSeatIds(o).includes(sid)) return;
+      if (o.status === "seated" || t == null || ot == null || Math.abs(ot - t) < SM_DN_STAY) hit.push((o.time || "") + " " + dnStaffSeatText(o));
+    });
+  });
+  if (hit.length) warns.push("移動先には他のアプリ予約があります：" + Array.from(new Set(hit)).join("、") + "。");
+  const rbHit = [];
+  smDnRbSlots().forEach(sl => {
+    if (!sl || !seatsNew.includes(sl.seatId) || sl.status === "cancelled") return;
+    const s = smDnBiz(sl.start); if (s == null) return;
+    let e = smDnBiz(sl.end); if (e == null || e <= s) e = s + SM_DN_STAY;
+    if (t == null || (t < e && t + SM_DN_STAY > s)) rbHit.push(sl.seatId + " " + sl.start + (sl.end ? "〜" + sl.end : ""));
+  });
+  if (rbHit.length) warns.push("移動先にはレストランボードの予約枠があります：" + Array.from(new Set(rbHit)).join("、") + "。");
+  if (r.status === "seated" && dnStaffDate === DAY) {
+    const occ = seatsNew.filter(sid => !dnStaffSeatIds(r).includes(sid) && dnStaffHeld(sid));
+    if (occ.length) warns.push("移動先の " + occ.join("・") + " はいま来店中です。");
+  }
+  if (!charter && seatsNew.some(x => x[0] === "C") && seatsNew.some(x => x[0] !== "C")) warns.push("テーブル席とカウンター席が混ざっています。");
+  return warns;
+}
+function smOpenDinnerRes(id){
+  const r = (dnStaffReservations || []).find(x => x.id === id);
+  if (!r) return;
+  const cur = dnStaffSeatIds(r);
+  smCtx = {kind: "dinnerRes", id, date: dnStaffDate, pick: smSortD(cur), charter: !!r.charter || cur.length >= 9, warn: null, msg: "", to: []};
+  smRenderDinnerRes(); smShow();
+}
+function smDnSeatBtn(id, c, curIds, onClick){
+  const s = smDnSeatState(id);
+  const b = smEl("button", "smseat"); b.type = "button"; b.dataset.seat = id;
+  b.appendChild(smEl("span", "", SM_DN_SHORT[id]));
+  if (curIds && curIds.includes(id)) b.appendChild(smEl("small", "", "今の席"));
+  if (s.occ) { b.classList.add("sm-occ"); b.appendChild(smEl("small", "", "来店中")); }
+  if (s.res.length) { b.classList.add("sm-res"); b.appendChild(smEl("small", "smr", "予約 " + s.res.join("・"))); }
+  if (c.pick.includes(id)) b.classList.add("on");
+  b.onclick = onClick;
+  return b;
+}
+function smRenderDinnerRes(){
+  const c = smCtx, body = smBody(); body.innerHTML = "";
+  const r = (dnStaffReservations || []).find(x => x.id === c.id);
+  document.getElementById("seatMoveTitle").textContent = "席移動（夜予約）";
+  if (!r || dnStaffDate !== c.date) { body.appendChild(smEl("p", "smnote", "この予約は見つかりません。")); return; }
+  const cur = dnStaffSeatIds(r);
+  body.appendChild(smEl("p", "smfrom", "予約：" + dnStaffFmtDate(c.date) + " " + (r.time || "") + "　" + (r.people || "") + "名　" + (r.name ? r.name + " 様" : "") + (r.status === "seated" ? "（来店済）" : "")));
+  body.appendChild(smEl("p", "smnote", "今の席：" + dnStaffSeatText(r)));
+  body.appendChild(smEl("p", "smtitle", "移動先の席を押してください（複数選べます）"));
+  const toggle = id => {
+    if (c.charter) { c.charter = false; c.pick = [id]; }
+    else c.pick = c.pick.includes(id) ? c.pick.filter(x => x !== id) : c.pick.concat([id]);
+    c.warn = null; c.msg = ""; smRenderDinnerRes();
+  };
+  const gt = smEl("div", "smgrid sm9"); ["T1","T2","BOX"].forEach(id => gt.appendChild(smDnSeatBtn(id, c, cur, () => toggle(id)))); body.appendChild(gt);
+  body.appendChild(smEl("p", "smtitle", "カウンター"));
+  const gc = smEl("div", "smgrid smc"); ["C1","C2","C3","C4","C5","C6"].forEach(id => gc.appendChild(smDnSeatBtn(id, c, cur, () => toggle(id)))); body.appendChild(gc);
+  const lab = smEl("label", "smcharter");
+  const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "seatMoveCharter"; cb.checked = !!c.charter;
+  cb.onchange = () => { c.charter = cb.checked; if (c.charter) c.pick = SM_DN_IDS.slice(); else c.pick = []; c.warn = null; smRenderDinnerRes(); };
+  lab.appendChild(cb); lab.appendChild(document.createTextNode("貸切（全9席）にする"));
+  body.appendChild(lab);
+  const lg = smEl("div", "smlegend");
+  lg.innerHTML = '<span class="l2"><i></i>来店中</span><span class="l4"><i></i>予約あり</span>';
+  body.appendChild(lg);
+  const pick = smSortD(c.pick);
+  if (pick.length) body.appendChild(smEl("p", "smnote", "移動先：" + dnStaffSeatText({seats: pick, charter: c.charter})));
+  c.to = pick;
+  smAppendWarnAndActs(c, () => {
+    if (!pick.length) return "移動先の席を選んでください。";
+    if (smKey(pick) === smKey(cur) && !!c.charter === !!r.charter) return "今の席と同じです。";
+    return "";
+  }, async () => {
+    if (!c.warn) { const w = smDnConflicts(r, pick, c.charter); if (w.length) { c.warn = w; smRenderDinnerRes(); return; } }
+    await smDoDinnerResMove(r, pick, !!c.charter);
+  }, () => smRenderDinnerRes());
+}
+async function smDoDinnerResMove(r, pick, charter){
+  const date = dnStaffDate;
+  const oldSeats = dnStaffSeatIds(r);
+  const wasCharter = !!r.charter;
+  const data = {seat: pick[0], seats: pick.slice(), charter: charter};
+  if (charter) data.seatType = "charter";
+  else if (pick.every(x => x[0] === "C")) data.seatType = "counter";
+  else if (pick.every(x => x[0] !== "C")) data.seatType = (r.seatType && !["charter","counter","manual"].includes(r.seatType) && !wasCharter) ? r.seatType : "table";
+  else data.seatType = "manual";
+  const seated = r.status === "seated" && date === DAY;
+  if (seated && (oldSeats.includes("T1") || pick.includes("T1")) && dnT1Halves()) {
+    smCtx.warn = "block"; smCtx.msg = "テーブル1は半分ずつ使っています。左右とも空席にしてから席移動してください。"; smRenderDinnerRes(); return;
+  }
+  const before = dnStaffSeatText(r);
+  if (DEMO || !ALLOW_WRITE || !db) {
+    const arr = dnStaffLoadDemo(date);
+    arr.forEach(x => { if (x.id === r.id) Object.assign(x, data); });
+    dnStaffSaveDemo(date, arr);
+    dnStaffReservations = arr;
+  } else {
+    try {
+      const batch = db.batch();
+      batch.set(db.collection("dinnerReservations").doc(date).collection("items").doc(r.id), data, {merge:true});
+      batch.set(db.collection("lunchSeatStatus").doc(date).collection("dinnerReservations").doc(r.id), data, {merge:true});
+      await batch.commit();
+      Object.assign(r, data);
+    } catch(e) { alert("夜予約の席移動ができませんでした。通信を確認してください。"); return; }
+  }
+  if (seated) {
+    const left = oldSeats.filter(x => !pick.includes(x));
+    dnStaffReleaseHeld(dnStaffReservations, r.id, left);
+    pick.forEach(sid => { dinnerState.seats[sid] = { status: "occupied" }; });
+    dnStaffSetHeld(pick, true);
+    dinnerState.source = "staff"; dinnerState.updatedAt = Date.now();
+    await saveDinnerState();
+  } else if (date === DAY && (r.status || "booked") === "booked") {
+    smDnRefreshReservedSeats(oldSeats.concat(pick));
+    dinnerState.source = "staff"; dinnerState.updatedAt = Date.now();
+    await saveDinnerState();
+  }
+  renderStaffDinnerReservations();
+  if (typeof renderDinnerPage === "function") renderDinnerPage();
+  smClose();
+  const stEl = document.getElementById("dnSaveState");
+  if (stEl) stEl.textContent = "夜予約（" + (r.time || "") + "）の席を " + before + " → " + dnStaffSeatText({seats: pick, charter}) + " に変更しました。";
+}
+function smDnRefreshReservedSeats(ids){
+  const all = (dnStaffReservations || []);
+  Array.from(new Set(ids)).forEach(sid => {
+    if (sid === "T1" && dnT1Halves()) return;
+    const cur = dinnerState.seats[sid] || { status: "free" };
+    if (cur.status === "occupied" || dnStaffHeld(sid)) return;
+    const rb = smDnRbSlots().some(sl => sl && sl.seatId === sid && sl.status !== "cancelled");
+    if (rb) return;
+    const nx = all.filter(o => (o.status || "booked") === "booked" && dnStaffSeatIds(o).includes(sid)).sort((a,b) => (hm2minL(a.time)||0) - (hm2minL(b.time)||0));
+    if (nx.length) dinnerState.seats[sid] = { status: "reserved", nextResTime: nx[0].time || "" };
+    else if (cur.status === "reserved") dinnerState.seats[sid] = { status: "free" };
+  });
+}
+const _smRenderDnRes = renderStaffDinnerReservations;
+renderStaffDinnerReservations = function(){
+  _smRenderDnRes();
+  const listEl = document.getElementById("dnStaffResList");
+  if (!listEl) return;
+  const rows = dnStaffReservations.slice().sort((a,b) => (hm2minL(a.time)||0) - (hm2minL(b.time)||0));
+  const els = Array.from(listEl.children).filter(e => e.classList && e.classList.contains("dn-staff-item"));
+  els.forEach((el, i) => {
+    const r = rows[i]; if (!r) return;
+    const st = r.status || "booked";
+    if (st !== "booked" && st !== "seated") return;
+    if (r.source && r.source !== "app" && /rb|restaurant/i.test(r.source)) return;
+    let acts = el.querySelector(".dn-staff-acts");
+    if (!acts) { acts = document.createElement("div"); acts.className = "dn-staff-acts"; el.appendChild(acts); }
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn-move"; b.dataset.resId = r.id; b.textContent = "席移動";
+    b.onclick = () => smOpenDinnerRes(r.id);
+    acts.appendChild(b);
+  });
+};
+
+/* ---------- ④ 夜の来店中 ---------- */
+function smDnOccSources(){
+  const out = [];
+  SM_DN_IDS.forEach(id => {
+    const seatedRes = (dnStaffReservations || []).find(r => r.status === "seated" && dnStaffSeatIds(r).includes(id));
+    if (seatedRes) { if (!out.some(o => o.res && o.res.id === seatedRes.id)) out.push({id, res: seatedRes, ids: smSortD(dnStaffSeatIds(seatedRes))}); return; }
+    if (id === "T1" && dnT1Halves()) return;
+    const x = dnStaffSeatShown(id);
+    if (x && x.status === "occupied") out.push({id, res: null, ids: [id]});
+  });
+  return out;
+}
+function smOpenDinnerOcc(srcId){
+  const srcs = smDnOccSources();
+  const s = srcId ? srcs.find(o => o.ids.includes(srcId)) : null;
+  smCtx = {kind: "dinnerOcc", src: s || null, pick: [], warn: null, msg: "", to: [], charter: false};
+  smRenderDinnerOcc(); smShow();
+}
+function smRenderDinnerOcc(){
+  const c = smCtx, body = smBody(); body.innerHTML = "";
+  document.getElementById("seatMoveTitle").textContent = "席移動（夜：来店中）";
+  if (!c.src) {
+    const srcs = smDnOccSources();
+    body.appendChild(smEl("p", "smfrom", "移動する来店中の席を選んでください"));
+    if (!srcs.length) body.appendChild(smEl("p", "smnote", "いま来店中の席はありません。"));
+    const g = smEl("div", "smunits");
+    srcs.forEach(s => {
+      const b = smEl("button", "", s.ids.join("・") + (s.res ? "（予約のお客様）" : "")); b.type = "button"; b.dataset.from = s.ids.join("+");
+      b.onclick = () => {
+        if (s.res) { smOpenDinnerRes(s.res.id); return; }
+        c.src = s; c.pick = []; c.warn = null; smRenderDinnerOcc();
+      };
+      g.appendChild(b);
+    });
+    body.appendChild(g);
+    body.appendChild(smEl("p", "smnote", "レストランボード経由の予約枠は、このアプリからは席を変更できません（レストランボード側で変更してください）。"));
+    return;
+  }
+  const from = c.src.id;
+  body.appendChild(smEl("p", "smfrom", "移動元：" + from + "（来店中）"));
+  body.appendChild(smEl("p", "smtitle", "移動先の席を押してください"));
+  const mk = id => {
+    const b = smDnSeatBtn(id, c, [from], () => { c.pick = [id]; c.warn = null; c.msg = ""; smRenderDinnerOcc(); });
+    if (id === from) { b.disabled = true; b.classList.add("sm-cur"); }
+    return b;
+  };
+  const gt = smEl("div", "smgrid sm9"); ["T1","T2","BOX"].forEach(id => gt.appendChild(mk(id))); body.appendChild(gt);
+  body.appendChild(smEl("p", "smtitle", "カウンター"));
+  const gc = smEl("div", "smgrid smc"); ["C1","C2","C3","C4","C5","C6"].forEach(id => gc.appendChild(mk(id))); body.appendChild(gc);
+  const lg = smEl("div", "smlegend"); lg.innerHTML = '<span class="l2"><i></i>来店中</span><span class="l4"><i></i>予約あり</span>'; body.appendChild(lg);
+  body.appendChild(smEl("p", "smnote", "レストランボード経由の予約枠は、このアプリからは席を変更できません（レストランボード側で変更してください）。"));
+  c.to = c.pick.slice();
+  smAppendWarnAndActs(c, () => c.pick.length ? "" : "移動先の席を選んでください。", async () => {
+    const to = c.pick[0];
+    if ((from === "T1" || to === "T1") && dnT1Halves()) { c.warn = "block"; c.msg = "テーブル1は半分ずつ使っています。左右とも空席にしてから席移動してください。"; smRenderDinnerOcc(); return; }
+    if (!c.warn) {
+      const w = [];
+      const s = smDnSeatState(to);
+      if (s.occ) w.push("移動先の " + to + " はいま来店中です。");
+      if (s.res.length) w.push("移動先の " + to + " には予約があります（" + s.res.join("・") + "）。");
+      if (w.length) { c.warn = w; smRenderDinnerOcc(); return; }
+    }
+    await smDoDinnerOccMove(from, to);
+  }, () => smRenderDinnerOcc());
+}
+async function smDoDinnerOccMove(from, to){
+  const rbOccFrom = !!(dinnerState && Array.isArray(dinnerState.rbSlots) && dinnerState.rbSlots.some(sl => sl && sl.seatId === from && (sl.arrived === true || (sl.arrived === undefined && sl.status === "occupied"))));
+  dnStaffHeldIds = (dnStaffHeldIds || []).filter(x => x !== from);
+  const nx = (dnStaffReservations || []).filter(r => (r.status || "booked") === "booked" && dnStaffSeatIds(r).includes(from)).sort((a,b) => (hm2minL(a.time)||0) - (hm2minL(b.time)||0));
+  if (rbOccFrom) dinnerState.seats[from] = { status: "occupied" };
+  else dinnerState.seats[from] = nx.length ? { status: "reserved", nextResTime: nx[0].time || "" } : { status: "free" };
+  if (!dnStaffHeldIds.includes(to)) dnStaffHeldIds.push(to);
+  dinnerState.seats[to] = { status: "occupied" };
+  dinnerState.source = "staff"; dinnerState.updatedAt = Date.now();
+  await saveDinnerState();
+  if (typeof renderDinnerPage === "function") renderDinnerPage();
+  smClose();
+  const stEl = document.getElementById("dnSaveState");
+  if (stEl) stEl.textContent = "来店中の席を " + from + " → " + to + " へ移動しました。";
+}
+
+/* ===================== 追加依頼: 「この注文を受ける」で注文が入ったら左の列を一番上へ ===================== */
+function scrollLunchLeftTop(){
+  const left = document.querySelector("#view-staff-lunch .left");
+  if (left) {
+    try { left.scrollTo({top: 0, behavior: "instant"}); } catch(e) { left.scrollTop = 0; }
+    left.scrollTop = 0;
+  }
+  const oy = left ? getComputedStyle(left).overflowY : "";
+  if (!left || !/(auto|scroll)/.test(oy)) {
+    try { window.scrollTo({top: 0, behavior: "instant"}); } catch(e) { window.scrollTo(0, 0); }
+  }
+  const view = document.getElementById("view-staff-lunch");
+  if (view && view.scrollTop) view.scrollTop = 0;
+}
+{
+  const btn = document.getElementById("orderBtn");
+  const prev = btn.onclick;
+  btn.onclick = function(e){
+    const ok = !lunchDayLocked() && !!seat && Object.keys(cart).length > 0 && !togetherMode && (seat === "TO" || seats.some(x => x.id === seat));
+    const ret = prev.call(this, e);
+    if (ok) { scrollLunchLeftTop(); requestAnimationFrame(scrollLunchLeftTop); }
+    return ret;
+  };
+}
+
+try { renderReservations(); renderStaffDinnerReservations(); } catch(e) { console.warn('seat move init', e); }
 </script>
 </body>
 </html>
