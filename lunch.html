@@ -1074,6 +1074,21 @@ body:not(.staff-home-mode){
 #bills .billnone{margin:2px 0 0}
 /* T-77 ② スマホ：左の欄の overflow:auto が sticky の基準になって画面下に固定されないため、スマホでは visible にして画面（ページ）の下に固定する */
 @media (max-width:800px){#view-staff-lunch .left{overflow:visible}}
+/* T-82 ①: タブレット縦（幅801〜900px前後で左右2列）では左の欄が狭く、#tables .seat の white-space:nowrap で「ボックス席」（20px×5文字）が縮まず、
+   席の図が左の欄より広くなって左の欄が横にも動き、ボックス席が見切れていた。
+   → 列を minmax(0,1fr) にして縮めるようにし、その幅では席名の文字を少し小さくして「ボックス席」と予約バッジが枠内に収まるようにする */
+@media (min-width:801px){
+  #view-staff-lunch .left{min-width:0}
+  #view-staff-lunch #tables{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #view-staff-lunch #tables .seat{min-width:0}
+}
+@media (min-width:801px) and (max-width:960px){
+  #view-staff-lunch #tables .seat{font-size:15px;padding-left:1px;padding-right:1px}
+  #view-staff-lunch #tables .seat .resbadge{font-size:9px;padding:1px 3px;letter-spacing:-.3px}
+}
+/* T-82 ③: 今日の集計（今日のランチ会計）の確定表示 */
+.sumfixed{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:#0b5d3b;color:#fff;font-size:12px;font-weight:900;vertical-align:middle}
+.sumfixed.open{background:#fef3c7;color:#92400e;border:1.5px solid #f59e0b}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -1306,7 +1321,7 @@ body:not(.staff-home-mode){
     <p class="muted">席はいつも同じ位置にあります。<b>会計待ち（紫）の席だけ</b>押せて、押すとその席をまとめて会計します。別々に払うときは、開いた会計の注文か品を押してください。</p>
     <p class="lphint">※間違えたメニューは長押しで削除できます</p>
     <div id="bills"></div>
-    <h2>今日の集計</h2>
+    <h2>今日の集計<span class="sumfixed" id="sumFixedBadge" style="display:none"></span></h2>
     <button class="act" id="sumBtn" type="button">今日の来店人数と注文を出す</button>
     <div class="summary" id="summary">16:00になると、ここへ今日のランチ来店人数と注文した品を出します。レストランボードへは、この内容を見て記入する形です。</div>
     </div>
@@ -2055,6 +2070,32 @@ const drinks = [
 ];
 const DAY = new Date().toLocaleDateString("sv-SE", {timeZone:"Asia/Tokyo"});
 const KEY = "area55-lunch-" + DAY;
+/* T-82 ③: ランチ会計だけが使う日付。0:00 JST に画面を読み込み直さず、その場で新しい日付へ切り替える（グローバル DAY は夜営業・カレンダー等が使うので変えない） */
+let lunchDay = DAY;
+let lunchKey = "area55-lunch-" + lunchDay;
+let lunchDayUnsub = null;
+/* ===================== T-82 ③: 今日の会計（今日の集計）の 16:00 確定と 0:00 の日付切り替え =====================
+ すべて日本時間（Asia/Tokyo）で判定する（端末のタイムゾーン設定に左右されない）。
+ ・16:00〜23:59 JST … その日の「今日の集計」を確定表示（確定済み（16:00））にし、ランチの会計データ（lunchDays/{DAY}）を変える操作
+   （注文を受ける・会計済み・取り消し・品の削除・割引・来店・一緒にする など）を止める。表示は 23:59 まで残す
+ ・0:00 JST に日付が変わったら … 画面を読み込み直さず（夜営業の画面を開いているスタッフをトップへ戻さないため）、ランチ会計だけをその場で新しい日付の lunchDays/{lunchDay} に切り替える（前日の表示・ローカルの写しは持ち越さない）。
+   Firestore の前日のデータは消さない・書き換えない
+ ・夜の営業・シフト・予約受付など、ランチ会計以外の機能は止めない
+================================================================================================================ */
+function jstToday82(d){ return (d || new Date()).toLocaleDateString("sv-SE", {timeZone:"Asia/Tokyo"}); }
+function jstHour82(d){
+  const h = new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Tokyo", hour:"2-digit", hourCycle:"h23"}).format(d || new Date());
+  return Number(h) % 24;
+}
+function lunchDayLocked(){ return jstToday82() === lunchDay && jstHour82() >= 16; }
+const LUNCH_LOCKED_MSG = "16:00に今日の会計を確定したので、今日のランチの注文・会計・取り消しはできません（0:00に新しい日に切り替わります）。";
+function lunchLockGuard(){
+  if (!lunchDayLocked()) return false;
+  setSync("確定済み（16:00）");
+  const hint = document.getElementById("payHint");
+  if (hint) hint.textContent = LUNCH_LOCKED_MSG;
+  return true;
+}
 let state = load();
 let db = null;
 let dayRef = null;
@@ -2081,15 +2122,16 @@ function pack(s){
   return out;
 }
 function load(){
-  try { return normalize(JSON.parse(localStorage.getItem(KEY))); }
+  try { return normalize(JSON.parse(localStorage.getItem(lunchKey))); }
   catch(e){ return {orders:[], seq:1, links:[]}; }
 }
 function setSync(text){
   const el = document.getElementById("syncState");
   if (el) el.textContent = text;
 }
-function saveLocal(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function saveLocal(){ localStorage.setItem(lunchKey, JSON.stringify(state)); }
 async function commit(mutator){
+  if (lunchLockGuard()) { renderAll(); return; }
   if (!DEMO && !ALLOW_WRITE) {
     mutator(state);
     renderAll();
@@ -2479,8 +2521,9 @@ function makeBillSeatButton(label, seatId, g, ready){
   b.className = "billseat" + (ready ? " lit bill compact" : " off") + (opened ? " openedseat" : "");
   b.dataset.ready = ready ? "1" : "0";
   const l = document.createElement("span"); l.className = "bsl"; // 「top」を付けると .bill .top の縦並びが効き、iPad横でカウンター名が2段になって点灯時に高さが変わるため付けない
-  const cm = /^カウンター(\d)$/.exec(label);
-  if (cm) { const a = document.createElement("span"); a.textContent = "カウンター"; const n = document.createElement("span"); n.textContent = cm[1]; l.appendChild(a); l.appendChild(n); }
+  // T-82 ②: 会計の席の図では「カウンター1〜6」が四角からはみ出るので「C1〜C6」と表示する（席ID・保存データ・他の表示の「カウンター○」はそのまま）
+  const cm = /^C(\d)$/.exec(seatId);
+  if (cm && /^カウンター\s*\d$/.test(label)) l.textContent = "C" + cm[1];
   else l.textContent = label;
   b.appendChild(l);
   if (g && g.ids.length > 1 && !isTakeoutSeat(g.ids[0])) {
@@ -2982,6 +3025,7 @@ document.getElementById("unlinkBtn").onclick = () => {
   renderAll();
 };
 document.getElementById("orderBtn").onclick = () => {
+  if (lunchLockGuard()) { showArriveMsg(LUNCH_LOCKED_MSG, true); return; }
   const takeout = seat === "TO";
   const s = takeout ? TAKEOUT_SEAT : seats.find(x => x.id===seat);
   const now = new Date();
@@ -3057,26 +3101,37 @@ document.getElementById("paidBtn").onclick = () => {
 document.getElementById("sumBtn").onclick = () => {
   document.getElementById("summary").textContent = summaryText();
 };
-function tick(){
-  const now = new Date();
-  document.getElementById("clock").textContent = now.toLocaleString("ja-JP");
-  if (now.getHours() >= 16) document.getElementById("summary").textContent = summaryText();
+const SUMMARY_DEFAULT_TEXT = document.getElementById("summary").textContent;
+let lunchLockShown = null;
+function renderLunchLock(){
+  const locked = lunchDayLocked();
+  const badge = document.getElementById("sumFixedBadge");
+  const sum = document.getElementById("summary");
+  if (badge) {
+    badge.style.display = "";
+    badge.classList.toggle("open", !locked);
+    badge.textContent = locked ? "確定済み（16:00）" : "16:00に確定します";
+  }
+  document.body.classList.toggle("lunch-locked", locked);
+  if (locked) {
+    sum.textContent = summaryText();
+    sum.dataset.t82auto = "1";
+  } else if (lunchLockShown === true && sum.dataset.t82auto === "1") {
+    sum.textContent = SUMMARY_DEFAULT_TEXT;
+    delete sum.dataset.t82auto;
+  }
+  lunchLockShown = locked;
 }
-function startSync(){
-  if (DEMO) { setSync("デモ（本番に接続しません）"); document.getElementById("demoBadge").style.display = ""; loadDemo(); return; }
-  if (!window.firebase) { setSync("共有できません"); return; }
-  firebase.initializeApp({
-    apiKey: "AIzaSyCYE-SAC636QFI5nNiS0YYuvkGpxb1Jebk",
-    authDomain: "area55-points.firebaseapp.com",
-    projectId: "area55-points",
-    storageBucket: "area55-points.firebasestorage.app",
-    messagingSenderId: "1095859185089",
-    appId: "1:1095859185089:web:5fe03a11d4a170aca83b40"
-  });
-  db = firebase.firestore();
-  startReservationSync();
-  dayRef = db.collection("lunchDays").doc(DAY);
-  dayRef.onSnapshot({includeMetadataChanges: true}, snap => {
+/* lunchDays/{lunchDay} の購読（最初の startSync と、0:00 の日付切り替えの両方で使う） */
+function attachLunchDaySync(){
+  if (DEMO || !db) return;
+  if (lunchDayUnsub) { try { lunchDayUnsub(); } catch(e){} lunchDayUnsub = null; }
+  const myDay = lunchDay;
+  const ref = db.collection("lunchDays").doc(myDay);
+  dayRef = ref;
+  lunchDayUnsub = ref.onSnapshot({includeMetadataChanges: true}, snap => {
+    // 日付が切り替わった後に、前の日付の購読から届いた内容で新しい state を上書きしない
+    if (myDay !== lunchDay || ref !== dayRef) return;
     // サーバー確認済みの内容のときだけ席状況を書き出す（キャッシュだけの段階で空席を書き出さない）
     const fromServer = !snap.metadata.fromCache;
     if (!snap.exists) {
@@ -3085,7 +3140,7 @@ function startSync(){
         state = local;
         renderAll();
       } else if (local.orders.length || local.links.length) {
-        dayRef.set(pack(local)).catch(() => setSync("共有できません"));
+        ref.set(pack(local)).catch(() => setSync("共有できません"));
       } else {
         state = {orders:[], seq:1, links:[]};
         saveLocal();
@@ -3102,6 +3157,52 @@ function startSync(){
     renderAll();
     setSync("共有中");
   }, () => setSync("共有できません"));
+}
+function checkLunchDayRollover(){
+  const newDay = jstToday82();
+  if (newDay === lunchDay) return false;
+  // 0:00 JST に日付が変わった：画面は読み込み直さず（夜営業の画面などをそのまま残す）、ランチ会計だけを新しい日付へ切り替える。
+  // 前日の Firestore データ（lunchDays/{前日}）は消さない・書き換えない
+  if (lunchDayUnsub) { try { lunchDayUnsub(); } catch(e){} lunchDayUnsub = null; }
+  lunchDay = newDay;
+  lunchKey = "area55-lunch-" + lunchDay;
+  dayRef = (!DEMO && db) ? db.collection("lunchDays").doc(lunchDay) : null;
+  state = load(); // 新しい日付のローカルの写しがなければ空
+  seat = null; cart = {};
+  if (typeof closeAllBills === "function") closeAllBills();
+  const sum = document.getElementById("summary");
+  if (sum) { sum.textContent = SUMMARY_DEFAULT_TEXT; delete sum.dataset.t82auto; }
+  lunchLockShown = null;
+  renderAll();
+  renderLunchLock();
+  if (DEMO) { syncReady = true; renderAll(); } // デモでも前日のデモデータは入れ直さない（新しい日は空から）
+  else if (db) attachLunchDaySync();
+  return true;
+}
+function tick(){
+  const now = new Date();
+  document.getElementById("clock").textContent = now.toLocaleString("ja-JP");
+  if (checkLunchDayRollover()) return;
+  renderLunchLock();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+window.addEventListener("focus", () => tick());
+window.addEventListener("pageshow", () => tick());
+setInterval(() => tick(), 15000);
+function startSync(){
+  if (DEMO) { setSync("デモ（本番に接続しません）"); document.getElementById("demoBadge").style.display = ""; loadDemo(); return; }
+  if (!window.firebase) { setSync("共有できません"); return; }
+  firebase.initializeApp({
+    apiKey: "AIzaSyCYE-SAC636QFI5nNiS0YYuvkGpxb1Jebk",
+    authDomain: "area55-points.firebaseapp.com",
+    projectId: "area55-points",
+    storageBucket: "area55-points.firebasestorage.app",
+    messagingSenderId: "1095859185089",
+    appId: "1:1095859185089:web:5fe03a11d4a170aca83b40"
+  });
+  db = firebase.firestore();
+  startReservationSync();
+  attachLunchDaySync();
 }
 
 /* ===================== 予約連動 =====================
