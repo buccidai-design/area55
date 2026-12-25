@@ -3224,8 +3224,10 @@ function checkLunchDayRollover(){
   lunchLockShown = null;
   renderAll();
   renderLunchLock();
+  lastPublished = ""; // T-87: 書き込み先が新しい日付の lunchSeatStatus に変わるので、前回と同じ内容でも書き出す
+  reservations = [];
   if (DEMO) { syncReady = true; renderAll(); } // デモでも前日のデモデータは入れ直さない（新しい日は空から）
-  else if (db) attachLunchDaySync();
+  else if (db) { startReservationSync(); attachLunchDaySync(); renderAll(); }
   return true;
 }
 function tick(){
@@ -3492,8 +3494,8 @@ async function setReservationStatus(id, status, extra){
   }
   try {
     const batch = db.batch();
-    batch.set(db.collection("lunchReservations").doc(DAY).collection("items").doc(id), {status, ...(extra || {})}, {merge:true});
-    batch.set(db.collection("lunchSeatStatus").doc(DAY).collection("reservations").doc(id), {status}, {merge:true});
+    batch.set(db.collection("lunchReservations").doc(lunchDay).collection("items").doc(id), {status, ...(extra || {})}, {merge:true});
+    batch.set(db.collection("lunchSeatStatus").doc(lunchDay).collection("reservations").doc(id), {status}, {merge:true});
     await batch.commit();
   } catch (e) { alert("予約の更新ができませんでした。通信を確認してください。"); }
 }
@@ -3866,12 +3868,14 @@ function publishSeatStatus(){
   if (key === lastPublished) return;
   lastPublished = key;
   // 会計で消えた席が残らないよう、seats / links / updatedAt は丸ごと置き換える（merge:true だと入れ子の seats が統合され、消えた席が残る）。dinner・closed・resRev など他の項目はそのまま残る
-  db.collection("lunchSeatStatus").doc(DAY).set({...data, updatedAt: Date.now()}, {mergeFields:["seats","links","updatedAt"]}).catch(() => { lastPublished = ""; });
+  db.collection("lunchSeatStatus").doc(lunchDay).set({...data, updatedAt: Date.now()}, {mergeFields:["seats","links","updatedAt"]}).catch(() => { lastPublished = ""; });
 }
 function startReservationSync(){
   if (DEMO || !db) return;
   if (resvUnsub) resvUnsub();
-  resvUnsub = db.collection("lunchReservations").doc(DAY).collection("items").onSnapshot(qs => {
+  const myDay = lunchDay; // T-87: 0:00 の日付切り替え後は新しい日付のランチ予約を購読する
+  resvUnsub = db.collection("lunchReservations").doc(myDay).collection("items").onSnapshot(qs => {
+    if (myDay !== lunchDay) return;
     const arr = [];
     qs.forEach(d => arr.push({id: d.id, ...d.data()}));
     reservations = arr;
@@ -8952,8 +8956,8 @@ async function smWriteLunchResSeat(r, ns){
   if (DEMO || !ALLOW_WRITE || !db) { Object.assign(r, data); return; }
   try {
     const batch = db.batch();
-    batch.set(db.collection("lunchReservations").doc(DAY).collection("items").doc(r.id), data, {merge:true});
-    batch.set(db.collection("lunchSeatStatus").doc(DAY).collection("reservations").doc(r.id), data, {merge:true});
+    batch.set(db.collection("lunchReservations").doc(lunchDay).collection("items").doc(r.id), data, {merge:true});
+    batch.set(db.collection("lunchSeatStatus").doc(lunchDay).collection("reservations").doc(r.id), data, {merge:true});
     await batch.commit();
     Object.assign(r, data);
   } catch(e) { alert("予約の席の更新ができませんでした。通信を確認してください。"); }
