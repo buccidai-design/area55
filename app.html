@@ -731,6 +731,11 @@ body.is-home .menu-card .mc-ar{color:#f5c518;font-size:18px;font-weight:900;flex
 .seat .t1h.free{background:var(--free-bg);border-color:var(--free)}
 .seat .t1h.free .st{color:#166534}
 .seat .t1h.busy .st{color:#9a3412}
+/* ===== T-88: ランチ完売 ===== */
+.floor.soldout-on{position:relative}
+.soldout-ov{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.82);border-radius:12px;text-align:center;padding:10px}
+.soldout-ov .so-big{font-size:clamp(26px,8.5vw,44px);font-weight:900;color:#b91c1c;letter-spacing:.04em;line-height:1.2;background:#fff;border:4px solid #b91c1c;border-radius:14px;padding:10px 16px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:100%;white-space:nowrap}
+.soldout-ov .so-sub{font-size:13px;font-weight:800;color:#7f1d1d;background:#fff;border-radius:8px;padding:3px 10px}
 </style>
 </head>
 <body>
@@ -1327,7 +1332,7 @@ function startData(){
   const ref = db.collection("lunchSeatStatus").doc(DAY);
   ref.onSnapshot(s => {
     store.statusMissing = !s.exists;
-    store.status = s.exists ? {seats: s.data().seats || {}, links: s.data().links || [], closed: !!s.data().closed, closedMessage: s.data().closedMessage || "", dinner: s.data().dinner || null} : {seats:{}, links:[], dinner: null};
+    store.status = s.exists ? {seats: s.data().seats || {}, links: s.data().links || [], closed: !!s.data().closed, closedMessage: s.data().closedMessage || "", dinner: s.data().dinner || null, lunchSoldOut: s.data().lunchSoldOut === true} : {seats:{}, links:[], dinner: null};
     dnStaffHeldIdsDay = (s.exists && Array.isArray(s.data().dinnerStaffSeatedIds)) ? s.data().dinnerStaffSeatedIds : [];
     badge.textContent = s.exists ? "リアルタイム" : "準備中";
     store.emit();
@@ -1686,6 +1691,7 @@ document.getElementById("resSubmit").onclick = async () => {
   if (!email) return showErr("メールアドレスを入力してください。");
   if (!v19ValidEmail(email)) return showErr("メールアドレスを正しく入力してください（例：taro@example.com）。");
   saveProfile(name, phone, email);   // 入力が正しければ、この端末に記憶して次回の初期値にする
+  if (isLunchSoldOut()) return showErr("本日のランチは完売いたしました。");
   if (isClosed()) return showErr(spLunchClosedToday() ? (spClosedOf(DAY) && spClosedOf(DAY).scope === "lunch" ? "本日のランチはお休みのため、予約を受け付けておりません。" : "本日はお休みのため、ランチ予約を受け付けておりません。") : isNyLunchMsgDay(DAY) ? "年末年始休業のため、本日のランチ予約を受け付けておりません（ランチは1/5（火）より通常営業）。" : "本日のランチは臨時休業のため、予約を受け付けておりません。");
   if (!slotOpen(pickTime)) return showErr("この時間は受付を終了しました。");
   const btn = document.getElementById("resSubmit"); btn.disabled = true;
@@ -1723,6 +1729,7 @@ document.getElementById("resSubmit").onclick = async () => {
         try {
           store.status = stSnap.exists ? {seats: stSnap.data().seats || {}, links: stSnap.data().links || [], closed: !!stSnap.data().closed, closedMessage: stSnap.data().closedMessage || ""} : {seats:{}, links:[]};
           if (store.status.closed) throw new Error("closed");
+          if (stSnap.exists && stSnap.data().lunchSoldOut === true) throw new Error("soldout");
           store.reservations = rsSnap.docs.map(d => ({id:d.id, ...d.data()}));
           s = choose();
         } finally {
@@ -1746,7 +1753,7 @@ document.getElementById("resSubmit").onclick = async () => {
     store.emit();
   } catch (e) {
     console.error("lunch reservation failed:", (e && e.code) || "", (e && e.message) || String(e));   // 個人情報は出さない
-    showErr(e && e.message === "closed" ? "本日のランチは臨時休業のため、予約を受け付けておりません。" : e && e.message === "readonly" ? "デモのため、予約は登録しません。" : e && e.message === "full" ? "申し訳ありません、ちょうど席が埋まりました。別の時間をお選びください。" : "予約を登録できませんでした。時間をおいて再度お試しください。");
+    showErr(e && e.message === "soldout" ? "本日のランチは完売いたしました。" : e && e.message === "closed" ? "本日のランチは臨時休業のため、予約を受け付けておりません。" : e && e.message === "readonly" ? "デモのため、予約は登録しません。" : e && e.message === "full" ? "申し訳ありません、ちょうど席が埋まりました。別の時間をお選びください。" : "予約を登録できませんでした。時間をおいて再度お試しください。");
   } finally { btn.disabled = false; }
 };
 
@@ -5008,6 +5015,48 @@ function notifyOwnerNewReservation(ev){
   } catch(e) { console.warn("notifyOwnerNewReservation error", e); }
 }
 
+
+/* ===================== T-88: ランチ完売 ===================== */
+function isLunchSoldOut(){ return !!(store.status && store.status.lunchSoldOut === true); }
+function renderSoldOut(){
+  const so = isLunchSoldOut();
+  const floor = document.querySelector("#view-seats .floor");
+  if (floor) {
+    let ov = document.getElementById("soldOutOverlay");
+    if (so && !ov) {
+      ov = document.createElement("div"); ov.id = "soldOutOverlay"; ov.className = "soldout-ov"; ov.setAttribute("role", "alert");
+      ov.innerHTML = '<div class="so-big">完売いたしました！</div><div class="so-sub">本日のランチ予約は締め切らせていただきました</div>';
+      floor.appendChild(ov);
+    }
+    if (!so && ov) ov.remove();
+    floor.classList.toggle("soldout-on", so);
+  }
+  if (!so) {
+    // 解除時：臨時休業の表示が残っていなければ予約欄を元に戻す
+    if (!isClosed()) { try { renderClosed(); } catch(e){} }
+    const sb0 = document.getElementById("resSubmit");
+    if (sb0 && !isClosed() && sb0.textContent === "完売いたしました") { sb0.disabled = false; sb0.textContent = "この内容で予約する"; }
+    return;
+  }
+  const cta = document.getElementById("lunchReserveCta");
+  if (cta) { cta.disabled = true; cta.textContent = "本日のランチは完売いたしました"; }
+  const stop = document.getElementById("closedStop");
+  if (stop && !isClosed()) { stop.style.display = ""; stop.innerHTML = "本日のランチは完売いたしました。ランチ予約の受付を終了しています。<small>ご了承ください。</small>"; }
+  const form = document.getElementById("resForm");
+  if (form) { form.classList.add("stopped"); form.querySelectorAll("input, button").forEach(el => { el.disabled = true; }); }
+  const sb = document.getElementById("resSubmit");
+  if (sb) { sb.disabled = true; sb.textContent = "完売いたしました"; }
+  if (!isDinnerTime() && !isClosed()) {
+    const main = document.getElementById("homeHeroMain"), sub = document.getElementById("homeHeroSub");
+    const spcH = (typeof spClosedOf === "function") ? spClosedOf(DAY) : null;
+    if (main && !(spcH && (spcH.scope === "all" || spcH.scope === "lunch"))) {
+      main.textContent = "完売いたしました！";
+      if (sub) sub.textContent = "本日のランチは完売いたしました。夜は通常どおり営業いたします。";
+    }
+  }
+}
+store.onChange(() => { try { renderSoldOut(); } catch(e) { console.warn("soldout", e); } });
+try { renderSoldOut(); } catch(e) {}
 </script>
 </body>
 </html>

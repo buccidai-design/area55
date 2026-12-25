@@ -1138,6 +1138,38 @@ body:not(.staff-home-mode){
 .resrow .rbtns button.rmove{background:#fff;color:#5b21b6;border-color:#7c3aed}
 .dn-rb-move-note{font-size:11.5px;font-weight:700;color:#4b5563;margin:4px 0 6px}
 @media (max-width:420px){#seatMoveModal .smgrid.smc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ===== T-88 ===== */
+.orderfoot{position:sticky}
+.orderfoot .orderseat{position:absolute;right:12px;top:4px;height:26px;line-height:22px;max-width:46%;margin:0;padding:0 10px;border-radius:6px;background:#0b5d3b;color:#fff;font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;border:2px solid #0b5d3b;z-index:1}
+.orderfoot .total{padding-right:min(48%, 230px)}
+.orderfoot .orderseat.none{background:#f3f4f6;color:#374151;border-color:#9ca3af}
+.hintrow{display:flex;align-items:center;gap:8px;margin-top:6px}
+.hintrow #togetherHint{flex:1 1 auto;min-width:0;margin:0}
+.soldoutrow{display:flex;align-items:center;gap:6px;margin:0;flex:0 0 auto}
+.soldoutrow .soldouthint{display:none}
+.soldoutrow #soldOutBtn{min-height:36px;min-width:84px;padding:4px 10px;border:2px solid #b91c1c;color:#b91c1c;background:#fff;font-weight:900;white-space:nowrap}
+.soldoutrow #soldOutBtn.on{background:#b91c1c;color:#fff}
+.soldoutrow .soldouthint{font-size:12px;font-weight:700;color:#4b5563;line-height:1.3;min-width:0}
+@media (max-width:450px){
+.rowbtns{flex-wrap:nowrap;gap:5px}
+.rowbtns button{padding:0 6px;font-size:13px;min-height:44px;white-space:nowrap;flex:1 1 auto}
+#soldOutHintRow #soldOutBtn{min-height:36px;padding:4px 8px;font-size:13px}
+#soldOutHintRow #togetherHint{font-size:10px;line-height:1.25}
+}
+#soldOutModal{z-index:75}
+#soldOutModal .modal{max-width:480px;border-top-color:#b91c1c}
+#soldOutModal h2{color:#b91c1c}
+#soldOutModal #soldOutText{font-weight:800;line-height:1.7;color:#111}
+#soldOutModal .sobtns{display:flex;gap:10px;margin-top:12px}
+#soldOutModal .sobtns button{flex:1 1 0;min-height:52px;border-radius:10px;font-weight:900;font-size:1.05rem;cursor:pointer}
+#soldOutModal #soldOutOk{background:#b91c1c;color:#fff;border:3px solid #b91c1c}
+#soldOutModal #soldOutCancel{background:#fff;color:#111;border:3px solid #4b5563}
+.rowbtns #seatSwapBtn{border-style:dashed;border-color:#0f766e;color:#0f766e}
+#dnSeatMoveRow button#dnSeatSwapBtn{margin-left:8px;border-style:dashed}
+.resrow .rbtns button.rswap,.dn-staff-acts .btn-swap{background:#fff;color:#0f766e;border-color:#0f766e}
+#rscMoveRow{margin-top:8px}
+#rscMoveRow button{background:#fff;color:#5b21b6;border:3px solid #7c3aed}
+#rscMoveRow #rscSwapBtn{color:#0f766e;border-color:#0f766e}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -9390,6 +9422,496 @@ function cancelLunchLeftTop(){ lunchLeftTopTimers.forEach(t => clearTimeout(t));
 }
 
 try { renderReservations(); renderStaffDinnerReservations(); } catch(e) { console.warn('seat move init', e); }
+
+/* ===================== T-88 ===================== */
+/* ---------- ③ 下の注文・会計バーに選択中の席を表示 ---------- */
+(function t88SeatBadgeInit(){
+  const foot = document.getElementById("orderFoot");
+  if (!foot || document.getElementById("orderSeatBadge")) return;
+  const d = document.createElement("div");
+  d.id = "orderSeatBadge"; d.className = "orderseat";
+  d.setAttribute("aria-live", "polite");
+  foot.insertBefore(d, foot.firstChild);
+  t88UpdateSeatBadge();
+})();
+function t88SeatText(){
+  if (!seat) return "席を選んでください";
+  if (seat === "TO" || isTakeoutSeat(seat)) return "テイクアウト";
+  const ids = smSortL(groupOf(seat));
+  let label;
+  if (ids.length === 1) label = seatLabel(ids[0]);
+  else if (ids.includes("T1") && ids.includes("T2") && ids.length === 2) label = "テーブル1＋2";
+  else if (ids.every(x => x[0] === "C")) label = "カウンター" + ids.map(x => x.slice(1)).join("・");
+  else label = ids.map(seatLabel).join("＋");
+  return label + "（" + people + "名）";
+}
+function t88UpdateSeatBadge(){
+  const d = document.getElementById("orderSeatBadge");
+  if (!d) return;
+  const t = t88SeatText();
+  if (d.textContent !== t) d.textContent = t;
+  d.classList.toggle("none", !seat);
+}
+const _t88RenderCart = renderCart;
+renderCart = function(){ _t88RenderCart(); t88UpdateSeatBadge(); };
+const _t88RenderAll = renderAll;
+renderAll = function(){ _t88RenderAll(); t88UpdateSeatBadge(); };
+
+/* ---------- ② 完売 ---------- */
+let lunchSoldOut = false;
+let lunchSoldOutUnsub = null;
+let lunchSoldOutDay = null;
+function t88SoldOutInit(){
+  const hint = document.getElementById("togetherHint");
+  if (hint && !document.getElementById("soldOutRow")) {
+    const row = document.createElement("div");
+    row.className = "soldoutrow"; row.id = "soldOutRow";
+    row.innerHTML = '<button type="button" class="ghost" id="soldOutBtn">完売</button><span class="soldouthint" id="soldOutHint">押すと、お客様アプリのランチ予約を止めます</span>';
+    const wrap = document.createElement("div"); wrap.className = "hintrow"; wrap.id = "soldOutHintRow";
+    hint.parentNode.insertBefore(wrap, hint); wrap.appendChild(row); wrap.appendChild(hint);
+    row.querySelector("button").onclick = t88OpenSoldOutConfirm;
+  }
+  if (!document.getElementById("soldOutModal")) {
+    const bg = document.createElement("div");
+    bg.className = "modalbg"; bg.id = "soldOutModal";
+    bg.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="soldOutTitle">' +
+      '<h2 id="soldOutTitle">ほんとうにいいですか？</h2>' +
+      '<p id="soldOutText"></p>' +
+      '<div class="sobtns"><button type="button" id="soldOutOk"></button><button type="button" id="soldOutCancel">キャンセル</button></div></div>';
+    document.body.appendChild(bg);
+    bg.onclick = e => { if (e.target.id === "soldOutModal") t88CloseSoldOutConfirm(); };
+    document.getElementById("soldOutCancel").onclick = t88CloseSoldOutConfirm;
+    document.getElementById("soldOutOk").onclick = t88ConfirmSoldOut;
+  }
+  t88RenderSoldOutBtn();
+  t88AttachSoldOut();
+}
+function t88AttachSoldOut(){
+  if (lunchSoldOutUnsub) { try { lunchSoldOutUnsub(); } catch(e){} lunchSoldOutUnsub = null; }
+  lunchSoldOut = false;
+  lunchSoldOutDay = lunchDay;
+  t88RenderSoldOutBtn();
+  if (DEMO || !db) return;
+  const myDay = lunchDay;
+  lunchSoldOutUnsub = db.collection("lunchSeatStatus").doc(myDay).onSnapshot(s => {
+    if (myDay !== lunchDay) return;
+    lunchSoldOut = !!(s.exists && s.data() && s.data().lunchSoldOut === true);
+    t88RenderSoldOutBtn();
+  }, () => {});
+}
+function t88RenderSoldOutBtn(){
+  const b = document.getElementById("soldOutBtn");
+  if (!b) return;
+  b.textContent = lunchSoldOut ? "完売中（解除する）" : "完売";
+  b.classList.toggle("on", lunchSoldOut);
+  const h = document.getElementById("soldOutHint");
+  if (h) h.textContent = lunchSoldOut ? "お客様アプリは「完売いたしました！」で予約停止中です" : "押すと、お客様アプリのランチ予約を止めます";
+}
+function t88OpenSoldOutConfirm(){
+  const t = document.getElementById("soldOutText");
+  const ok = document.getElementById("soldOutOk");
+  if (lunchSoldOut) {
+    t.textContent = "本日のランチの完売を解除します。ほんとうにいいですか？　解除すると、お客様アプリからまたランチ予約ができるようになります。";
+    ok.textContent = "完売を解除する";
+  } else {
+    t.textContent = "本日のランチを完売にします。ほんとうにいいですか？　完売にすると、お客様アプリのランチ席図に「完売いたしました！」と表示され、ランチ予約ができなくなります。";
+    ok.textContent = "完売にする";
+  }
+  ok.dataset.next = lunchSoldOut ? "0" : "1";
+  document.getElementById("soldOutModal").classList.add("show");
+}
+function t88CloseSoldOutConfirm(){ document.getElementById("soldOutModal").classList.remove("show"); }
+async function t88ConfirmSoldOut(){
+  const next = document.getElementById("soldOutOk").dataset.next === "1";
+  t88CloseSoldOutConfirm();
+  if (DEMO || !ALLOW_WRITE || !db) {
+    lunchSoldOut = next; t88RenderSoldOutBtn();
+    showArriveMsg(next ? "本日のランチを完売にしました（デモ）。" : "完売を解除しました（デモ）。", false);
+    return;
+  }
+  try {
+    await db.collection("lunchSeatStatus").doc(lunchDay).set({ lunchSoldOut: next, lunchSoldOutAt: next ? Date.now() : null }, { merge: true });
+    lunchSoldOut = next; t88RenderSoldOutBtn();
+    showArriveMsg(next ? "本日のランチを完売にしました。お客様アプリに「完売いたしました！」と表示されます。" : "完売を解除しました。お客様アプリからまた予約できます。", false);
+  } catch(e) { showArriveMsg("完売の設定ができませんでした。通信を確認してください。", true); }
+}
+const _t88Rollover = checkLunchDayRollover;
+checkLunchDayRollover = function(){
+  const changed = _t88Rollover();
+  if (changed || lunchSoldOutDay !== lunchDay) t88AttachSoldOut();
+  return changed;
+};
+
+/* ---------- ① 入れ替え ---------- */
+function swLunchLabel(p){
+  if (p.kind === "res") {
+    const r = reservations.find(x => x.id === p.id);
+    return (r ? (r.time || "") + " " : "") + "予約 " + smLunchName(p.seats) + (r && r.people ? " " + r.people + "名" : "");
+  }
+  return smLunchName(p.seats) + "（" + (PHASE_LABEL[seatPhase(p.seats[0])] || "") + "）";
+}
+function swLunchParties(){
+  const out = [];
+  activeRes().forEach(r => out.push({kind: "res", id: r.id, seats: smSortL(resSeatsL(r))}));
+  smLunchParties().forEach(g => out.push({kind: "occ", id: smKey(g), seats: smSortL(g)}));
+  return out;
+}
+function swKeyOf(p){ return p ? p.kind + ":" + p.id : ""; }
+function swOpenLunch(first){
+  if (lunchDayLocked()) { showArriveMsg(LUNCH_LOCKED_MSG, true); return; }
+  if (togetherMode) { showArriveMsg("「一緒にする」を終えてから「入れ替え」を押してください。", true); return; }
+  smCtx = {kind: "lunchSwap", a: first || null, b: null, warn: null, msg: ""};
+  swRenderLunch(); smShow();
+}
+function swLunchFind(key){ return swLunchParties().find(p => swKeyOf(p) === key) || null; }
+function swRenderLunch(){
+  const c = smCtx, body = smBody(); body.innerHTML = "";
+  document.getElementById("seatMoveTitle").textContent = "入れ替え（ランチ）";
+  const ps = swLunchParties();
+  if (c.a) { const f = swLunchFind(swKeyOf(c.a)); if (f) c.a = f; else c.a = null; }
+  if (c.b) { const f = swLunchFind(swKeyOf(c.b)); if (f) c.b = f; else c.b = null; }
+  body.appendChild(smEl("p", "smnote", "2組の席をお互いに入れ替えます。予約同士・来店中／注文中同士・予約と来店中／注文中を入れ替えられます。空いている席へ動かすときは「席移動」を使ってください。"));
+  const mkList = (title, exclude, sel, set) => {
+    body.appendChild(smEl("p", "smtitle", title));
+    const g = smEl("div", "smunits");
+    const list = ps.filter(p => !exclude || swKeyOf(p) !== swKeyOf(exclude));
+    if (!list.length) g.appendChild(smEl("p", "smnote", "入れ替えできる予約・席がありません。"));
+    list.forEach(p => {
+      const b = smEl("button", "", swLunchLabel(p)); b.type = "button"; b.dataset.party = swKeyOf(p);
+      if (p.kind === "res") b.classList.add("sm-res");
+      if (sel && swKeyOf(sel) === swKeyOf(p)) b.classList.add("on");
+      b.onclick = () => { set(p); c.warn = null; c.msg = ""; swRenderLunch(); };
+      g.appendChild(b);
+    });
+    body.appendChild(g);
+  };
+  mkList("① 入れ替える組を選んでください", null, c.a, p => { if (c.b && swKeyOf(c.b) === swKeyOf(p)) c.b = null; c.a = p; });
+  if (c.a) mkList("② 入れ替え相手を選んでください", c.a, c.b, p => { c.b = p; });
+  if (c.a && c.b) body.appendChild(smEl("p", "smfrom", swLunchLabel(c.a) + "　⇔　" + swLunchLabel(c.b)));
+  swAppendActs(c, () => (!c.a || !c.b) ? "入れ替える2組を選んでください。" : "", async () => {
+    if (lunchDayLocked()) { c.warn = "block"; c.msg = LUNCH_LOCKED_MSG; swRenderLunch(); return; }
+    if (!c.warn) { const w = swLunchWarns(c.a, c.b); if (w.length) { c.warn = w; swRenderLunch(); return; } }
+    await swDoLunch(c.a, c.b);
+  }, () => swRenderLunch());
+}
+function swLunchWarns(a, b){
+  const w = [];
+  if (a.seats.some(x => b.seats.includes(x))) w.push("2組の席が重なっています。");
+  if (a.seats.length !== b.seats.length) w.push("席の数が違います（" + smLunchName(a.seats) + " と " + smLunchName(b.seats) + "）。入れ替えると、それぞれの組が相手の席をそのまま使います。");
+  // 予約の時間帯に、相手側の席へ別の予約がある場合
+  [[a, b], [b, a]].forEach(([x, y]) => {
+    if (x.kind !== "res") return;
+    const r = reservations.find(q => q.id === x.id); if (!r) return;
+    const t = hm2minL(r.time);
+    const others = activeRes().filter(o => o.id !== r.id && !(y.kind === "res" && o.id === y.id) && resSeatsL(o).some(s => y.seats.includes(s)) && (t == null || hm2minL(o.time) == null || Math.abs(hm2minL(o.time) - t) < SM_LUNCH_STAY));
+    if (others.length) w.push(swLunchLabel(x) + " の時間帯に、" + smLunchName(y.seats) + " へ別の予約があります：" + others.map(o => o.time + " " + smLunchName(resSeatsL(o))).join("、") + "。");
+  });
+  return w;
+}
+function swAppendActs(c, validate, onGo, rerender){
+  const body = smBody();
+  const w = smEl("div", "smwarn", "");
+  w.id = "seatMoveWarn";
+  if (c.warn === "block") { w.textContent = c.msg; w.classList.add("show"); }
+  else if (Array.isArray(c.warn)) { w.textContent = "⚠ " + c.warn.join("\n") + "\nこのまま入れ替えますか？"; w.classList.add("show"); }
+  else if (c.msg) { w.textContent = c.msg; w.classList.add("show", "info"); }
+  else if (c.a && c.b) { w.textContent = "この2組の席を入れ替えます。ほんとうにいいですか？"; w.classList.add("show", "info"); }
+  body.appendChild(w);
+  const acts = smEl("div", "smacts");
+  const go = smEl("button", Array.isArray(c.warn) ? "smforce" : "smgo", Array.isArray(c.warn) ? "そのまま入れ替える" : "入れ替える"); go.type = "button"; go.id = "seatMoveGo";
+  const err = validate();
+  go.disabled = !!err || c.warn === "block";
+  go.onclick = () => { const e2 = validate(); if (e2) { c.msg = e2; rerender(); return; } onGo(); };
+  const cancel = smEl("button", "", Array.isArray(c.warn) ? "キャンセル" : "閉じる"); cancel.type = "button"; cancel.id = "seatMoveCancel";
+  cancel.onclick = () => { if (Array.isArray(c.warn)) { c.warn = null; rerender(); } else smClose(); };
+  acts.appendChild(go); acts.appendChild(cancel);
+  body.appendChild(acts);
+}
+function swMapSeat(s, A, B){
+  let i = A.indexOf(s);
+  if (i >= 0) return B[Math.min(i, B.length - 1)];
+  i = B.indexOf(s);
+  if (i >= 0) return A[Math.min(i, A.length - 1)];
+  return s;
+}
+function swApplyLunchOcc(next, A, B){
+  const inA = s => A.includes(s), inB = s => B.includes(s);
+  (next.orders || []).forEach(o => {
+    if (o.paid || !o.seat) return;
+    if (inA(o.seat) || inB(o.seat)) { o.seat = swMapSeat(o.seat, A, B); o.seatLabel = seatLabel(o.seat); }
+  });
+  const arr = {...(next.arrivals || {})};
+  const takenA = A.filter(x => arr[x]).map(x => [x, arr[x]]);
+  const takenB = B.filter(x => arr[x]).map(x => [x, arr[x]]);
+  takenA.concat(takenB).forEach(([x]) => { delete arr[x]; });
+  takenA.forEach(([x, v]) => { arr[swMapSeat(x, A, B)] = v; });
+  takenB.forEach(([x, v]) => { arr[swMapSeat(x, A, B)] = v; });
+  next.arrivals = arr;
+  if (next.arrivalOff) {
+    const off = {...next.arrivalOff};
+    const oa = A.filter(x => off[x] != null).map(x => [x, off[x]]);
+    const ob = B.filter(x => off[x] != null).map(x => [x, off[x]]);
+    oa.concat(ob).forEach(([x]) => { delete off[x]; });
+    oa.forEach(([x, v]) => { off[swMapSeat(x, A, B)] = v; });
+    ob.forEach(([x, v]) => { off[swMapSeat(x, A, B)] = v; });
+    next.arrivalOff = off;
+  }
+  // 「一緒」：組の席を相手の席に置き換える
+  let links = (next.links || []).map(l => l.slice());
+  const aLinked = links.some(l => l.some(inA)), bLinked = links.some(l => l.some(inB));
+  links = links.map(l => Array.from(new Set(l.map(s => (inA(s) || inB(s)) ? swMapSeat(s, A, B) : s)))).filter(l => l.length > 1);
+  // 席数が違う場合：多い方の席へ移る組は、その席をまとめて使う
+  if (A.length > B.length && !bLinked && A.length > 1) links.push(A.slice());
+  if (B.length > A.length && !aLinked && B.length > 1) links.push(B.slice());
+  next.links = links;
+}
+async function swWriteLunchResBatch(changes){
+  // changes: [{r, ns}]
+  if (!changes.length) return true;
+  if (DEMO || !ALLOW_WRITE || !db) { changes.forEach(ch => { ch.r.seat = smKey(ch.ns); ch.r.seats = ch.ns; }); return true; }
+  try {
+    const batch = db.batch();
+    changes.forEach(ch => {
+      const data = {seat: smKey(ch.ns), seats: ch.ns};
+      batch.set(db.collection("lunchReservations").doc(lunchDay).collection("items").doc(ch.r.id), data, {merge:true});
+      batch.set(db.collection("lunchSeatStatus").doc(lunchDay).collection("reservations").doc(ch.r.id), data, {merge:true});
+    });
+    await batch.commit();
+    changes.forEach(ch => { ch.r.seat = smKey(ch.ns); ch.r.seats = ch.ns; });
+    return true;
+  } catch(e) { alert("予約の席の入れ替えができませんでした。通信を確認してください。"); return false; }
+}
+async function swDoLunch(a, b){
+  const A = smSortL(a.seats), B = smSortL(b.seats);
+  const la = swLunchLabel(a), lb = swLunchLabel(b);
+  const changes = [];
+  if (a.kind === "res") { const r = reservations.find(x => x.id === a.id); if (r) changes.push({r, ns: B.slice()}); }
+  if (b.kind === "res") { const r = reservations.find(x => x.id === b.id); if (r) changes.push({r, ns: A.slice()}); }
+  // 来店済み（注文前）の予約が組に紐づいていれば一緒に入れ替える
+  reservations.filter(r => r.status === "seated").forEach(r => {
+    const rs = resSeatsL(r);
+    if (a.kind === "occ" && rs.some(x => A.includes(x))) changes.push({r, ns: B.slice()});
+    else if (b.kind === "occ" && rs.some(x => B.includes(x))) changes.push({r, ns: A.slice()});
+  });
+  if (a.kind === "occ" || b.kind === "occ") {
+    await commit(next => { swApplyLunchOcc(next, A, B); });
+    if (seat && seat !== "TO") seat = swMapSeat(seat, A, B);
+    if (pendingArrival && pendingArrival.seat) {
+      const ns = Array.from(new Set((pendingArrival.seats || [pendingArrival.seat]).map(x => swMapSeat(x, A, B))));
+      pendingArrival.seats = ns; pendingArrival.seat = ns[0];
+    }
+  }
+  const ok = await swWriteLunchResBatch(changes);
+  renderAll();
+  smClose();
+  if (ok) showArriveMsg(la + " と " + lb + " を入れ替えました。", false);
+}
+
+/* ---------- 夜の入れ替え ---------- */
+function swDnIsRb(r){ return !!(r && r.source && r.source !== "app" && /rb|restaurant/i.test(r.source)); }
+function swDnParties(){
+  const out = [];
+  (dnStaffReservations || []).forEach(r => {
+    const st = r.status || "booked";
+    if (st !== "booked" && st !== "seated") return;
+    if (swDnIsRb(r)) return;
+    out.push({kind: "res", id: r.id, seats: smSortD(dnStaffSeatIds(r)), res: r});
+  });
+  if (dnStaffDate === DAY) {
+    smDnOccSources().forEach(s => { if (!s.res) out.push({kind: "occ", id: s.id, seats: [s.id]}); });
+  }
+  return out;
+}
+function swDnLabel(p){
+  if (p.kind === "occ") return p.id + "（来店中）";
+  const r = p.res;
+  return (r.time || "") + " " + (r.status === "seated" ? "来店済予約 " : "予約 ") + dnStaffSeatText(r) + (r.people ? " " + r.people + "名" : "");
+}
+function swOpenDinner(first){
+  smCtx = {kind: "dinnerSwap", a: first || null, b: null, warn: null, msg: "", date: dnStaffDate};
+  swRenderDinner(); smShow();
+}
+function swRenderDinner(){
+  const c = smCtx, body = smBody(); body.innerHTML = "";
+  document.getElementById("seatMoveTitle").textContent = "入れ替え（夜）";
+  const ps = swDnParties();
+  const find = p => p ? ps.find(q => swKeyOf(q) === swKeyOf(p)) || null : null;
+  c.a = find(c.a); c.b = find(c.b);
+  body.appendChild(smEl("p", "smnote", "2組の席をお互いに入れ替えます。予約同士・来店中同士・予約と来店中を入れ替えられます。レストランボード経由の予約枠は、このアプリからは席を変更できません（レストランボード側で変更してください）。"));
+  const mkList = (title, exclude, sel, set) => {
+    body.appendChild(smEl("p", "smtitle", title));
+    const g = smEl("div", "smunits");
+    const list = ps.filter(p => !exclude || swKeyOf(p) !== swKeyOf(exclude));
+    if (!list.length) g.appendChild(smEl("p", "smnote", "入れ替えできる予約・席がありません。"));
+    list.forEach(p => {
+      const b = smEl("button", "", swDnLabel(p)); b.type = "button"; b.dataset.party = swKeyOf(p);
+      if (p.kind === "res") b.classList.add("sm-res");
+      if (sel && swKeyOf(sel) === swKeyOf(p)) b.classList.add("on");
+      b.onclick = () => { set(p); c.warn = null; c.msg = ""; swRenderDinner(); };
+      g.appendChild(b);
+    });
+    body.appendChild(g);
+  };
+  mkList("① 入れ替える組を選んでください", null, c.a, p => { if (c.b && swKeyOf(c.b) === swKeyOf(p)) c.b = null; c.a = p; });
+  if (c.a) mkList("② 入れ替え相手を選んでください", c.a, c.b, p => { c.b = p; });
+  if (c.a && c.b) body.appendChild(smEl("p", "smfrom", swDnLabel(c.a) + "　⇔　" + swDnLabel(c.b)));
+  swAppendActs(c, () => (!c.a || !c.b) ? "入れ替える2組を選んでください。" : "", async () => {
+    const a = c.a, b = c.b;
+    if ([a, b].some(p => p.res && (p.res.charter || p.seats.length >= 9))) { c.warn = "block"; c.msg = "貸切の予約は入れ替えできません。"; swRenderDinner(); return; }
+    if ((a.seats.includes("T1") || b.seats.includes("T1")) && dnStaffDate === DAY && dnT1Halves()) { c.warn = "block"; c.msg = "テーブル1は半分ずつ使っています。左右とも空席にしてから入れ替えてください。"; swRenderDinner(); return; }
+    if (!c.warn) {
+      const w = [];
+      if (a.seats.some(x => b.seats.includes(x))) w.push("2組の席が重なっています。");
+      if (a.seats.length !== b.seats.length) w.push("席の数が違います（" + a.seats.join("・") + " と " + b.seats.join("・") + "）。");
+      if (w.length) { c.warn = w; swRenderDinner(); return; }
+    }
+    await swDoDinner(a, b);
+  }, () => swRenderDinner());
+}
+async function swDoDinner(a, b){
+  const date = dnStaffDate;
+  const A = a.seats.slice(), B = b.seats.slice();
+  const la = swDnLabel(a), lb = swDnLabel(b);
+  const dataFor = (r, seats) => {
+    const d = {seat: seats[0], seats: seats.slice(), charter: false};
+    if (seats.every(x => x[0] === "C")) d.seatType = "counter";
+    else if (seats.every(x => x[0] !== "C")) d.seatType = (r.seatType && !["charter","counter","manual"].includes(r.seatType)) ? r.seatType : "table";
+    else d.seatType = "manual";
+    return d;
+  };
+  const resChanges = [];
+  if (a.kind === "res") resChanges.push({r: a.res, ns: B, data: dataFor(a.res, B)});
+  if (b.kind === "res") resChanges.push({r: b.res, ns: A, data: dataFor(b.res, A)});
+  if (resChanges.length) {
+    if (DEMO || !ALLOW_WRITE || !db) {
+      const arr = dnStaffLoadDemo(date);
+      arr.forEach(x => { const ch = resChanges.find(c => c.r.id === x.id); if (ch) Object.assign(x, ch.data); });
+      dnStaffSaveDemo(date, arr);
+      dnStaffReservations = arr;
+    } else {
+      try {
+        const batch = db.batch();
+        resChanges.forEach(ch => {
+          batch.set(db.collection("dinnerReservations").doc(date).collection("items").doc(ch.r.id), ch.data, {merge:true});
+          batch.set(db.collection("lunchSeatStatus").doc(date).collection("dinnerReservations").doc(ch.r.id), ch.data, {merge:true});
+        });
+        await batch.commit();
+      } catch(e) { alert("夜の席の入れ替えができませんでした。通信を確認してください。"); return; }
+    }
+    resChanges.forEach(ch => Object.assign(ch.r, ch.data));
+  }
+  if (date === DAY) {
+    // 来店中（スタッフが来店中にした席・来店済の予約）の席状態を入れ替える
+    const occA = a.kind === "occ" || (a.res && a.res.status === "seated");
+    const occB = b.kind === "occ" || (b.res && b.res.status === "seated");
+    if (occA || occB) {
+      const heldA = A.filter(x => dnStaffHeld(x)), heldB = B.filter(x => dnStaffHeld(x));
+      dnStaffSetHeld(A.concat(B), false);
+      if (occA) { dnStaffSetHeld(B, true); B.forEach(x => { dinnerState.seats[x] = { status: "occupied" }; }); }
+      if (occB) { dnStaffSetHeld(A, true); A.forEach(x => { dinnerState.seats[x] = { status: "occupied" }; }); }
+      void heldA; void heldB;
+    }
+    smDnRefreshReservedSeats(A.concat(B));
+    if (occA) B.forEach(x => { dinnerState.seats[x] = { status: "occupied" }; });
+    if (occB) A.forEach(x => { dinnerState.seats[x] = { status: "occupied" }; });
+    if (!occA) A.forEach(x => { if ((dinnerState.seats[x] || {}).status === "occupied" && !dnStaffHeld(x) && !(dnStaffReservations || []).some(r => r.status === "seated" && dnStaffSeatIds(r).includes(x))) dinnerState.seats[x] = { status: "free" }; });
+    dinnerState.source = "staff"; dinnerState.updatedAt = Date.now();
+    await saveDinnerState();
+  }
+  renderStaffDinnerReservations();
+  if (typeof renderDinnerPage === "function") renderDinnerPage();
+  smClose();
+  const stEl = document.getElementById("dnSaveState");
+  if (stEl) stEl.textContent = la + " と " + lb + " を入れ替えました。";
+}
+
+/* ---------- ① ボタンの追加（席移動とは別の「入れ替え」） ---------- */
+(function t88ButtonsInit(){
+  const mv = document.getElementById("seatMoveBtn");
+  if (mv && !document.getElementById("seatSwapBtn")) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "ghost"; b.id = "seatSwapBtn"; b.textContent = "入れ替え";
+    b.onclick = () => {
+      const g = (seat && seat !== "TO") ? smSortL(groupOf(seat)) : null;
+      let first = null;
+      if (g && smLunchPartyMovable(g)) first = {kind: "occ", id: smKey(g), seats: g};
+      else if (g) { const rs = resForSeat(g[0]); if (rs.length === 1) first = {kind: "res", id: rs[0].id, seats: smSortL(resSeatsL(rs[0]))}; }
+      swOpenLunch(first);
+    };
+    mv.parentNode.insertBefore(b, mv.nextSibling);
+  }
+  const dn = document.querySelector("#dnSeatMoveRow button");
+  if (dn && !document.getElementById("dnSeatSwapBtn")) {
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "dnSeatSwapBtn"; b.textContent = "入れ替え";
+    b.onclick = () => swOpenDinner(null);
+    dn.parentNode.appendChild(b);
+  }
+  // 予約席を押したときの確認に「席移動」「入れ替え」
+  const no = document.getElementById("resvSeatConfirmNo");
+  if (no && !document.getElementById("rscMoveRow")) {
+    const row = document.createElement("div");
+    row.className = "rscbtns rscmoverow"; row.id = "rscMoveRow";
+    row.innerHTML = '<button type="button" id="rscMoveBtn">席移動</button><button type="button" id="rscSwapBtn">入れ替え</button>';
+    no.parentNode.parentNode.appendChild(row);
+    row.querySelector("#rscMoveBtn").onclick = () => {
+      const p = resvSeatConfirmPick; if (!p) return;
+      const rs = resForSeat(p.id);
+      closeResvSeatConfirm();
+      if (rs.length) smOpenLunchRes(rs[0].id);
+    };
+    row.querySelector("#rscSwapBtn").onclick = () => {
+      const p = resvSeatConfirmPick; if (!p) return;
+      const rs = resForSeat(p.id);
+      closeResvSeatConfirm();
+      swOpenLunch(rs.length ? {kind: "res", id: rs[0].id, seats: smSortL(resSeatsL(rs[0]))} : null);
+    };
+  }
+})();
+const _t88RenderReservations = renderReservations;
+renderReservations = function(){
+  _t88RenderReservations();
+  const box = document.getElementById("resvList");
+  if (!box) return;
+  const rows = reservations.slice().sort((a,b) => (hm2minL(a.time)||0) - (hm2minL(b.time)||0));
+  const els = Array.from(box.children).filter(e => e.classList && e.classList.contains("resrow"));
+  els.forEach((el, i) => {
+    const r = rows[i]; if (!r) return;
+    const st = r.status || "booked";
+    if (st !== "booked" && st !== "seated") return;
+    let btns = el.querySelector(".rbtns");
+    if (!btns) { btns = document.createElement("div"); btns.className = "rbtns"; el.appendChild(btns); }
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "rswap"; b.dataset.resId = r.id; b.textContent = "入れ替え";
+    b.onclick = () => {
+      closeResvModal();
+      if (st === "seated") { const g = smSortL(groupOf(resSeatsL(r)[0])); swOpenLunch({kind: "occ", id: smKey(g), seats: g}); }
+      else swOpenLunch({kind: "res", id: r.id, seats: smSortL(resSeatsL(r))});
+    };
+    btns.appendChild(b);
+  });
+};
+const _t88RenderDnRes = renderStaffDinnerReservations;
+renderStaffDinnerReservations = function(){
+  _t88RenderDnRes();
+  const listEl = document.getElementById("dnStaffResList");
+  if (!listEl) return;
+  const rows = dnStaffReservations.slice().sort((a,b) => (hm2minL(a.time)||0) - (hm2minL(b.time)||0));
+  const els = Array.from(listEl.children).filter(e => e.classList && e.classList.contains("dn-staff-item"));
+  els.forEach((el, i) => {
+    const r = rows[i]; if (!r) return;
+    const st = r.status || "booked";
+    if (st !== "booked" && st !== "seated") return;
+    if (swDnIsRb(r)) return;
+    let acts = el.querySelector(".dn-staff-acts");
+    if (!acts) { acts = document.createElement("div"); acts.className = "dn-staff-acts"; el.appendChild(acts); }
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn-swap"; b.dataset.resId = r.id; b.textContent = "入れ替え";
+    b.onclick = () => swOpenDinner({kind: "res", id: r.id, seats: smSortD(dnStaffSeatIds(r)), res: r});
+    acts.appendChild(b);
+  });
+};
+try { t88SoldOutInit(); renderReservations(); renderStaffDinnerReservations(); t88UpdateSeatBadge(); } catch(e) { console.warn('t88 init', e); }
 </script>
 </body>
 </html>
