@@ -254,6 +254,23 @@ function googleTranslateElementInit() {
   <ul class="news-list" id="latestNewsList">
     <!-- 新しいお知らせは、この下に <li class="news-item"> … </li> を追加してください（新しいものを上に） -->
     <li class="news-item news-item--alert">
+      <div class="news-meta"><time datetime="2026-12-26">2026.12.26（土）</time><span class="news-tag">年末年始営業</span></div>
+      <div class="news-body">
+        <p class="news-main">本日12/26（土）は貸切忘年会のため一般営業なし｜12/27有馬記念スペシャル・年内ラスト3日間</p>
+        <p class="news-sub" style="white-space:pre-line">【本日 12/26（土）】
+お世話になったお客様との忘年会のため、終日貸切とさせていただきます。スケジュールが合わずお越しいただけなかった皆さまには、申し訳ございません。忘年会の終了後はそのまま閉店するため、本日の一般営業はございません。ご了承ください。
+
+【12/27（日）有馬記念スペシャル】
+12:00 Open 〜 21:00 Close
+
+【12/28（月）〜12/30（水）】18:00 Open（年内ラスト3日間）
+ラスト3日間は、すでに半分が予約済みです。残り半分はまだ空いていますので、今が予約のチャンスです！
+
+📱 公式アプリ（無料・インストール不要）で、リアルタイムの空席確認・ネット予約・ポイントカードが使えます。ホーム画面に追加しておくと便利です。
+<a href="app.html">公式アプリを開く</a></p>
+      </div>
+    </li>
+    <li class="news-item news-item--alert">
       <div class="news-meta"><time datetime="2026-12-20">2026.12.20（日）</time><span class="news-tag">年末年始営業</span></div>
       <div class="news-body">
         <p class="news-main">年末年始の営業案内（12/27有馬記念特別営業・12/31〜1/4正月休み）</p>
@@ -667,6 +684,13 @@ try {
     const e = String(it.expiresAt || "");
     return /^\d{4}-\d{2}-\d{2}$/.test(e) && e < todayJstYmd();
   }
+  function linkifyNews(body){
+    return esc(body).replace(/https:\/\/[^\s<]+/g, function(u){
+      var href = u.indexOf("https://buccidai-design.github.io/area55/") === 0 ? u.slice("https://buccidai-design.github.io/area55/".length) || "./" : u;
+      var label = href === "app.html" ? "公式アプリを開く" : u;
+      return '<a href="' + href + '">' + label + '</a>';
+    });
+  }
   function renderNewsList(items){
     const ul = document.getElementById("latestNewsList");
     if (!ul || !Array.isArray(items)) return;
@@ -681,7 +705,7 @@ try {
         (it.tag ? '<span class="news-tag">' + esc(it.tag) + '</span>' : '') + '</div>' +
         '<div class="news-body">' +
           '<p class="news-main">' + esc(it.title||"") + '</p>' +
-          (it.body ? '<p class="news-sub" style="white-space:pre-line">' + esc(it.body) + '</p>' : '') +
+          (it.body ? '<p class="news-sub" style="white-space:pre-line">' + linkifyNews(it.body) + '</p>' : '') +
         '</div>' +
       '</li>'
     ).join("");
