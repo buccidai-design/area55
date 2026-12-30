@@ -24,6 +24,9 @@
     <span class="badge hidden" id="demoBadge">デモ（架空データ）</span>
     <span class="grow"></span>
     <span id="syncState" class="muted" style="color:#d1d5db">準備中</span>
+    <button type="button" class="btn" id="voiceOnBtn">音声をオンにする</button>
+    <button type="button" class="btn" id="voiceToggle">音声オン</button>
+    <button type="button" class="btn" id="voiceTest">音声テスト</button>
     <a href="lunch.html" id="lunchLink" style="color:#fff">スタッフアプリ</a>
   </header>
   <nav class="nav noprint" id="nav">
@@ -42,7 +45,14 @@
     <div class="panel">
       <p class="warnbox">QR注文は、スタッフがこの画面で席を「来店」にしたあとだけ使えます。会計すると来店トークンは無効になります。プリンター・キャッシュドロア・カード端末とはつながりません。</p>
       <div class="seats" id="seatGrid"></div>
-      <div class="card" id="seatDetail"><p class="muted">席を選んで「来店」を押してください。夜の席は T1・T2・BOX・C1〜C6 です（T3なし）。ランチの T3 売上は分析にだけ入ります。</p></div>
+      <div class="acts" style="padding:0 10px">
+        <button type="button" class="btn" id="togetherBtn">一緒にする</button>
+        <button type="button" class="btn" id="unlinkBtn">一緒を外す</button>
+        <button type="button" class="btn primary" id="takeoutBtn">テイクアウト</button>
+      </div>
+      <p class="note" id="togetherHint" style="padding:0 10px">一緒にできるのはテーブル1とテーブル2だけです。テイクアウトは席を使いません。</p>
+      <div id="takeoutList" class="panel"></div>
+      <div class="card" id="seatDetail"><p class="muted">席を選んで「来店」を押してください。夜の席は T1・T2・T3・BOX・C1〜C6 です。T3は最大6名です。</p></div>
     </div>
   </section>
 
@@ -96,6 +106,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="js/pos-menu-data.js"></script>
 <script src="js/pos-core.js"></script>
+<script src="js/pos-voice.js"></script>
 <script>
 const P = window.POS;
 const $ = id => document.getElementById(id);
@@ -111,11 +122,25 @@ let splitIds = [];
 let view = "seats";
 let tender = "";
 let payMethod = "現金";
+let togetherMode = false;
+let togetherPick = [];
 
 function unlocked(){ return sessionStorage.getItem("area55-pos-ok") === "1" || P.DEMO; }
 function setSync(t){ $("syncState").textContent = t; }
-function bill(){ return seatId ? (day.bills[seatId] || null) : null; }
+function hostId(id){ return P.hostSeat(day, id || seatId); }
+function bill(){ const id = hostId(seatId); return id ? (day.bills[id] || null) : null; }
 function visit(){ return seatId ? (day.visits[seatId] || null) : null; }
+function seatTitle(id){
+  if (day.linkT12 && (id === "T1" || id === "T2")) return "テーブル1＋テーブル2";
+  const s = P.seatById(id);
+  return s ? s.label : id;
+}
+function partyPeople(){
+  if (day.linkT12 && (seatId === "T1" || seatId === "T2")) {
+    return ((day.visits.T1 && day.visits.T1.people) || 0) + ((day.visits.T2 && day.visits.T2.people) || 0);
+  }
+  return (visit() && visit().people) || 1;
+}
 
 async function persist(){
   await P.saveDay(day);
@@ -142,6 +167,7 @@ async function reload(){
   } catch (e) {
     setSync("QR受信を確認できません");
   }
+  if (window.POSVoice) POSVoice.observe(day, day.calls);
   render();
 }
 
@@ -149,6 +175,98 @@ function showView(name){
   view = name;
   document.querySelectorAll(".view").forEach(el => el.classList.toggle("on", el.id === "view-" + name));
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.view === name));
+  render();
+}
+
+function renderTakeouts(){
+  const box = $("takeoutList");
+  if (!box) return;
+  const open = Object.keys(day.visits || {}).filter(id => P.isTakeoutId(id) && day.visits[id] && day.visits[id].status === "open");
+  box.innerHTML = open.length ? open.map(id => "<button type='button' class='btn' data-to='" + id + "'>" + P.seatById(id).label + (seatId === id ? " ・選択中" : "") + "</button>").join(" ") : "<p class='muted'>開いているテイクアウトはありません</p>";
+  box.querySelectorAll("[data-to]").forEach(b => b.onclick = () => { seatId = b.dataset.to; showView("reg"); });
+}
+
+async function openTakeout(){
+  const n = day.takeoutSeq || 1;
+  const id = "TO" + n;
+  day.takeoutSeq = n + 1;
+  day.visits[id] = { visitId: P.uid("visit"), token: "", people: 1, openedAt: Date.now(), status: "open", takeout: true, label: "テイクアウト" + n };
+  day.bills[id] = { visitId: day.visits[id].visitId, seat: id, people: 1, lines: [], discount: { type: "none", value: 0 }, takeout: true };
+  P.seatById(id).label = "テイクアウト" + n;
+  seatId = id;
+  await persist();
+  showView("reg");
+}
+
+async function joinTables(){
+  if (!togetherMode) {
+    togetherMode = true;
+    togetherPick = [];
+    $("togetherHint").textContent = "テーブル1とテーブル2を押してから、「一緒を決定」を押してください。";
+    render();
+    return;
+  }
+  if (!(togetherPick.includes("T1") && togetherPick.includes("T2"))) {
+    $("togetherHint").textContent = "テーブル1とテーブル2の両方を選んでください。";
+    return;
+  }
+  const v1 = day.visits.T1, v2 = day.visits.T2;
+  if (!v1 || v1.status !== "open" || !v2 || v2.status !== "open") {
+    $("togetherHint").textContent = "一緒にする前に、テーブル1とテーブル2の両方を来店にしてください。";
+    return;
+  }
+  const b1 = day.bills.T1 || { lines: [], discount: { type: "none", value: 0 } };
+  const b2 = day.bills.T2 || { lines: [], discount: { type: "none", value: 0 } };
+  b1.lines = (b1.lines || []).concat(b2.lines || []);
+  b2.lines = [];
+  day.bills.T1 = b1;
+  day.bills.T2 = b2;
+  day.linkT12 = true;
+  togetherMode = false;
+  togetherPick = [];
+  seatId = "T1";
+  $("togetherHint").textContent = "テーブル1とテーブル2を一緒にしました。会計は1つの伝票です。合計人数の上限は10名です。";
+  await persist();
+  render();
+}
+
+function separateTables(){
+  if (togetherMode) {
+    togetherMode = false;
+    togetherPick = [];
+    $("togetherHint").textContent = "一緒にするのをやめました。";
+    render();
+    return;
+  }
+  if (!day.linkT12) {
+    $("togetherHint").textContent = "いま一緒になっている席はありません。";
+    return;
+  }
+  const shared = day.bills.T1;
+  const items = shared ? P.unpaidLines(shared) : [];
+  if (!items.length) {
+    day.linkT12 = false;
+    persist().then(render);
+    $("togetherHint").textContent = "一緒を外しました。";
+    return;
+  }
+  openModal("<h3>一緒を外す</h3><p>伝票に品が残っています。品をどちらに残すか選んでください。品は消えず、二重にもなりません。</p>"
+    + "<div class='acts'><button class='btn primary' id='keepT1'>テーブル1に残す</button><button class='btn primary' id='keepT2'>テーブル2に残す</button><button class='btn' id='keepNo'>やめる</button></div>");
+  $("keepNo").onclick = closeModal;
+  $("keepT1").onclick = () => finishSeparate("T1");
+  $("keepT2").onclick = () => finishSeparate("T2");
+}
+
+async function finishSeparate(keep){
+  const shared = day.bills.T1 || { lines: [], discount: { type: "none", value: 0 } };
+  if (keep === "T2") {
+    day.bills.T2 = { visitId: (day.visits.T2 && day.visits.T2.visitId) || "", seat: "T2", people: (day.visits.T2 && day.visits.T2.people) || 1, lines: shared.lines || [], discount: shared.discount || { type: "none", value: 0 } };
+    day.bills.T1 = { visitId: (day.visits.T1 && day.visits.T1.visitId) || "", seat: "T1", people: (day.visits.T1 && day.visits.T1.people) || 1, lines: [], discount: { type: "none", value: 0 } };
+  }
+  day.linkT12 = false;
+  closeModal();
+  await persist();
+  $("togetherHint").textContent = "一緒を外しました。残っていた品は" + (keep === "T2" ? "テーブル2" : "テーブル1") + "の伝票にあります。";
   render();
 }
 
@@ -161,17 +279,31 @@ function renderSeats(){
     const open = v && v.status === "open";
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "seat" + (open ? " open" : "") + ((b && P.unpaidLines(b).length) ? " busy" : "") + (seatId === s.id ? " on" : "");
-    btn.innerHTML = s.short + "<small>" + s.label + " ・最大" + s.max + "名</small><small>" + (open ? ("来店 " + (v.people||1) + "名") : "空席") + "</small>";
-    btn.onclick = () => { seatId = s.id; render(); };
+    const hostBill = day.bills[P.hostSeat(day, s.id)];
+    const joined = day.linkT12 && (s.id === "T1" || s.id === "T2");
+    btn.className = "seat" + (open ? " open" : "") + ((hostBill && P.unpaidLines(hostBill).length) ? " busy" : "") + (seatId === s.id ? " on" : "");
+    btn.innerHTML = s.short + "<small>" + s.label + " ・最大" + s.max + "名</small><small>" + (joined ? "一緒" : (open ? ("来店 " + (v.people||1) + "名") : "空席")) + "</small>";
+    btn.onclick = () => {
+      if (togetherMode) {
+        if (s.id !== "T1" && s.id !== "T2") { $("togetherHint").textContent = "一緒にできるのはテーブル1とテーブル2だけです。"; return; }
+        if (togetherPick.includes(s.id)) togetherPick = togetherPick.filter(x => x !== s.id);
+        else togetherPick.push(s.id);
+        render();
+        return;
+      }
+      seatId = s.id; render();
+    };
     box.appendChild(btn);
   });
+  renderTakeouts();
+  $("togetherBtn").classList.toggle("on", togetherMode);
+  $("togetherBtn").textContent = togetherMode ? "一緒を決定" : "一緒にする";
   const d = $("seatDetail");
   if (!seatId) { d.innerHTML = "<p class='muted'>席を選んでください。</p>"; return; }
   const s = P.seatById(seatId);
   const v = visit();
   const open = v && v.status === "open";
-  d.innerHTML = "<div class='row'><b>" + s.label + "</b><span>" + (open ? "来店中" : "空席") + "</span></div>"
+  d.innerHTML = "<div class='row'><b>" + seatTitle(seatId) + "</b><span>" + (open ? "来店中" : "空席") + "</span></div>"
     + "<p class='muted'>人数</p><div class='qty'><button type='button' id='pplMinus'>−</button><b id='pplNum'>" + ((v && v.people) || 1) + "</b><button type='button' id='pplPlus'>＋</button></div>"
     + "<div class='acts'>"
     + (open ? "<button type='button' class='btn' id='openReg'>この席の伝票を開く</button><button type='button' class='btn danger' id='closeSeat'>会計せず閉じる</button>"
@@ -189,7 +321,9 @@ function changePeople(delta){
   if (!seatId) return;
   const s = P.seatById(seatId);
   const v = day.visits[seatId] || { people: 1 };
-  v.people = Math.max(1, Math.min(s.max, (v.people || 1) + delta));
+  const cap = (day.linkT12 && (seatId === "T1" || seatId === "T2")) ? 10 : s.max;
+  const other = (day.linkT12 && seatId === "T1") ? ((day.visits.T2 && day.visits.T2.people) || 0) : (day.linkT12 && seatId === "T2" ? ((day.visits.T1 && day.visits.T1.people) || 0) : 0);
+  v.people = Math.max(1, Math.min(cap - other, (v.people || 1) + delta));
   if (v.status === "open") {
     day.visits[seatId] = v;
     if (day.bills[seatId]) day.bills[seatId].people = v.people;
@@ -215,7 +349,13 @@ async function arrive(){
 async function closeSeat(){
   if (!seatId) return;
   if (bill() && P.unpaidLines(bill()).length) { alert("未会計の品があります。先に会計するか取消してください。"); return; }
-  day.visits[seatId] = { status: "closed", token: "", visitId: "", people: 0, closedAt: Date.now() };
+  if (day.linkT12 && (seatId === "T1" || seatId === "T2")) {
+    day.visits.T1 = { status: "closed", token: "", visitId: "", people: 0, closedAt: Date.now() };
+    day.visits.T2 = { status: "closed", token: "", visitId: "", people: 0, closedAt: Date.now() };
+    day.linkT12 = false;
+  } else {
+    day.visits[seatId] = { status: "closed", token: "", visitId: "", people: 0, closedAt: Date.now() };
+  }
   await persist();
   render();
 }
@@ -283,9 +423,9 @@ function renderNav(box){
 
 function renderReg(){
   const s = seatId ? P.seatById(seatId) : null;
-  $("billTitle").textContent = s ? (s.label + " の伝票") : "伝票";
+  $("billTitle").textContent = seatId ? (seatTitle(seatId) + " の伝票") : "伝票";
   const v = visit();
-  $("billMeta").textContent = !s ? "席画面で来店してください" : ((v && v.status === "open") ? ((v.people||1) + "名 ・ 来店中") : "まだ来店していません");
+  $("billMeta").textContent = !seatId ? "席画面で来店するか、テイクアウトを開いてください" : ((v && v.status === "open") ? (partyPeople() + "名 ・ 来店中") : "まだ来店していません");
   const lines = $("billLines");
   lines.innerHTML = "";
   const b = bill();
@@ -335,8 +475,8 @@ async function addItem(it){
   const b = day.bills[seatId];
   const exist = b.lines.find(ln => !ln.cancelled && !ln.paidCheckoutId && ln.itemId === it.id);
   if (exist) exist.qty += 1;
-  else b.lines.push({ id: P.uid("ln"), itemId: it.id, name: it.name, qty: 1, unitPrice: it.price, taxMode: it.taxMode || "included", taxRate: it.taxRate || 0.1, channel: it.channel || "night" });
-  day.queue.push({ id: P.uid("q"), seat: seatId, visitId: visit().visitId, items: [{ name: it.name, qty: 1 }], status: "accepted", source: "staff", createdAt: Date.now() });
+  else b.lines.push({ id: P.uid("ln"), itemId: it.id, name: it.name, qty: 1, unitPrice: it.price, taxMode: "included", taxRate: P.taxRateFor(it, !!(visit() && visit().takeout)), channel: it.channel || "night" });
+  day.queue.push({ id: P.uid("q"), seat: seatId, visitId: visit().visitId, items: [{ name: it.name, qty: 1 }], status: "accepted", source: P.isTakeoutId(seatId) ? "takeout" : "staff", createdAt: Date.now() });
   await persist();
   render();
 }
@@ -464,8 +604,9 @@ async function finishPay(split, total){
     receiptNo: day.receiptSeq++,
     at: Date.now(),
     seat: seatId,
-    seatLabel: P.seatById(seatId).label,
-    people: visit().people || 1,
+    seatLabel: (visit() && visit().label) || seatTitle(seatId),
+    people: partyPeople(),
+    takeout: !!(visit() && visit().takeout),
     lines: P.clone(lines),
     subtotal: P.billSubtotal({ lines }),
     discount: split ? 0 : P.discountValue(b),
@@ -481,7 +622,13 @@ async function finishPay(split, total){
   day.checkouts.push(rec);
   const remain = P.unpaidLines(b);
   if (!remain.length) {
-    day.visits[seatId] = { status: "closed", token: "", visitId: "", people: 0, closedAt: Date.now() };
+    if (day.linkT12 && (seatId === "T1" || seatId === "T2")) {
+      day.visits.T1 = { status: "closed", token: "", visitId: "", people: 0, closedAt: Date.now() };
+      day.visits.T2 = { status: "closed", token: "", visitId: "", people: 0, closedAt: Date.now() };
+      day.linkT12 = false;
+    } else {
+      day.visits[seatId] = { status: "closed", token: "", visitId: "", people: 0, closedAt: Date.now() };
+    }
   }
   await persist();
   closeModal();
@@ -528,16 +675,17 @@ async function acceptQr(id){
   const q = day.queue.find(x => x.id === id);
   if (!q) return;
   const v = day.visits[q.seat];
-  if (!v || v.status !== "open" || v.visitId !== q.visitId || v.token !== q.token) {
+  if (P.isTakeoutId(q.seat) || !v || v.status !== "open" || v.visitId !== q.visitId || v.token !== q.token) {
     q.status = "rejected";
     await P.markInbox(P.jstToday(), id, "rejected");
     await persist(); render();
     alert("来店が終わっているか、トークンが違うので受け付けできません。");
     return;
   }
-  const b = day.bills[q.seat];
+  const b = day.bills[P.hostSeat(day, q.seat)];
   (q.items || []).forEach(it => {
-    b.lines.push({ id: P.uid("ln"), itemId: it.itemId || "", name: it.name, qty: it.qty, unitPrice: it.unitPrice, taxMode: "included", taxRate: 0.1, channel: "night", fromQr: true });
+    const menuItem = (menu.items || []).find(x => x.id === it.itemId) || { name: it.name, top: "food" };
+    b.lines.push({ id: P.uid("ln"), itemId: it.itemId || "", name: it.name, qty: it.qty, unitPrice: it.unitPrice, taxMode: "included", taxRate: P.taxRateFor(menuItem, false), channel: "night", fromQr: true });
   });
   q.status = "accepted";
   await P.markInbox(P.jstToday(), id, "accepted");
@@ -556,7 +704,7 @@ async function rejectQr(id){
 function renderHist(){
   const rows = (day.checkouts || []).slice().reverse();
   $("histPanel").innerHTML = "<h2>会計履歴</h2><p class='note'>返品／取消すると売上と現金予定から外れます。ランチアプリの会計はここでは取り消しません。</p>"
-    + (rows.map(c => "<div class='card'><div class='row'><b>No." + c.receiptNo + " " + c.seatLabel + "</b><span>" + P.yen(c.total) + "円</span></div>"
+    + (rows.map(c => "<div class='card'><div class='row'><b>No." + c.receiptNo + " " + c.seatLabel + (c.takeout ? " ・テイクアウト" : "") + "</b><span>" + P.yen(c.total) + "円</span></div>"
       + "<div class='muted'>" + new Date(c.at).toLocaleString("ja-JP") + "　" + ((c.pays||[]).map(p => p.method).join(",")) + (c.voided ? "　取消済み" : "") + "</div>"
       + "<div>" + (c.lines||[]).map(ln => ln.name + "×" + ln.qty).join("、") + "</div>"
       + "<div class='acts'><button class='btn' data-pr='" + c.id + "'>レシート</button><button class='btn' data-ry='" + c.id + "'>領収書</button>"
@@ -656,7 +804,7 @@ async function renderSales(){
   (posDay.checkouts || []).filter(c => !c.voided).forEach(c => (c.pays || []).forEach(p => { byPay[p.method] = (byPay[p.method] || 0) + p.amount; }));
   $("salesPanel").innerHTML = "<h2>売上分析</h2>"
     + "<p>日付 <input type='date' id='salesDay' value='" + dayKey + "'> <button class='btn' id='salesReload'>表示</button> <button class='btn' id='salesCsv'>CSV出力</button></p>"
-    + "<p class='note'>ランチは既存アプリの会計済み注文を自動で足します。同じ売上をレジで打ち直さないでください。16:00のランチ集計データはそのまま残します。</p>"
+    + "<p class='note'>ランチは既存アプリの会計済み注文を自動で足します。同じ売上をレジで打ち直さないでください。16:00のランチ集計データはそのまま残します。テイクアウトは区分「テイクアウト」で出ます。持ち帰りは請求額をメニュー価格のままにし、料理とソフトドリンクは内税8%、酒類は内税10%として税額だけ分けます。</p>"
     + "<div class='card'>売上合計 " + P.yen(sales) + "円　ランチ " + P.yen(lunchTotal) + "円　夜レジ " + P.yen(posTotal) + "円<br>客数 " + guests + "名　客単価 " + P.yen(guests ? Math.round(sales / guests) : 0) + "円</div>"
     + "<h3>支払い方法別</h3>" + Object.keys(byPay).map(k => "<div class='row'><span>" + k + "</span><b>" + P.yen(byPay[k]) + "円</b></div>").join("")
     + "<h3>商品別</h3><table><tr><th>商品</th><th>出数</th><th>売上</th></tr>" + Object.keys(byItem).sort().map(n => "<tr><td>" + n + "</td><td>" + byItem[n].qty + "</td><td>" + P.yen(byItem[n].amount) + "</td></tr>").join("") + "</table>"
@@ -667,6 +815,7 @@ async function renderSales(){
   $("salesCsv").onclick = () => {
     const csv = [["日付","区分","商品","数量","金額","支払","席"]];
     rows.forEach(r => csv.push([dayKey, r.channel, r.name, r.qty, r.amount, r.pay, r.seat]));
+    // テイクアウトは区分列で分かる
     P.downloadCsv("area55-sales-" + dayKey + ".csv", csv);
   };
 }
@@ -759,6 +908,17 @@ function boot(){
   $("discBtn").onclick = discountModal;
   $("splitBtn").onclick = splitModal;
   $("payBtn").onclick = () => payModal(false);
+  $("togetherBtn").onclick = joinTables;
+  $("unlinkBtn").onclick = separateTables;
+  $("takeoutBtn").onclick = openTakeout;
+  function syncVoiceUi(){
+    $("voiceToggle").textContent = POSVoice.isEnabled() ? "音声オン" : "音声オフ";
+    $("voiceOnBtn").style.display = POSVoice.isUnlocked() ? "none" : "";
+  }
+  $("voiceOnBtn").onclick = async () => { await POSVoice.unlock(); syncVoiceUi(); };
+  $("voiceToggle").onclick = () => { POSVoice.setEnabled(!POSVoice.isEnabled()); syncVoiceUi(); };
+  $("voiceTest").onclick = async () => { await POSVoice.test(); syncVoiceUi(); };
+  syncVoiceUi();
   $("phoneBill").onclick = () => { $("regLayout").className = "reg phone-bill"; };
   $("phoneGoods").onclick = () => { $("regLayout").className = "reg phone-goods"; };
   $("modal").addEventListener("click", ev => { if (ev.target.id === "modal") closeModal(); });

@@ -23,6 +23,8 @@ service cloud.firestore {
     }
 
     // お客様が見る席の公開状態。個人情報は置かない。
+    // POSのテーブル3は posQrPublic/T3 と posDays だけを使う。ランチアプリの lunchDays / lunchSeatStatus の T3 とは別文書。
+    // テイクアウトは席QRを出さないので、posQrPublic には書かない。
     match /posQrPublic/{seat} {
       allow read: if true;
       allow write: if true;

@@ -6,6 +6,7 @@
   const SEATS = [
     { id: "T1", label: "テーブル1", short: "T1", max: 5 },
     { id: "T2", label: "テーブル2", short: "T2", max: 5 },
+    { id: "T3", label: "テーブル3", short: "T3", max: 6 },
     { id: "BOX", label: "ボックス席", short: "BOX", max: 7 },
     { id: "C1", label: "カウンター1", short: "C1", max: 2 },
     { id: "C2", label: "カウンター2", short: "C2", max: 2 },
@@ -40,7 +41,30 @@
     return Array.from(a, b => b.toString(16).padStart(2, "0")).join("");
   }
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
-  function seatById(id) { return SEATS.find(s => s.id === id) || null; }
+  function seatById(id) {
+    const seat = SEATS.find(s => s.id === id);
+    if (seat) return seat;
+    if (String(id || "").indexOf("TO") === 0) return { id: id, label: id.replace("TO", "テイクアウト"), short: id, max: 20, takeout: true };
+    return null;
+  }
+  function isTakeoutId(id) { return String(id || "").indexOf("TO") === 0; }
+  function hostSeat(dayDoc, id) {
+    if (dayDoc && dayDoc.linkT12 && (id === "T1" || id === "T2")) return "T1";
+    return id;
+  }
+  function isAlcoholItem(item) {
+    if (!item) return false;
+    if (item.categoryId === "c17" || item.name === "ソフトドリンク" || item.name === "ウーロン茶" || item.name === "アサヒドライゼロ(ノンアルコールビール)") return false;
+    if (item.top === "drink") return true;
+    if (item.channel === "lunch" && ["スーパードライ","ハートランド","ニッカハイボール","カナディアンクラブ","グランダッド"].indexOf(item.name) >= 0) return true;
+    if (item.top === "happy") return true;
+    if (item.top === "course") return true;
+    return false;
+  }
+  function taxRateFor(item, takeout) {
+    if (!takeout) return 0.10;
+    return isAlcoholItem(item) ? 0.10 : 0.08;
+  }
 
   function emptyDay(day) {
     return {
@@ -54,6 +78,8 @@
       openingCash: 0,
       close: null,
       receiptSeq: 1,
+      takeoutSeq: 1,
+      linkT12: false,
       updatedAt: Date.now()
     };
   }
@@ -245,7 +271,7 @@
         if (ln.cancelled) return;
         rows.push({
           source: "pos",
-          channel: "夜",
+          channel: c.takeout ? "テイクアウト" : "夜",
           at: c.at,
           seat: c.seat,
           people: c.people || 0,
@@ -295,7 +321,7 @@
         st.day = emptyDay(day);
         demoSave(st);
       }
-      return clone(st.day);
+      return Object.assign(emptyDay(day), clone(st.day));
     }
     await initFirebase();
     const snap = await db.collection("posDays").doc(day).get();
@@ -341,21 +367,29 @@
 
   function publicFromBill(dayDoc, seatId) {
     const visit = (dayDoc.visits || {})[seatId];
-    const bill = (dayDoc.bills || {})[seatId];
+    const host = hostSeat(dayDoc, seatId);
+    const bill = (dayDoc.bills || {})[host];
     const seat = seatById(seatId);
     if (!visit || visit.status !== "open") {
       return { open: false, token: "", visitId: "", seat: seatId, seatLabel: seat ? seat.label : seatId, lines: [], pending: [], total: 0, updatedAt: Date.now() };
     }
+    const linked = dayDoc.linkT12 && (seatId === "T1" || seatId === "T2");
     const lines = unpaidLines(bill || { lines: [] }).map(ln => ({ name: ln.name, qty: ln.qty, unitPrice: ln.unitPrice, amount: lineAmount(ln) }));
-    const pending = (dayDoc.queue || []).filter(q => q.seat === seatId && q.visitId === visit.visitId && q.status === "pending")
-      .map(q => ({ id: q.id, items: (q.items || []).map(it => ({ name: it.name, qty: it.qty })), status: q.status, createdAt: q.createdAt }));
+    const pending = (dayDoc.queue || []).filter(q => {
+      if (q.status !== "pending") return false;
+      if (linked) return q.seat === "T1" || q.seat === "T2";
+      return q.seat === seatId && q.visitId === visit.visitId;
+    }).map(q => ({ id: q.id, items: (q.items || []).map(it => ({ name: it.name, qty: it.qty })), status: q.status, createdAt: q.createdAt }));
+    const people = linked
+      ? (((dayDoc.visits.T1 && dayDoc.visits.T1.people) || 0) + ((dayDoc.visits.T2 && dayDoc.visits.T2.people) || 0))
+      : (visit.people || 1);
     return {
       open: true,
       token: visit.token,
       visitId: visit.visitId,
       seat: seatId,
-      seatLabel: seat ? seat.label : seatId,
-      people: visit.people || 1,
+      seatLabel: linked ? "テーブル1＋テーブル2" : (seat ? seat.label : seatId),
+      people: people,
       lines: lines,
       pending: pending,
       total: bill ? billTotal(Object.assign({}, bill, { lines: unpaidLines(bill) })) : 0,
@@ -514,7 +548,7 @@
 
   global.POS = {
     DEMO, STAFF_PIN, TAX_RATE, SEATS, PAYS, FIREBASE, TOPS,
-    jstToday, yen, uid, token, clone, seatById, emptyDay, defaultMenu,
+    jstToday, yen, uid, token, clone, seatById, isTakeoutId, hostSeat, isAlcoholItem, taxRateFor, emptyDay, defaultMenu,
     lineAmount, lineTax, billSubtotal, billTax, discountValue, billTotal, unpaidLines, ensureMenuNav, subsFor,
     seedDemo, initFirebase, readLunchDay, lunchSalesRows, posSalesRows,
     loadMenu, saveMenu, loadDay, saveDay, publishQr, readQr, publicFromBill, syncPublicSeats,

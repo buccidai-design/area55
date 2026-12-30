@@ -69,7 +69,7 @@ async function refresh(){
   menu = await P.loadMenu();
   pub = await P.readQr(seatId);
   const seat = P.seatById(seatId);
-  $("seatLine").textContent = seat.label + (pub.open ? " ・ ご注文いただけます" : " ・ 準備中");
+  $("seatLine").textContent = (pub.seatLabel || seat.label) + (pub.open ? " ・ ご注文いただけます" : " ・ 準備中");
   if (!pub.open || !pub.token) {
     $("main").classList.add("hidden");
     $("closed").classList.remove("hidden");
