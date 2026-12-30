@@ -5,127 +5,169 @@ window.POS_MENU_DEFAULT = {
       "id": "c01",
       "name": "コース",
       "hidden": false,
-      "sort": 0
+      "sort": 0,
+      "top": "course",
+      "sourceName": "コース"
     },
     {
       "id": "c02",
       "name": "エリア55の飲み放題",
       "hidden": false,
-      "sort": 1
+      "sort": 1,
+      "top": "course",
+      "sourceName": "エリア55の飲み放題"
     },
     {
       "id": "c03",
       "name": "エリア55オススメ料理",
       "hidden": false,
-      "sort": 2
+      "sort": 2,
+      "top": "food",
+      "sourceName": "エリア55オススメ料理"
     },
     {
       "id": "c04",
       "name": "三品選べるセット",
       "hidden": false,
-      "sort": 3
+      "sort": 3,
+      "top": "food",
+      "sourceName": "三品選べるセット"
     },
     {
       "id": "c05",
       "name": "酒の肴",
       "hidden": false,
-      "sort": 4
+      "sort": 4,
+      "top": "food",
+      "sourceName": "酒の肴"
     },
     {
       "id": "c06",
       "name": "エリア55名物のたこ焼き",
       "hidden": false,
-      "sort": 5
+      "sort": 5,
+      "top": "food",
+      "sourceName": "エリア55名物のたこ焼き"
     },
     {
       "id": "c07",
       "name": "一品もん",
       "hidden": false,
-      "sort": 6
+      "sort": 6,
+      "top": "food",
+      "sourceName": "一品もん"
     },
     {
       "id": "c08",
       "name": "揚げもん",
       "hidden": false,
-      "sort": 7
+      "sort": 7,
+      "top": "food",
+      "sourceName": "揚げもん"
     },
     {
       "id": "c09",
       "name": "麺と米",
       "hidden": false,
-      "sort": 8
+      "sort": 8,
+      "top": "food",
+      "sourceName": "麺と米"
     },
     {
       "id": "c10",
       "name": "おうちごはん",
       "hidden": false,
-      "sort": 9
+      "sort": 9,
+      "top": "food",
+      "sourceName": "おうちごはん"
     },
     {
       "id": "c11",
       "name": "ビール",
       "hidden": false,
-      "sort": 10
+      "sort": 10,
+      "top": "drink",
+      "sourceName": "ビール"
     },
     {
       "id": "c12",
       "name": "ウイスキー",
       "hidden": false,
-      "sort": 11
+      "sort": 11,
+      "top": "drink",
+      "sourceName": "ウイスキー"
     },
     {
       "id": "c13",
       "name": "果実酒",
       "hidden": false,
-      "sort": 12
+      "sort": 12,
+      "top": "drink",
+      "sourceName": "果実酒"
     },
     {
       "id": "c14",
       "name": "焼酎",
       "hidden": false,
-      "sort": 13
+      "sort": 13,
+      "top": "drink",
+      "sourceName": "焼酎"
     },
     {
       "id": "c15",
       "name": "カクテル",
       "hidden": false,
-      "sort": 14
+      "sort": 14,
+      "top": "drink",
+      "sourceName": "カクテル"
     },
     {
       "id": "c16",
       "name": "日本酒",
       "hidden": false,
-      "sort": 15
+      "sort": 15,
+      "top": "drink",
+      "sourceName": "日本酒"
     },
     {
       "id": "c17",
       "name": "ソフトドリンク",
       "hidden": false,
-      "sort": 16
+      "sort": 16,
+      "top": "drink",
+      "sourceName": "ソフトドリンク"
     },
     {
       "id": "c18",
       "name": "期間限定（HOWDY HAPPY HOUR・季節限定）",
       "hidden": false,
-      "sort": 17
+      "sort": 17,
+      "top": "happy",
+      "sourceName": "期間限定（HOWDY HAPPY HOUR・季節限定）"
     },
     {
       "id": "c19",
       "name": "ランチ",
       "hidden": false,
-      "sort": 18
+      "sort": 18,
+      "top": "lunch",
+      "sourceName": "ランチ"
     },
     {
       "id": "c20",
       "name": "ランチ弁当",
       "hidden": false,
-      "sort": 19
+      "sort": 19,
+      "top": "lunch",
+      "sourceName": "ランチ弁当"
     },
     {
       "id": "c21",
       "name": "ランチドリンク",
       "hidden": false,
-      "sort": 20
+      "sort": 20,
+      "top": "lunch",
+      "sourceName": "ランチドリンク"
     }
   ],
   "items": [
@@ -145,7 +187,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:4400円/税込→税込4400円"
       ],
-      "sort": 0
+      "sort": 0,
+      "top": "course"
     },
     {
       "id": "n002",
@@ -163,7 +206,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:5500円/税込→税込5500円"
       ],
-      "sort": 1
+      "sort": 1,
+      "top": "course"
     },
     {
       "id": "n003",
@@ -183,7 +227,8 @@ window.POS_MENU_DEFAULT = {
         "既知税込:5500円",
         "既知「貸し切りプラン」5,500円（名称が短い）"
       ],
-      "sort": 2
+      "sort": 2,
+      "top": "course"
     },
     {
       "id": "n004",
@@ -202,7 +247,8 @@ window.POS_MENU_DEFAULT = {
         "Google:3300円/税込→税込3300円",
         "既知税込:3300円"
       ],
-      "sort": 3
+      "sort": 3,
+      "top": "course"
     },
     {
       "id": "n005",
@@ -221,7 +267,8 @@ window.POS_MENU_DEFAULT = {
         "Google:4400円/税込→税込4400円",
         "既知税込:4400円"
       ],
-      "sort": 4
+      "sort": 4,
+      "top": "course"
     },
     {
       "id": "n006",
@@ -240,7 +287,8 @@ window.POS_MENU_DEFAULT = {
         "Google:3300円/税込→税込3300円",
         "既知税込:3300円"
       ],
-      "sort": 5
+      "sort": 5,
+      "top": "course"
     },
     {
       "id": "n007",
@@ -259,7 +307,8 @@ window.POS_MENU_DEFAULT = {
         "Google:1100円/税込→税込1100円",
         "既知税込:1100円"
       ],
-      "sort": 6
+      "sort": 6,
+      "top": "course"
     },
     {
       "id": "n008",
@@ -277,7 +326,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:290円/税抜→税込319円"
       ],
-      "sort": 7
+      "sort": 7,
+      "top": "food"
     },
     {
       "id": "n009",
@@ -295,7 +345,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:450円/税抜→税込495円"
       ],
-      "sort": 8
+      "sort": 8,
+      "top": "food"
     },
     {
       "id": "n010",
@@ -313,7 +364,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:600円/税抜→税込660円"
       ],
-      "sort": 9
+      "sort": 9,
+      "top": "food"
     },
     {
       "id": "n011",
@@ -331,7 +383,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 10
+      "sort": 10,
+      "top": "food"
     },
     {
       "id": "n012",
@@ -349,7 +402,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 11
+      "sort": 11,
+      "top": "food"
     },
     {
       "id": "n013",
@@ -367,7 +421,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:450円/税抜→税込495円"
       ],
-      "sort": 12
+      "sort": 12,
+      "top": "food"
     },
     {
       "id": "n014",
@@ -385,7 +440,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:350円/税抜→税込385円"
       ],
-      "sort": 13
+      "sort": 13,
+      "top": "food"
     },
     {
       "id": "n015",
@@ -403,7 +459,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:450円/税抜→税込495円"
       ],
-      "sort": 14
+      "sort": 14,
+      "top": "food"
     },
     {
       "id": "n016",
@@ -421,7 +478,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:390円/税抜→税込429円"
       ],
-      "sort": 15
+      "sort": 15,
+      "top": "food"
     },
     {
       "id": "n017",
@@ -439,7 +497,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:1000円/税抜→税込1100円"
       ],
-      "sort": 16
+      "sort": 16,
+      "top": "food"
     },
     {
       "id": "n018",
@@ -457,7 +516,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:350円/税抜→税込385円"
       ],
-      "sort": 17
+      "sort": 17,
+      "top": "food"
     },
     {
       "id": "n019",
@@ -475,7 +535,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:290円/税抜→税込319円"
       ],
-      "sort": 18
+      "sort": 18,
+      "top": "food"
     },
     {
       "id": "n020",
@@ -493,7 +554,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:390円/税抜→税込429円"
       ],
-      "sort": 19
+      "sort": 19,
+      "top": "food"
     },
     {
       "id": "n021",
@@ -511,7 +573,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:390円/税抜→税込429円"
       ],
-      "sort": 20
+      "sort": 20,
+      "top": "food"
     },
     {
       "id": "n022",
@@ -529,7 +592,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:450円/税抜→税込495円"
       ],
-      "sort": 21
+      "sort": 21,
+      "top": "food"
     },
     {
       "id": "n023",
@@ -547,7 +611,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:350円/税抜→税込385円"
       ],
-      "sort": 22
+      "sort": 22,
+      "top": "food"
     },
     {
       "id": "n024",
@@ -565,7 +630,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:450円/税抜→税込495円"
       ],
-      "sort": 23
+      "sort": 23,
+      "top": "food"
     },
     {
       "id": "n025",
@@ -583,7 +649,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:750円/税抜→税込825円"
       ],
-      "sort": 24
+      "sort": 24,
+      "top": "food"
     },
     {
       "id": "n026",
@@ -601,7 +668,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:1400円/税抜→税込1540円"
       ],
-      "sort": 25
+      "sort": 25,
+      "top": "food"
     },
     {
       "id": "n027",
@@ -619,7 +687,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 26
+      "sort": 26,
+      "top": "food"
     },
     {
       "id": "n028",
@@ -637,7 +706,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 27
+      "sort": 27,
+      "top": "food"
     },
     {
       "id": "n029",
@@ -655,7 +725,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:450円/税抜→税込495円"
       ],
-      "sort": 28
+      "sort": 28,
+      "top": "food"
     },
     {
       "id": "n030",
@@ -673,7 +744,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:450円/税抜→税込495円"
       ],
-      "sort": 29
+      "sort": 29,
+      "top": "food"
     },
     {
       "id": "n031",
@@ -691,7 +763,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:450円/税抜→税込495円"
       ],
-      "sort": 30
+      "sort": 30,
+      "top": "food"
     },
     {
       "id": "n032",
@@ -709,7 +782,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:1700円/税抜→税込1870円"
       ],
-      "sort": 31
+      "sort": 31,
+      "top": "food"
     },
     {
       "id": "n033",
@@ -727,7 +801,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:600円/税抜→税込660円"
       ],
-      "sort": 32
+      "sort": 32,
+      "top": "food"
     },
     {
       "id": "n034",
@@ -745,7 +820,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:400円/税抜→税込440円"
       ],
-      "sort": 33
+      "sort": 33,
+      "top": "food"
     },
     {
       "id": "n035",
@@ -763,7 +839,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:600円/税抜→税込660円"
       ],
-      "sort": 34
+      "sort": 34,
+      "top": "food"
     },
     {
       "id": "n036",
@@ -781,7 +858,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:400円/税抜→税込440円"
       ],
-      "sort": 35
+      "sort": 35,
+      "top": "food"
     },
     {
       "id": "n037",
@@ -799,7 +877,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:600円/税抜→税込660円"
       ],
-      "sort": 36
+      "sort": 36,
+      "top": "food"
     },
     {
       "id": "n038",
@@ -817,7 +896,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:400円/税抜→税込440円"
       ],
-      "sort": 37
+      "sort": 37,
+      "top": "food"
     },
     {
       "id": "n039",
@@ -835,7 +915,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 38
+      "sort": 38,
+      "top": "food"
     },
     {
       "id": "n040",
@@ -853,7 +934,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:600円/税抜→税込660円"
       ],
-      "sort": 39
+      "sort": 39,
+      "top": "food"
     },
     {
       "id": "n041",
@@ -871,7 +953,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:600円/税抜→税込660円"
       ],
-      "sort": 40
+      "sort": 40,
+      "top": "food"
     },
     {
       "id": "n042",
@@ -889,7 +972,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:650円/税抜→税込715円"
       ],
-      "sort": 41
+      "sort": 41,
+      "top": "food"
     },
     {
       "id": "n043",
@@ -907,7 +991,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:390円/税抜→税込429円"
       ],
-      "sort": 42
+      "sort": 42,
+      "top": "food"
     },
     {
       "id": "n044",
@@ -925,7 +1010,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:150円/税抜→税込165円"
       ],
-      "sort": 43
+      "sort": 43,
+      "top": "food"
     },
     {
       "id": "n045",
@@ -943,7 +1029,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 44
+      "sort": 44,
+      "top": "food"
     },
     {
       "id": "n046",
@@ -961,7 +1048,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:300円/税抜→税込330円"
       ],
-      "sort": 45
+      "sort": 45,
+      "top": "food"
     },
     {
       "id": "n047",
@@ -979,7 +1067,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 46
+      "sort": 46,
+      "top": "food"
     },
     {
       "id": "n048",
@@ -997,7 +1086,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:390円/税抜→税込429円"
       ],
-      "sort": 47
+      "sort": 47,
+      "top": "food"
     },
     {
       "id": "n049",
@@ -1015,7 +1105,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:700円/税抜→税込770円"
       ],
-      "sort": 48
+      "sort": 48,
+      "top": "food"
     },
     {
       "id": "n050",
@@ -1033,7 +1124,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:390円/税抜→税込429円"
       ],
-      "sort": 49
+      "sort": 49,
+      "top": "food"
     },
     {
       "id": "n051",
@@ -1051,7 +1143,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:700円/税抜→税込770円"
       ],
-      "sort": 50
+      "sort": 50,
+      "top": "food"
     },
     {
       "id": "n052",
@@ -1069,7 +1162,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:700円/税抜→税込770円"
       ],
-      "sort": 51
+      "sort": 51,
+      "top": "food"
     },
     {
       "id": "n053",
@@ -1087,7 +1181,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:700円/税抜→税込770円"
       ],
-      "sort": 52
+      "sort": 52,
+      "top": "food"
     },
     {
       "id": "n054",
@@ -1105,7 +1200,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:350円/税抜→税込385円"
       ],
-      "sort": 53
+      "sort": 53,
+      "top": "food"
     },
     {
       "id": "n055",
@@ -1123,7 +1219,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 54
+      "sort": 54,
+      "top": "food"
     },
     {
       "id": "n056",
@@ -1141,7 +1238,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:700円/税抜→税込770円"
       ],
-      "sort": 55
+      "sort": 55,
+      "top": "food"
     },
     {
       "id": "n057",
@@ -1159,7 +1257,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:700円/税抜→税込770円"
       ],
-      "sort": 56
+      "sort": 56,
+      "top": "food"
     },
     {
       "id": "n058",
@@ -1177,7 +1276,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:900円/税抜→税込990円"
       ],
-      "sort": 57
+      "sort": 57,
+      "top": "food"
     },
     {
       "id": "n059",
@@ -1195,7 +1295,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:900円/税抜→税込990円"
       ],
-      "sort": 58
+      "sort": 58,
+      "top": "food"
     },
     {
       "id": "n060",
@@ -1213,7 +1314,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:900円/税抜→税込990円"
       ],
-      "sort": 59
+      "sort": 59,
+      "top": "food"
     },
     {
       "id": "n061",
@@ -1231,7 +1333,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:900円/税抜→税込990円"
       ],
-      "sort": 60
+      "sort": 60,
+      "top": "food"
     },
     {
       "id": "n062",
@@ -1249,7 +1352,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:1100円/税抜→税込1210円"
       ],
-      "sort": 61
+      "sort": 61,
+      "top": "food"
     },
     {
       "id": "n063",
@@ -1267,7 +1371,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:900円/税抜→税込990円"
       ],
-      "sort": 62
+      "sort": 62,
+      "top": "food"
     },
     {
       "id": "n064",
@@ -1285,7 +1390,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:900円/税抜→税込990円"
       ],
-      "sort": 63
+      "sort": 63,
+      "top": "food"
     },
     {
       "id": "n065",
@@ -1304,7 +1410,8 @@ window.POS_MENU_DEFAULT = {
         "Google:900円/税抜→税込990円",
         "既知税込:990円"
       ],
-      "sort": 64
+      "sort": 64,
+      "top": "food"
     },
     {
       "id": "n066",
@@ -1322,7 +1429,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:800円/税抜→税込880円"
       ],
-      "sort": 65
+      "sort": 65,
+      "top": "food"
     },
     {
       "id": "n067",
@@ -1340,7 +1448,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:800円/税抜→税込880円"
       ],
-      "sort": 66
+      "sort": 66,
+      "top": "food"
     },
     {
       "id": "n068",
@@ -1358,7 +1467,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:800円/税抜→税込880円"
       ],
-      "sort": 67
+      "sort": 67,
+      "top": "food"
     },
     {
       "id": "n069",
@@ -1376,7 +1486,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:800円/税抜→税込880円"
       ],
-      "sort": 68
+      "sort": 68,
+      "top": "food"
     },
     {
       "id": "n070",
@@ -1394,7 +1505,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:800円/税抜→税込880円"
       ],
-      "sort": 69
+      "sort": 69,
+      "top": "food"
     },
     {
       "id": "n071",
@@ -1412,7 +1524,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:1300円/税抜→税込1430円"
       ],
-      "sort": 70
+      "sort": 70,
+      "top": "food"
     },
     {
       "id": "n072",
@@ -1430,7 +1543,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:1300円/税抜→税込1430円"
       ],
-      "sort": 71
+      "sort": 71,
+      "top": "food"
     },
     {
       "id": "n073",
@@ -1448,7 +1562,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:1300円/税抜→税込1430円"
       ],
-      "sort": 72
+      "sort": 72,
+      "top": "food"
     },
     {
       "id": "n074",
@@ -1467,7 +1582,8 @@ window.POS_MENU_DEFAULT = {
         "Google:700円/税抜→税込770円",
         "ランチアプリ名「スーパードライ」770円（一致）"
       ],
-      "sort": 73
+      "sort": 73,
+      "top": "drink"
     },
     {
       "id": "n075",
@@ -1486,7 +1602,8 @@ window.POS_MENU_DEFAULT = {
         "Google:700円/税抜→税込770円",
         "ランチアプリ名「ハートランド」770円（一致）"
       ],
-      "sort": 74
+      "sort": 74,
+      "top": "drink"
     },
     {
       "id": "n076",
@@ -1504,7 +1621,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 75
+      "sort": 75,
+      "top": "drink"
     },
     {
       "id": "n077",
@@ -1522,7 +1640,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:450円/税抜→税込495円"
       ],
-      "sort": 76
+      "sort": 76,
+      "top": "drink"
     },
     {
       "id": "n078",
@@ -1540,7 +1659,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:800円/税抜→税込880円"
       ],
-      "sort": 77
+      "sort": 77,
+      "top": "drink"
     },
     {
       "id": "n079",
@@ -1558,7 +1678,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:650円/税抜→税込715円"
       ],
-      "sort": 78
+      "sort": 78,
+      "top": "drink"
     },
     {
       "id": "n080",
@@ -1576,7 +1697,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:650円/税抜→税込715円"
       ],
-      "sort": 79
+      "sort": 79,
+      "top": "drink"
     },
     {
       "id": "n081",
@@ -1594,7 +1716,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:650円/税抜→税込715円"
       ],
-      "sort": 80
+      "sort": 80,
+      "top": "drink"
     },
     {
       "id": "n082",
@@ -1612,7 +1735,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:1000円/税抜→税込1100円"
       ],
-      "sort": 81
+      "sort": 81,
+      "top": "drink"
     },
     {
       "id": "n083",
@@ -1630,7 +1754,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:800円/税抜→税込880円"
       ],
-      "sort": 82
+      "sort": 82,
+      "top": "drink"
     },
     {
       "id": "n084",
@@ -1649,7 +1774,8 @@ window.POS_MENU_DEFAULT = {
         "Google:800円/税抜→税込880円",
         "ランチアプリ名「グランダッド」880円（一致）"
       ],
-      "sort": 83
+      "sort": 83,
+      "top": "drink"
     },
     {
       "id": "n085",
@@ -1667,7 +1793,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:600円/税抜→税込660円"
       ],
-      "sort": 84
+      "sort": 84,
+      "top": "drink"
     },
     {
       "id": "n086",
@@ -1685,7 +1812,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:600円/税抜→税込660円"
       ],
-      "sort": 85
+      "sort": 85,
+      "top": "drink"
     },
     {
       "id": "n087",
@@ -1703,7 +1831,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:600円/税抜→税込660円"
       ],
-      "sort": 86
+      "sort": 86,
+      "top": "drink"
     },
     {
       "id": "n088",
@@ -1721,7 +1850,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:900円/税抜→税込990円"
       ],
-      "sort": 87
+      "sort": 87,
+      "top": "drink"
     },
     {
       "id": "n089",
@@ -1739,7 +1869,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:600円/税抜→税込660円"
       ],
-      "sort": 88
+      "sort": 88,
+      "top": "drink"
     },
     {
       "id": "n090",
@@ -1757,7 +1888,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:600円/税抜→税込660円"
       ],
-      "sort": 89
+      "sort": 89,
+      "top": "drink"
     },
     {
       "id": "n091",
@@ -1775,7 +1907,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:600円/税抜→税込660円"
       ],
-      "sort": 90
+      "sort": 90,
+      "top": "drink"
     },
     {
       "id": "n092",
@@ -1794,7 +1927,8 @@ window.POS_MENU_DEFAULT = {
         "Google:600円/税抜→税込660円",
         "既知税込:660円"
       ],
-      "sort": 91
+      "sort": 91,
+      "top": "drink"
     },
     {
       "id": "n093",
@@ -1812,7 +1946,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 92
+      "sort": 92,
+      "top": "drink"
     },
     {
       "id": "n094",
@@ -1830,7 +1965,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 93
+      "sort": 93,
+      "top": "drink"
     },
     {
       "id": "n095",
@@ -1848,7 +1984,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 94
+      "sort": 94,
+      "top": "drink"
     },
     {
       "id": "n096",
@@ -1866,7 +2003,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 95
+      "sort": 95,
+      "top": "drink"
     },
     {
       "id": "n097",
@@ -1884,7 +2022,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 96
+      "sort": 96,
+      "top": "drink"
     },
     {
       "id": "n098",
@@ -1902,7 +2041,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 97
+      "sort": 97,
+      "top": "drink"
     },
     {
       "id": "n099",
@@ -1920,7 +2060,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 98
+      "sort": 98,
+      "top": "drink"
     },
     {
       "id": "n100",
@@ -1939,7 +2080,8 @@ window.POS_MENU_DEFAULT = {
         "Google:700円/税抜→税込770円",
         "既知税込:770円"
       ],
-      "sort": 99
+      "sort": 99,
+      "top": "drink"
     },
     {
       "id": "n101",
@@ -1958,7 +2100,8 @@ window.POS_MENU_DEFAULT = {
         "Google:700円/税抜→税込770円",
         "既知税込:770円"
       ],
-      "sort": 100
+      "sort": 100,
+      "top": "drink"
     },
     {
       "id": "n102",
@@ -1977,7 +2120,8 @@ window.POS_MENU_DEFAULT = {
         "Google:700円/税抜→税込770円",
         "既知税込:770円"
       ],
-      "sort": 101
+      "sort": 101,
+      "top": "drink"
     },
     {
       "id": "n103",
@@ -1996,7 +2140,8 @@ window.POS_MENU_DEFAULT = {
         "Google:700円/税抜→税込770円",
         "既知税込:770円"
       ],
-      "sort": 102
+      "sort": 102,
+      "top": "drink"
     },
     {
       "id": "n104",
@@ -2015,7 +2160,8 @@ window.POS_MENU_DEFAULT = {
         "Google:700円/税抜→税込770円",
         "既知税込:770円"
       ],
-      "sort": 103
+      "sort": 103,
+      "top": "drink"
     },
     {
       "id": "n105",
@@ -2034,7 +2180,8 @@ window.POS_MENU_DEFAULT = {
         "Google:700円/税抜→税込770円",
         "既知税込:770円"
       ],
-      "sort": 104
+      "sort": 104,
+      "top": "drink"
     },
     {
       "id": "n106",
@@ -2053,7 +2200,8 @@ window.POS_MENU_DEFAULT = {
         "Google:700円/税抜→税込770円",
         "既知税込:770円"
       ],
-      "sort": 105
+      "sort": 105,
+      "top": "drink"
     },
     {
       "id": "n107",
@@ -2072,7 +2220,8 @@ window.POS_MENU_DEFAULT = {
         "Google:700円/税抜→税込770円",
         "既知税込:770円"
       ],
-      "sort": 106
+      "sort": 106,
+      "top": "drink"
     },
     {
       "id": "n108",
@@ -2090,7 +2239,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:800円/税抜→税込880円"
       ],
-      "sort": 107
+      "sort": 107,
+      "top": "drink"
     },
     {
       "id": "n109",
@@ -2110,7 +2260,8 @@ window.POS_MENU_DEFAULT = {
         "既知税込:330円",
         "ランチアプリ「ウーロン茶」330円"
       ],
-      "sort": 108
+      "sort": 108,
+      "top": "drink"
     },
     {
       "id": "n110",
@@ -2128,7 +2279,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:500円/税抜→税込550円"
       ],
-      "sort": 109
+      "sort": 109,
+      "top": "happy"
     },
     {
       "id": "n111",
@@ -2146,7 +2298,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "Google:1000円/税抜→税込1100円"
       ],
-      "sort": 110
+      "sort": 110,
+      "top": "happy"
     },
     {
       "id": "n112",
@@ -2166,7 +2319,8 @@ window.POS_MENU_DEFAULT = {
         "Google説明:大盛り1,000円",
         "ランチアプリ:1000円"
       ],
-      "sort": 111
+      "sort": 111,
+      "top": "food"
     },
     {
       "id": "l001",
@@ -2184,7 +2338,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:700円税込"
       ],
-      "sort": 112
+      "sort": 112,
+      "top": "lunch"
     },
     {
       "id": "l002",
@@ -2202,7 +2357,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:800円税込"
       ],
-      "sort": 113
+      "sort": 113,
+      "top": "lunch"
     },
     {
       "id": "l003",
@@ -2220,7 +2376,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:800円税込"
       ],
-      "sort": 114
+      "sort": 114,
+      "top": "lunch"
     },
     {
       "id": "l004",
@@ -2238,7 +2395,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:800円税込"
       ],
-      "sort": 115
+      "sort": 115,
+      "top": "lunch"
     },
     {
       "id": "l005",
@@ -2256,7 +2414,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:800円税込"
       ],
-      "sort": 116
+      "sort": 116,
+      "top": "lunch"
     },
     {
       "id": "l006",
@@ -2274,7 +2433,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:800円税込"
       ],
-      "sort": 117
+      "sort": 117,
+      "top": "lunch"
     },
     {
       "id": "l007",
@@ -2292,7 +2452,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:800円税込"
       ],
-      "sort": 118
+      "sort": 118,
+      "top": "lunch"
     },
     {
       "id": "l008",
@@ -2310,7 +2471,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:800円税込"
       ],
-      "sort": 119
+      "sort": 119,
+      "top": "lunch"
     },
     {
       "id": "l009",
@@ -2328,7 +2490,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:900円税込"
       ],
-      "sort": 120
+      "sort": 120,
+      "top": "lunch"
     },
     {
       "id": "l010",
@@ -2346,7 +2509,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:1000円税込"
       ],
-      "sort": 121
+      "sort": 121,
+      "top": "lunch"
     },
     {
       "id": "l011",
@@ -2364,7 +2528,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:900円税込"
       ],
-      "sort": 122
+      "sort": 122,
+      "top": "lunch"
     },
     {
       "id": "l012",
@@ -2382,7 +2547,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:900円税込"
       ],
-      "sort": 123
+      "sort": 123,
+      "top": "lunch"
     },
     {
       "id": "l013",
@@ -2400,7 +2566,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:100円税込"
       ],
-      "sort": 124
+      "sort": 124,
+      "top": "lunch"
     },
     {
       "id": "b001",
@@ -2418,7 +2585,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:700円税込"
       ],
-      "sort": 125
+      "sort": 125,
+      "top": "lunch"
     },
     {
       "id": "b002",
@@ -2436,7 +2604,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:700円税込"
       ],
-      "sort": 126
+      "sort": 126,
+      "top": "lunch"
     },
     {
       "id": "b003",
@@ -2454,7 +2623,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:700円税込"
       ],
-      "sort": 127
+      "sort": 127,
+      "top": "lunch"
     },
     {
       "id": "b004",
@@ -2472,7 +2642,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:700円税込"
       ],
-      "sort": 128
+      "sort": 128,
+      "top": "lunch"
     },
     {
       "id": "b005",
@@ -2490,7 +2661,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:700円税込"
       ],
-      "sort": 129
+      "sort": 129,
+      "top": "lunch"
     },
     {
       "id": "b006",
@@ -2508,7 +2680,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:700円税込"
       ],
-      "sort": 130
+      "sort": 130,
+      "top": "lunch"
     },
     {
       "id": "b007",
@@ -2526,7 +2699,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:800円税込"
       ],
-      "sort": 131
+      "sort": 131,
+      "top": "lunch"
     },
     {
       "id": "b008",
@@ -2544,7 +2718,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:800円税込"
       ],
-      "sort": 132
+      "sort": 132,
+      "top": "lunch"
     },
     {
       "id": "b009",
@@ -2562,7 +2737,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:800円税込"
       ],
-      "sort": 133
+      "sort": 133,
+      "top": "lunch"
     },
     {
       "id": "b010",
@@ -2580,7 +2756,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:800円税込"
       ],
-      "sort": 134
+      "sort": 134,
+      "top": "lunch"
     },
     {
       "id": "d001",
@@ -2598,7 +2775,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:770円税込"
       ],
-      "sort": 135
+      "sort": 135,
+      "top": "lunch"
     },
     {
       "id": "d002",
@@ -2616,7 +2794,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:770円税込"
       ],
-      "sort": 136
+      "sort": 136,
+      "top": "lunch"
     },
     {
       "id": "d003",
@@ -2634,7 +2813,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:550円税込"
       ],
-      "sort": 137
+      "sort": 137,
+      "top": "lunch"
     },
     {
       "id": "d004",
@@ -2652,7 +2832,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:770円税込"
       ],
-      "sort": 138
+      "sort": 138,
+      "top": "lunch"
     },
     {
       "id": "d005",
@@ -2670,7 +2851,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:880円税込"
       ],
-      "sort": 139
+      "sort": 139,
+      "top": "lunch"
     },
     {
       "id": "d006",
@@ -2688,7 +2870,8 @@ window.POS_MENU_DEFAULT = {
       "sources": [
         "lunch.html:330円税込"
       ],
-      "sort": 140
+      "sort": 140,
+      "top": "lunch"
     }
   ],
   "conflicts": [

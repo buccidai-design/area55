@@ -53,7 +53,8 @@ const params = new URLSearchParams(location.search);
 const seatId = params.get("seat") || "";
 const $ = id => document.getElementById(id);
 let menu = P.defaultMenu();
-let catId = null;
+let navTop = null;
+let navSub = null;
 let cart = {};
 let pub = null;
 
@@ -85,20 +86,58 @@ async function refresh(){
   $("cartN").textContent = cartCount();
 }
 
+function openTop(top){
+  navTop = top;
+  const subs = P.subsFor(menu, top, "night");
+  if ((top === "course" || top === "happy") && subs.length <= 1) navSub = subs[0] ? subs[0].id : null;
+  else navSub = null;
+}
+
 function renderMenu(){
   const cats = $("cats");
   cats.innerHTML = "";
-  const nightCats = (menu.categories || []).filter(c => !c.hidden && (menu.items || []).some(it => it.categoryId === c.id && !it.hidden && it.channel !== "lunch"));
-  if (!catId && nightCats[0]) catId = nightCats[0].id;
-  nightCats.forEach(c => {
-    const b = document.createElement("button");
-    b.type = "button"; b.textContent = c.name; b.className = c.id === catId ? "on" : "";
-    b.onclick = () => { catId = c.id; renderMenu(); };
-    cats.appendChild(b);
-  });
+  cats.className = "";
+  if (!navTop) {
+    const top = document.createElement("div");
+    top.className = "navtop";
+    P.TOPS.forEach(t => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = t.name;
+      b.onclick = () => { openTop(t.id); renderMenu(); };
+      top.appendChild(b);
+    });
+    cats.appendChild(top);
+  } else {
+    const subs = P.subsFor(menu, navTop, "night");
+    const direct = (navTop === "course" || navTop === "happy") && subs.length <= 1;
+    const back = document.createElement("button");
+    back.type = "button"; back.className = "navback";
+    back.textContent = navSub && !direct ? "← 小分類にもどる" : "← 大分類にもどる";
+    back.onclick = () => {
+      if (navSub && !direct) navSub = null;
+      else { navTop = null; navSub = null; }
+      renderMenu();
+    };
+    cats.appendChild(back);
+    if (!navSub) {
+      const sub = document.createElement("div");
+      sub.className = "navsub";
+      subs.forEach(c => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = c.name;
+        b.onclick = () => { navSub = c.id; renderMenu(); };
+        sub.appendChild(b);
+      });
+      cats.appendChild(sub);
+    }
+  }
   const list = $("list");
   list.innerHTML = "";
-  (menu.items || []).filter(it => !it.hidden && it.channel !== "lunch" && it.categoryId === catId).forEach(it => {
+  if (navTop === "happy" && !P.subsFor(menu, "happy", "night").length) {
+    list.innerHTML = "<p class='emptynote'>ハッピーアワーの商品は、いまのメニューデータにありません。</p>";
+  }
+  if (!navSub) return;
+  (menu.items || []).filter(it => !it.hidden && it.channel !== "lunch" && it.categoryId === navSub).forEach(it => {
     const row = document.createElement("div");
     row.className = "item";
     row.innerHTML = (it.photo ? "<img src='" + it.photo + "' alt=''>" : "<div></div>")

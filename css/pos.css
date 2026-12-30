@@ -45,6 +45,17 @@ button{cursor:pointer}
 .cats{display:flex;gap:6px;overflow:auto;padding:8px;border-bottom:1px solid var(--line)}
 .cats button{border:0;border-radius:999px;padding:8px 12px;background:#e5e7eb;font-weight:800;white-space:nowrap}
 .cats button.on{background:#1f2937;color:#fff}
+.navtop{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+.navtop button,.navsub button,.navback{min-height:56px;border:2px solid #cbd5e1;border-radius:12px;background:#fff;font-weight:900;font-size:18px;padding:10px}
+.navtop button.on,.navsub button.on{background:#1f2937;color:#fff;border-color:#1f2937}
+.navsub{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+.navback{width:calc(100% - 16px);margin:8px 8px 0;background:#f8fafc}
+.lunchrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 8px 8px}
+.lunchrow button{min-height:48px;border:2px solid #cbd5e1;border-radius:10px;background:#fff;font-weight:800;white-space:nowrap;font-size:14px}
+@media (max-width:520px){
+  .lunchrow{grid-template-columns:1fr}
+}
+.emptynote{padding:16px;font-weight:800;color:#9a3412}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px}
 .tile{border:1px solid #d5dbe3;background:#fff;border-radius:10px;min-height:78px;padding:8px;text-align:left;font-weight:800}
 .tile .pr{display:block;margin-top:6px;color:#1f6feb}

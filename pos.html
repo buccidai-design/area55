@@ -104,6 +104,8 @@ let day = P.emptyDay(P.jstToday());
 let lunch = { orders: [] };
 let seatId = null;
 let catId = null;
+let navTop = null;
+let navSub = null;
 let selectedLine = null;
 let splitIds = [];
 let view = "seats";
@@ -219,7 +221,64 @@ async function closeSeat(){
 }
 
 function visibleItems(){
-  return (menu.items || []).filter(it => !it.hidden && (!catId || it.categoryId === catId));
+  if (!navSub) return [];
+  return (menu.items || []).filter(it => !it.hidden && it.categoryId === navSub);
+}
+
+function openTop(top){
+  navTop = top;
+  const subs = P.subsFor(menu, top, top === "lunch" ? "lunch" : "night");
+  if (top === "happy" && !subs.length) { navSub = null; return; }
+  if ((top === "course" || top === "happy") && subs.length <= 1) navSub = subs[0] ? subs[0].id : null;
+  else navSub = null;
+}
+
+function renderNav(box){
+  box.innerHTML = "";
+  box.className = "";
+  if (!navTop) {
+    const top = document.createElement("div");
+    top.className = "navtop";
+    P.TOPS.forEach(t => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = t.name;
+      b.onclick = () => { openTop(t.id); renderReg(); };
+      top.appendChild(b);
+    });
+    box.appendChild(top);
+    const lunch = document.createElement("div");
+    lunch.className = "lunchrow";
+    (menu.categories || []).filter(c => !c.hidden && c.top === "lunch").forEach(c => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = c.name;
+      b.onclick = () => { navTop = "lunch"; navSub = c.id; renderReg(); };
+      lunch.appendChild(b);
+    });
+    box.appendChild(lunch);
+    return;
+  }
+  const back = document.createElement("button");
+  back.type = "button"; back.className = "navback";
+  const subs = P.subsFor(menu, navTop, navTop === "lunch" ? "lunch" : "night");
+  const direct = (navTop === "course" || navTop === "happy") && subs.length <= 1;
+  back.textContent = navSub && !direct ? "← 小分類にもどる" : "← 大分類にもどる";
+  back.onclick = () => {
+    if (navSub && !direct) navSub = null;
+    else { navTop = null; navSub = null; }
+    renderReg();
+  };
+  box.appendChild(back);
+  if (!navSub) {
+    const sub = document.createElement("div");
+    sub.className = "navsub";
+    subs.forEach(c => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = c.name;
+      b.onclick = () => { navSub = c.id; renderReg(); };
+      sub.appendChild(b);
+    });
+    box.appendChild(sub);
+  }
 }
 
 function renderReg(){
@@ -255,18 +314,12 @@ function renderReg(){
   $("grandTotal").textContent = P.yen(P.billTotal(use)) + "円";
 
   const cats = $("catTabs");
-  cats.innerHTML = "";
-  (menu.categories || []).filter(c => !c.hidden).forEach(c => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = c.name;
-    btn.className = catId === c.id ? "on" : "";
-    btn.onclick = () => { catId = c.id; renderReg(); };
-    cats.appendChild(btn);
-  });
-  if (!catId && menu.categories[0]) catId = menu.categories[0].id;
+  renderNav(cats);
   const grid = $("itemGrid");
   grid.innerHTML = "";
+  if (navTop === "happy" && !P.subsFor(menu, "happy", "night").length) {
+    grid.innerHTML = "<p class='emptynote'>ハッピーアワーの商品は、いまのメニューデータにありません。</p>";
+  }
   visibleItems().forEach(it => {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -627,37 +680,54 @@ function renderMenu(){
     + "<table><tr><th>商品</th><th>カテゴリ</th><th>価格</th><th>税</th><th>表示</th><th></th></tr>"
     + (menu.items || []).map(it => {
       const cat = (menu.categories || []).find(c => c.id === it.categoryId);
-      return "<tr><td>" + it.name + (it.needsReview ? " ※" : "") + "</td><td>" + (cat ? cat.name : "") + "</td><td>" + it.price + "</td><td>" + (it.taxMode === "excluded" ? "外税" : "内税") + "</td><td>" + (it.hidden ? "非表示" : "表示") + "</td><td><button class='btn' data-edit='" + it.id + "'>編集</button></td></tr>";
+      const topName = ((P.TOPS.find(t => t.id === it.top) || {}).name) || (it.top === "lunch" ? "ランチ" : "");
+      return "<tr><td>" + it.name + (it.needsReview ? " ※" : "") + "</td><td>" + topName + " / " + (cat ? cat.name : "") + "</td><td>" + it.price + "</td><td>" + (it.taxMode === "excluded" ? "外税" : "内税") + "</td><td>" + (it.hidden ? "非表示" : "表示") + "</td><td><button class='btn' data-edit='" + it.id + "'>編集</button></td></tr>";
     }).join("") + "</table>";
   $("addItem").onclick = () => editItem(null);
   $("addCat").onclick = async () => {
     const name = prompt("カテゴリ名");
     if (!name) return;
-    menu.categories.push({ id: P.uid("cat"), name, hidden: false, sort: menu.categories.length });
+    const top = prompt("大分類（food / drink / course / happy / lunch）", "food") || "food";
+    menu.categories.push({ id: P.uid("cat"), name, top: top, hidden: false, sort: menu.categories.length });
     await P.saveMenu(menu); render();
   };
   $("menuPanel").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editItem(menu.items.find(x => x.id === b.dataset.edit)));
 }
 
 function editItem(it){
-  const cats = (menu.categories || []).map(c => "<option value='" + c.id + "'" + (it && it.categoryId === c.id ? " selected" : "") + ">" + c.name + "</option>").join("");
+  const topNow = (it && it.top) || "food";
+  const topOpts = P.TOPS.concat([{ id: "lunch", name: "ランチ" }]).map(t => "<option value='" + t.id + "'" + (t.id === topNow ? " selected" : "") + ">" + t.name + "</option>").join("");
   openModal("<h3>" + (it ? "商品を編集" : "商品を追加") + "</h3>"
     + "<p>品名<br><input id='eName' style='width:100%' value='" + (it ? it.name : "") + "'></p>"
-    + "<p>カテゴリ<br><select id='eCat' style='width:100%'>" + cats + "</select></p>"
+    + "<p>大分類<br><select id='eTop' style='width:100%'>" + topOpts + "</select></p>"
+    + "<p>小分類<br><select id='eCat' style='width:100%'></select></p>"
     + "<p>価格（円）<br><input id='ePrice' inputmode='numeric' value='" + (it ? it.price : "") + "'></p>"
     + "<p>税<br><select id='eTax'><option value='included'>内税</option><option value='excluded'>外税</option></select></p>"
     + "<p><label><input type='checkbox' id='eHide'" + (it && it.hidden ? " checked" : "") + "> 隠す</label></p>"
     + "<div class='acts'><button class='btn primary' id='eSave'>保存</button><button class='btn' id='eClose'>閉じる</button></div>");
   if (it) $("eTax").value = it.taxMode || "included";
+  function fillSubs(){
+    const top = $("eTop").value;
+    const subs = (menu.categories || []).filter(c => c.top === top);
+    $("eCat").innerHTML = subs.map(c => "<option value='" + c.id + "'" + (it && it.categoryId === c.id ? " selected" : "") + ">" + c.name + "</option>").join("");
+  }
+  $("eTop").onchange = fillSubs;
+  fillSubs();
   $("eClose").onclick = closeModal;
   $("eSave").onclick = async () => {
     const name = $("eName").value.trim();
     const price = Number($("ePrice").value || 0);
     if (!name) return;
+    const top = $("eTop").value;
+    const categoryId = $("eCat").value;
+    const cat = (menu.categories || []).find(c => c.id === categoryId);
+    if (cat) cat.top = top;
     if (it) {
-      it.name = name; it.categoryId = $("eCat").value; it.price = price; it.taxMode = $("eTax").value; it.hidden = $("eHide").checked; it.needsReview = false;
+      it.name = name; it.top = top; it.categoryId = categoryId; it.price = price; it.taxMode = $("eTax").value; it.hidden = $("eHide").checked; it.needsReview = false;
+      if (top === "lunch") it.channel = "lunch";
+      else if (it.channel === "lunch" && top !== "lunch") it.channel = "night";
     } else {
-      menu.items.push({ id: P.uid("itm"), name, categoryId: $("eCat").value, price, taxMode: $("eTax").value, taxRate: 0.1, hidden: $("eHide").checked, photo: "", desc: "", channel: "night", needsReview: false, note: "", sources: ["手入力"], sort: menu.items.length });
+      menu.items.push({ id: P.uid("itm"), name, top, categoryId, price, taxMode: $("eTax").value, taxRate: 0.1, hidden: $("eHide").checked, photo: "", desc: "", channel: top === "lunch" ? "lunch" : "night", needsReview: false, note: "", sources: ["手入力"], sort: menu.items.length });
     }
     await P.saveMenu(menu);
     closeModal(); render();

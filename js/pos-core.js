@@ -58,8 +58,38 @@
     };
   }
 
+  const TOPS = [
+    { id: "food", name: "フード" },
+    { id: "drink", name: "ドリンク" },
+    { id: "course", name: "コース" },
+    { id: "happy", name: "ハッピーアワー" }
+  ];
+  const TOP_BY_CAT = {
+    c01: "course", c02: "course",
+    c03: "food", c04: "food", c05: "food", c06: "food", c07: "food", c08: "food", c09: "food", c10: "food",
+    c11: "drink", c12: "drink", c13: "drink", c14: "drink", c15: "drink", c16: "drink", c17: "drink",
+    c18: "happy",
+    c19: "lunch", c20: "lunch", c21: "lunch"
+  };
+
   function defaultMenu() {
-    return clone(global.POS_MENU_DEFAULT || { categories: [], items: [], conflicts: [] });
+    return ensureMenuNav(clone(global.POS_MENU_DEFAULT || { categories: [], items: [], conflicts: [] }));
+  }
+
+  function ensureMenuNav(menu) {
+    menu = menu || { categories: [], items: [], conflicts: [] };
+    (menu.categories || []).forEach(c => {
+      if (!c.top) c.top = TOP_BY_CAT[c.id] || (c.id && String(c.id).indexOf("lunch") >= 0 ? "lunch" : "food");
+    });
+    (menu.items || []).forEach(it => {
+      const cat = (menu.categories || []).find(c => c.id === it.categoryId);
+      if (!it.top) it.top = (cat && cat.top) || TOP_BY_CAT[it.categoryId] || (it.channel === "lunch" ? "lunch" : "food");
+    });
+    return menu;
+  }
+
+  function subsFor(menu, top, channel) {
+    return (menu.categories || []).filter(c => !c.hidden && c.top === top && (menu.items || []).some(it => !it.hidden && it.categoryId === c.id && (!channel || (channel === "night" ? it.channel !== "lunch" : it.channel === channel))));
   }
 
   function lineAmount(line) {
@@ -233,13 +263,13 @@
   }
 
   async function loadMenu() {
-    if (DEMO) return seedDemo().menu || defaultMenu();
+    if (DEMO) return ensureMenuNav(seedDemo().menu || defaultMenu());
     await initFirebase();
     const snap = await db.collection("posConfig").doc("menu").get();
     if (!snap.exists) return defaultMenu();
     const data = snap.data() || {};
     if (!data.items || !data.items.length) return defaultMenu();
-    return data;
+    return ensureMenuNav(data);
   }
 
   async function saveMenu(menu) {
@@ -483,9 +513,9 @@
   }
 
   global.POS = {
-    DEMO, STAFF_PIN, TAX_RATE, SEATS, PAYS, FIREBASE,
+    DEMO, STAFF_PIN, TAX_RATE, SEATS, PAYS, FIREBASE, TOPS,
     jstToday, yen, uid, token, clone, seatById, emptyDay, defaultMenu,
-    lineAmount, lineTax, billSubtotal, billTax, discountValue, billTotal, unpaidLines,
+    lineAmount, lineTax, billSubtotal, billTax, discountValue, billTotal, unpaidLines, ensureMenuNav, subsFor,
     seedDemo, initFirebase, readLunchDay, lunchSalesRows, posSalesRows,
     loadMenu, saveMenu, loadDay, saveDay, publishQr, readQr, publicFromBill, syncPublicSeats,
     submitQrOrder, callStaff, pullInbox, markInbox, pullCalls, closeCall, listen,
