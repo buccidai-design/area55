@@ -1,0 +1,65 @@
+// エリア55 POS / QR注文で追加が必要な Firestore ルール（差分）
+// 既存ルール全体はリポジトリに無く、このファイルで置き換えないこと。
+// Firebase コンソールの既存 rules に、次の match を足してください。
+// 本番へのデプロイはこのPRでは行いません。
+//
+// 既存アプリは Firebase Auth なしで lunchDays / lunchSeatStatus 等を読み書きしています。
+// POS も同じ前提です。スタッフPINは画面側の確認であり、ルールでは検証できません。
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 既存コレクション（lunchDays, lunchSeatStatus, ...）のルールはそのまま残す。
+
+    match /posConfig/{doc} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    match /posDays/{day} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // お客様が見る席の公開状態。個人情報は置かない。
+    match /posQrPublic/{seat} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // QR注文の受付箱。お客様は作成のみ。氏名・電話・メール欄は拒否。
+    match /posQrInbox/{day}/items/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(
+            ['id','seat','visitId','token','items','status','source','createdAt']
+          )
+          && request.resource.data.status == 'pending'
+          && request.resource.data.source == 'qr'
+          && request.resource.data.seat is string
+          && request.resource.data.token is string
+          && request.resource.data.visitId is string
+          && request.resource.data.items is list
+          && request.resource.data.items.size() > 0
+          && request.resource.data.items.size() <= 30
+          && get(/databases/$(database)/documents/posQrPublic/$(request.resource.data.seat)).data.open == true
+          && get(/databases/$(database)/documents/posQrPublic/$(request.resource.data.seat)).data.token == request.resource.data.token
+          && get(/databases/$(database)/documents/posQrPublic/$(request.resource.data.seat)).data.visitId == request.resource.data.visitId;
+      allow update: if true;
+    }
+
+    match /posQrCalls/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(
+            ['id','seat','visitId','token','status','createdAt']
+          )
+          && request.resource.data.status == 'open'
+          && get(/databases/$(database)/documents/posQrPublic/$(request.resource.data.seat)).data.open == true
+          && get(/databases/$(database)/documents/posQrPublic/$(request.resource.data.seat)).data.token == request.resource.data.token;
+      allow update: if true;
+    }
+  }
+}
+
+// 複合インデックス: 不要（日付ドキュメント単位、または status 単一フィールド）。
+// posQrCalls の where status == open は単一フィールドなので自動インデックスで足ります。

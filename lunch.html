@@ -1282,6 +1282,17 @@ body:not(.staff-home-mode){
         </div>
       </button>
 
+      <a class="sh-card c-lunch" id="posEntryLink" href="pos.html" style="text-decoration:none">
+        <div class="sh-card-head">
+          <span class="sh-ic">🧾</span>
+          <span class="sh-tag">REGISTER</span>
+        </div>
+        <div>
+          <div class="sh-card-title">レジ・QR注文</div>
+          <div class="sh-card-sub">夜の伝票会計・会計履歴・レジ締め・売上分析・席QR</div>
+        </div>
+      </a>
+
       <button type="button" class="sh-card c-dinner" data-sview="dinner">
         <div class="sh-card-head">
           <span class="sh-ic">🌙</span>
@@ -10710,6 +10721,14 @@ async function dnSubmitManualRes(){
 })();
 
 try { t88SoldOutInit(); renderReservations(); renderStaffDinnerReservations(); t88UpdateSeatBadge(); } catch(e) { console.warn('t88 init', e); }
+</script>
+<script>
+(function(){
+  var a = document.getElementById("posEntryLink");
+  if (!a) return;
+  var q = new URLSearchParams(location.search);
+  a.href = "pos.html" + (q.get("demo") === "1" ? "?demo=1" : "");
+})();
 </script>
 </body>
 </html>

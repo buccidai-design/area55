@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>エリア55 席注文</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="css/pos.css">
+<style>
+body{background:#fff}
+.hero{padding:14px 14px 8px;border-bottom:3px solid #0b5d3b}
+.hero h1{margin:0;font-size:20px}
+.item{display:grid;grid-template-columns:72px 1fr auto;gap:8px;padding:10px 12px;border-bottom:1px solid #e5e7eb;align-items:center}
+.item img{width:72px;height:72px;object-fit:cover;border-radius:8px;background:#f3f4f6}
+.cartbar{position:sticky;bottom:0;background:#0b5d3b;color:#fff;padding:10px 12px;display:flex;gap:8px;align-items:center}
+.cartbar button{flex:1;border:0;border-radius:8px;padding:12px;font-weight:900}
+.closed{padding:24px 16px}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>大衆酒場エリア55</h1>
+  <div id="seatLine" class="muted">席を確認しています</div>
+  <div id="demoNote" class="badge hidden">デモ（架空データ）</div>
+</div>
+<div id="closed" class="closed hidden">
+  <p><b>このお席では、いまスマホ注文できません。</b></p>
+  <p>スタッフが来店の受付をしたあとで、もう一度QRを読み取ってください。アプリのインストールは不要です。</p>
+</div>
+<div id="main" class="hidden">
+  <div class="cats" id="cats"></div>
+  <div id="list"></div>
+  <div class="panel">
+    <h2>ご注文内容</h2>
+    <div id="ordered" class="muted">まだありません</div>
+    <p>会計目安 <b id="runTotal">0円</b>（税込）</p>
+    <p class="note">表示は受付済みの品です。送信した注文はスタッフが確認してから伝票に入ります。お名前・電話番号・メールは入力しません。</p>
+    <button class="btn" id="callBtn" type="button">スタッフを呼ぶ</button>
+  </div>
+  <div class="cartbar">
+    <div>カート <b id="cartN">0</b>点</div>
+    <button type="button" id="sendBtn">注文を送る</button>
+  </div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="js/pos-menu-data.js"></script>
+<script src="js/pos-core.js"></script>
+<script>
+const P = window.POS;
+const params = new URLSearchParams(location.search);
+const seatId = params.get("seat") || "";
+const $ = id => document.getElementById(id);
+let menu = P.defaultMenu();
+let catId = null;
+let cart = {};
+let pub = null;
+
+function cartCount(){ return Object.values(cart).reduce((s,n) => s + n, 0); }
+
+async function refresh(){
+  if (!P.seatById(seatId)) {
+    $("seatLine").textContent = "席がわかりません。テーブルのQRをもう一度読み取ってください。";
+    $("closed").classList.remove("hidden");
+    return;
+  }
+  menu = await P.loadMenu();
+  pub = await P.readQr(seatId);
+  const seat = P.seatById(seatId);
+  $("seatLine").textContent = seat.label + (pub.open ? " ・ ご注文いただけます" : " ・ 準備中");
+  if (!pub.open || !pub.token) {
+    $("main").classList.add("hidden");
+    $("closed").classList.remove("hidden");
+    return;
+  }
+  $("closed").classList.add("hidden");
+  $("main").classList.remove("hidden");
+  renderMenu();
+  const lines = pub.lines || [];
+  const pending = pub.pending || [];
+  $("ordered").innerHTML = (lines.map(ln => ln.name + " ×" + ln.qty + "　" + P.yen(ln.amount) + "円").join("<br>") || "受付済みの品はまだありません")
+    + (pending.length ? "<p>確認待ち：" + pending.map(p => (p.items||[]).map(it => it.name + "×" + it.qty).join("、")).join(" / ") + "</p>" : "");
+  $("runTotal").textContent = P.yen(pub.total || 0) + "円";
+  $("cartN").textContent = cartCount();
+}
+
+function renderMenu(){
+  const cats = $("cats");
+  cats.innerHTML = "";
+  const nightCats = (menu.categories || []).filter(c => !c.hidden && (menu.items || []).some(it => it.categoryId === c.id && !it.hidden && it.channel !== "lunch"));
+  if (!catId && nightCats[0]) catId = nightCats[0].id;
+  nightCats.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = c.name; b.className = c.id === catId ? "on" : "";
+    b.onclick = () => { catId = c.id; renderMenu(); };
+    cats.appendChild(b);
+  });
+  const list = $("list");
+  list.innerHTML = "";
+  (menu.items || []).filter(it => !it.hidden && it.channel !== "lunch" && it.categoryId === catId).forEach(it => {
+    const row = document.createElement("div");
+    row.className = "item";
+    row.innerHTML = (it.photo ? "<img src='" + it.photo + "' alt=''>" : "<div></div>")
+      + "<div><b>" + it.name + "</b><div class='muted'>" + P.yen(it.price) + "円（税込）</div></div>";
+    const btn = document.createElement("button");
+    btn.className = "btn"; btn.type = "button";
+    btn.textContent = cart[it.id] ? ("追加 " + cart[it.id]) : "入れる";
+    btn.onclick = () => { cart[it.id] = (cart[it.id] || 0) + 1; $("cartN").textContent = cartCount(); renderMenu(); };
+    row.appendChild(btn);
+    list.appendChild(row);
+  });
+}
+
+$("sendBtn").onclick = async () => {
+  if (!pub || !pub.open) return;
+  const items = Object.keys(cart).map(id => {
+    const it = (menu.items || []).find(x => x.id === id);
+    return it ? { itemId: it.id, name: it.name, qty: cart[id], unitPrice: it.price } : null;
+  }).filter(Boolean);
+  try {
+    await P.submitQrOrder(seatId, pub.token, items);
+    cart = {};
+    alert("注文を送りました。スタッフが確認します。");
+    refresh();
+  } catch (e) {
+    alert(e.message || "送れませんでした");
+  }
+};
+$("callBtn").onclick = async () => {
+  try { await P.callStaff(seatId, pub.token); alert("スタッフを呼びました。"); }
+  catch (e) { alert(e.message || "呼び出せませんでした"); }
+};
+
+if (P.DEMO) {
+  $("demoNote").classList.remove("hidden");
+  P.seedDemo();
+}
+refresh();
+P.listen(() => refresh());
+</script>
+</body>
+</html>

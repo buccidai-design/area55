@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<title>エリア55 レジ</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="css/pos.css">
+</head>
+<body>
+<div id="pinScreen" class="pinwrap">
+  <h1>エリア55 レジ</h1>
+  <p class="muted">スタッフPINを入力してください（既存スタッフアプリと同じPIN）</p>
+  <input id="pinInput" type="password" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="PIN">
+  <div style="margin-top:12px"><button class="btn primary" id="pinBtn" type="button">開く</button></div>
+  <p id="pinErr" class="muted" style="color:#b91c1c;min-height:1.2em"></p>
+  <p class="note">デモは <a href="pos.html?demo=1">pos.html?demo=1</a>。デモは本番データに書き込みません。</p>
+</div>
+
+<div id="app" class="app hidden">
+  <header class="top noprint">
+    <h1>エリア55 レジ</h1>
+    <span class="badge hidden" id="demoBadge">デモ（架空データ）</span>
+    <span class="grow"></span>
+    <span id="syncState" class="muted" style="color:#d1d5db">準備中</span>
+    <a href="lunch.html" id="lunchLink" style="color:#fff">スタッフアプリ</a>
+  </header>
+  <nav class="nav noprint" id="nav">
+    <button type="button" data-view="seats" class="on">席・来店</button>
+    <button type="button" data-view="reg">注文入力・会計</button>
+    <button type="button" data-view="queue">注文キュー</button>
+    <button type="button" data-view="hist">会計履歴</button>
+    <button type="button" data-view="cash">入出金</button>
+    <button type="button" data-view="close">レジ締め</button>
+    <button type="button" data-view="sales">売上分析</button>
+    <button type="button" data-view="menu">商品管理</button>
+    <button type="button" data-view="qr">QR印刷</button>
+  </nav>
+
+  <section class="view on" id="view-seats">
+    <div class="panel">
+      <p class="warnbox">QR注文は、スタッフがこの画面で席を「来店」にしたあとだけ使えます。会計すると来店トークンは無効になります。プリンター・キャッシュドロア・カード端末とはつながりません。</p>
+      <div class="seats" id="seatGrid"></div>
+      <div class="card" id="seatDetail"><p class="muted">席を選んで「来店」を押してください。夜の席は T1・T2・BOX・C1〜C6 です（T3なし）。ランチの T3 売上は分析にだけ入ります。</p></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-reg">
+    <div class="phonebar noprint">
+      <button type="button" class="btn" id="phoneBill">伝票</button>
+      <button type="button" class="btn" id="phoneGoods">商品</button>
+    </div>
+    <div class="reg phone-goods" id="regLayout">
+      <div class="billpane">
+        <div class="billhead">
+          <h2 id="billTitle">伝票</h2>
+          <div class="muted" id="billMeta">席を選んでください</div>
+        </div>
+        <div class="lines" id="billLines"></div>
+        <div class="billfoot">
+          <div class="row"><span>小計</span><b id="subTotal">0円</b></div>
+          <div class="row"><span>割引・値引</span><b id="discTotal">0円</b></div>
+          <div class="row"><span>合計（税込）</span><span class="tot" id="grandTotal">0円</span></div>
+          <div class="acts">
+            <button type="button" class="danger" id="voidLineBtn">取消</button>
+            <button type="button" id="discBtn">割引/値引</button>
+            <button type="button" id="splitBtn">個別会計</button>
+            <button type="button" class="primary" id="payBtn">支払いへ進む</button>
+          </div>
+        </div>
+      </div>
+      <div class="goodspane">
+        <div class="cats" id="catTabs"></div>
+        <div class="grid" id="itemGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-queue"><div class="panel" id="queuePanel"></div></section>
+  <section class="view" id="view-hist"><div class="panel" id="histPanel"></div></section>
+  <section class="view" id="view-cash"><div class="panel" id="cashPanel"></div></section>
+  <section class="view" id="view-close"><div class="panel" id="closePanel"></div></section>
+  <section class="view" id="view-sales"><div class="panel" id="salesPanel"></div></section>
+  <section class="view" id="view-menu"><div class="panel" id="menuPanel"></div></section>
+  <section class="view" id="view-qr"><div class="panel">
+    <p>各席のQRを印刷します。お客様はアプリのインストールなしで注文できます。</p>
+    <p><a class="btn primary" id="qrPrintLink" href="qr-print.html">QR印刷ページを開く</a></p>
+  </div></section>
+</div>
+
+<div id="modal" class="modal hidden noprint"><div class="box" id="modalBox"></div></div>
+<div id="printArea" class="hidden"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="js/pos-menu-data.js"></script>
+<script src="js/pos-core.js"></script>
+<script>
+const P = window.POS;
+const $ = id => document.getElementById(id);
+let menu = P.defaultMenu();
+let day = P.emptyDay(P.jstToday());
+let lunch = { orders: [] };
+let seatId = null;
+let catId = null;
+let selectedLine = null;
+let splitIds = [];
+let view = "seats";
+let tender = "";
+let payMethod = "現金";
+
+function unlocked(){ return sessionStorage.getItem("area55-pos-ok") === "1" || P.DEMO; }
+function setSync(t){ $("syncState").textContent = t; }
+function bill(){ return seatId ? (day.bills[seatId] || null) : null; }
+function visit(){ return seatId ? (day.visits[seatId] || null) : null; }
+
+async function persist(){
+  await P.saveDay(day);
+  await P.syncPublicSeats(day);
+  setSync(P.DEMO ? "デモ保存（本番に書き込みません）" : "共有中");
+}
+
+async function reload(){
+  menu = await P.loadMenu();
+  day = await P.loadDay(P.jstToday());
+  lunch = await P.readLunchDay(P.jstToday());
+  // 受信箱の未処理をキューへ取り込む（同じIDは重ねない）
+  try {
+    const inbox = await P.pullInbox(P.jstToday());
+    let ingested = false;
+    inbox.forEach(rec => {
+      if (!(day.queue || []).some(q => q.id === rec.id)) { day.queue.push(rec); ingested = true; }
+    });
+    if (ingested) await P.saveDay(day);
+    const calls = await P.pullCalls();
+    calls.forEach(c => {
+      if (!(day.calls || []).some(x => x.id === c.id)) day.calls.push(c);
+    });
+  } catch (e) {
+    setSync("QR受信を確認できません");
+  }
+  render();
+}
+
+function showView(name){
+  view = name;
+  document.querySelectorAll(".view").forEach(el => el.classList.toggle("on", el.id === "view-" + name));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.view === name));
+  render();
+}
+
+function renderSeats(){
+  const box = $("seatGrid");
+  box.innerHTML = "";
+  P.SEATS.forEach(s => {
+    const v = day.visits[s.id];
+    const b = day.bills[s.id];
+    const open = v && v.status === "open";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "seat" + (open ? " open" : "") + ((b && P.unpaidLines(b).length) ? " busy" : "") + (seatId === s.id ? " on" : "");
+    btn.innerHTML = s.short + "<small>" + s.label + " ・最大" + s.max + "名</small><small>" + (open ? ("来店 " + (v.people||1) + "名") : "空席") + "</small>";
+    btn.onclick = () => { seatId = s.id; render(); };
+    box.appendChild(btn);
+  });
+  const d = $("seatDetail");
+  if (!seatId) { d.innerHTML = "<p class='muted'>席を選んでください。</p>"; return; }
+  const s = P.seatById(seatId);
+  const v = visit();
+  const open = v && v.status === "open";
+  d.innerHTML = "<div class='row'><b>" + s.label + "</b><span>" + (open ? "来店中" : "空席") + "</span></div>"
+    + "<p class='muted'>人数</p><div class='qty'><button type='button' id='pplMinus'>−</button><b id='pplNum'>" + ((v && v.people) || 1) + "</b><button type='button' id='pplPlus'>＋</button></div>"
+    + "<div class='acts'>"
+    + (open ? "<button type='button' class='btn' id='openReg'>この席の伝票を開く</button><button type='button' class='btn danger' id='closeSeat'>会計せず閉じる</button>"
+            : "<button type='button' class='btn primary' id='arriveBtn'>来店</button>")
+    + "</div>"
+    + (open ? "<p class='note'>来店トークン有効。お客様のQR注文を受け付けます。</p>" : "");
+  $("pplMinus").onclick = () => changePeople(-1);
+  $("pplPlus").onclick = () => changePeople(1);
+  if ($("arriveBtn")) $("arriveBtn").onclick = arrive;
+  if ($("openReg")) $("openReg").onclick = () => showView("reg");
+  if ($("closeSeat")) $("closeSeat").onclick = closeSeat;
+}
+
+function changePeople(delta){
+  if (!seatId) return;
+  const s = P.seatById(seatId);
+  const v = day.visits[seatId] || { people: 1 };
+  v.people = Math.max(1, Math.min(s.max, (v.people || 1) + delta));
+  if (v.status === "open") {
+    day.visits[seatId] = v;
+    if (day.bills[seatId]) day.bills[seatId].people = v.people;
+    persist().then(render);
+  } else {
+    day.visits[seatId] = Object.assign({ status: "idle" }, v);
+    render();
+  }
+}
+
+async function arrive(){
+  if (!seatId) return;
+  const s = P.seatById(seatId);
+  const people = Math.max(1, Math.min(s.max, (day.visits[seatId] && day.visits[seatId].people) || 1));
+  const visitId = P.uid("visit");
+  const tok = P.DEMO && seatId === "T1" && !(day.visits.T1 && day.visits.T1.status === "open") ? "demotoken-t1-area55" : P.token();
+  day.visits[seatId] = { visitId, token: tok, people, openedAt: Date.now(), status: "open" };
+  day.bills[seatId] = { visitId, seat: seatId, people, lines: [], discount: { type: "none", value: 0 } };
+  await persist();
+  showView("reg");
+}
+
+async function closeSeat(){
+  if (!seatId) return;
+  if (bill() && P.unpaidLines(bill()).length) { alert("未会計の品があります。先に会計するか取消してください。"); return; }
+  day.visits[seatId] = { status: "closed", token: "", visitId: "", people: 0, closedAt: Date.now() };
+  await persist();
+  render();
+}
+
+function visibleItems(){
+  return (menu.items || []).filter(it => !it.hidden && (!catId || it.categoryId === catId));
+}
+
+function renderReg(){
+  const s = seatId ? P.seatById(seatId) : null;
+  $("billTitle").textContent = s ? (s.label + " の伝票") : "伝票";
+  const v = visit();
+  $("billMeta").textContent = !s ? "席画面で来店してください" : ((v && v.status === "open") ? ((v.people||1) + "名 ・ 来店中") : "まだ来店していません");
+  const lines = $("billLines");
+  lines.innerHTML = "";
+  const b = bill();
+  (b && b.lines || []).forEach(ln => {
+    if (ln.paidCheckoutId) return;
+    const row = document.createElement("div");
+    row.className = "line";
+    row.style.opacity = ln.cancelled ? ".45" : "1";
+    row.innerHTML = "<div><div class='nm'>" + ln.name + (ln.cancelled ? "（取消）" : "") + "</div><div class='sub'>" + P.yen(ln.unitPrice) + "円 × " + ln.qty + "</div></div>";
+    const q = document.createElement("div");
+    q.className = "qty";
+    if (!ln.cancelled) {
+      const minus = document.createElement("button"); minus.textContent = "−"; minus.onclick = () => chQty(ln.id, -1);
+      const n = document.createElement("b"); n.textContent = ln.qty;
+      const plus = document.createElement("button"); plus.textContent = "＋"; plus.onclick = () => chQty(ln.id, 1);
+      q.append(minus, n, plus);
+    }
+    row.appendChild(q);
+    row.onclick = (ev) => { if (ev.target.tagName !== "BUTTON") { selectedLine = ln.id; row.style.background = "#eff6ff"; } };
+    if (splitIds.includes(ln.id)) row.style.outline = "2px solid #1f6feb";
+    lines.appendChild(row);
+  });
+  const use = b ? Object.assign({}, b, { lines: P.unpaidLines(b) }) : { lines: [], discount: { type: "none", value: 0 } };
+  $("subTotal").textContent = P.yen(P.billSubtotal(use)) + "円";
+  $("discTotal").textContent = "−" + P.yen(P.discountValue(use)) + "円";
+  $("grandTotal").textContent = P.yen(P.billTotal(use)) + "円";
+
+  const cats = $("catTabs");
+  cats.innerHTML = "";
+  (menu.categories || []).filter(c => !c.hidden).forEach(c => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = c.name;
+    btn.className = catId === c.id ? "on" : "";
+    btn.onclick = () => { catId = c.id; renderReg(); };
+    cats.appendChild(btn);
+  });
+  if (!catId && menu.categories[0]) catId = menu.categories[0].id;
+  const grid = $("itemGrid");
+  grid.innerHTML = "";
+  visibleItems().forEach(it => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tile" + (it.needsReview ? " review" : "");
+    btn.innerHTML = it.name + "<span class='pr'>" + P.yen(it.price) + "円</span>";
+    btn.onclick = () => addItem(it);
+    grid.appendChild(btn);
+  });
+}
+
+async function addItem(it){
+  if (!seatId || !visit() || visit().status !== "open") { alert("先に席を来店にしてください。"); showView("seats"); return; }
+  const b = day.bills[seatId];
+  const exist = b.lines.find(ln => !ln.cancelled && !ln.paidCheckoutId && ln.itemId === it.id);
+  if (exist) exist.qty += 1;
+  else b.lines.push({ id: P.uid("ln"), itemId: it.id, name: it.name, qty: 1, unitPrice: it.price, taxMode: it.taxMode || "included", taxRate: it.taxRate || 0.1, channel: it.channel || "night" });
+  day.queue.push({ id: P.uid("q"), seat: seatId, visitId: visit().visitId, items: [{ name: it.name, qty: 1 }], status: "accepted", source: "staff", createdAt: Date.now() });
+  await persist();
+  render();
+}
+
+async function chQty(id, delta){
+  const ln = bill().lines.find(x => x.id === id);
+  if (!ln || ln.cancelled) return;
+  ln.qty += delta;
+  if (ln.qty <= 0) ln.cancelled = true;
+  await persist();
+  render();
+}
+
+async function cancelSelected(){
+  const b = bill();
+  if (!b) return;
+  const ln = b.lines.find(x => x.id === selectedLine) || P.unpaidLines(b).slice(-1)[0];
+  if (!ln) return;
+  ln.cancelled = true;
+  selectedLine = null;
+  await persist();
+  render();
+}
+
+function openModal(html){ $("modalBox").innerHTML = html; $("modal").classList.remove("hidden"); }
+function closeModal(){ $("modal").classList.add("hidden"); }
+
+function discountModal(){
+  openModal("<h3>割引 / 値引</h3><p class='muted'>伝票全体に適用します。</p>"
+    + "<p><button class='btn' id='dAmt'>値引（円）</button> <button class='btn' id='dPct'>割引（%）</button> <button class='btn' id='dClr'>解除</button></p>"
+    + "<input id='dVal' inputmode='numeric' style='width:100%;padding:10px;font-size:20px' placeholder='金額または％'>"
+    + "<div class='acts'><button class='btn primary' id='dOk'>適用</button><button class='btn' id='dClose'>閉じる</button></div>");
+  let type = "amount";
+  $("dAmt").onclick = () => type = "amount";
+  $("dPct").onclick = () => type = "percent";
+  $("dClr").onclick = async () => { if (bill()) bill().discount = { type: "none", value: 0 }; await persist(); closeModal(); render(); };
+  $("dOk").onclick = async () => {
+    if (!bill()) return;
+    bill().discount = { type: type, value: Number($("dVal").value || 0) };
+    await persist(); closeModal(); render();
+  };
+  $("dClose").onclick = closeModal;
+}
+
+function splitModal(){
+  const b = bill();
+  if (!b) return;
+  splitIds = [];
+  openModal("<h3>個別会計</h3><p class='muted'>会計する品を選んでください。</p><div id='splitList'></div><div class='acts'><button class='btn primary' id='splitGo'>選んだ品を会計</button><button class='btn' id='splitClose'>閉じる</button></div>");
+  const box = $("splitList");
+  P.unpaidLines(b).forEach(ln => {
+    const lab = document.createElement("label");
+    lab.style.display = "block";
+    lab.innerHTML = "<input type='checkbox' data-id='" + ln.id + "'> " + ln.name + " ×" + ln.qty + "　" + P.yen(P.lineAmount(ln)) + "円";
+    box.appendChild(lab);
+  });
+  $("splitGo").onclick = () => {
+    splitIds = Array.from(box.querySelectorAll("input:checked")).map(x => x.dataset.id);
+    if (!splitIds.length) return;
+    closeModal();
+    payModal(true);
+  };
+  $("splitClose").onclick = closeModal;
+}
+
+function payTargetLines(split){
+  const b = bill();
+  const lines = P.unpaidLines(b);
+  return split ? lines.filter(ln => splitIds.includes(ln.id)) : lines;
+}
+
+function payModal(split){
+  const b = bill();
+  if (!b || !visit() || visit().status !== "open") { alert("来店中の席を選んでください。"); return; }
+  const lines = payTargetLines(split);
+  if (!lines.length) { alert("会計する品がありません。"); return; }
+  const temp = { lines: lines, discount: split ? { type: "none", value: 0 } : b.discount };
+  const total = P.billTotal(temp);
+  tender = String(total);
+  payMethod = "現金";
+  openModal("<h3>お支払い</h3><p>会計金額 <b id='payTotal'>" + P.yen(total) + "円</b></p>"
+    + "<div class='paygrid' id='payGrid'></div>"
+    + "<p>お預かり <b id='tenderView'>" + P.yen(total) + "円</b></p>"
+    + "<p>お釣り <b id='changeView'>0円</b></p>"
+    + "<div class='keys' id='keys'></div>"
+    + "<p class='note'>支払いは手入力です。カード端末・PayPay端末とは連動しません。レシートはブラウザの印刷を使います。</p>"
+    + "<div class='acts'><button class='btn primary' id='payOk'>会計する</button><button class='btn' id='payClose'>戻る</button></div>");
+  const grid = $("payGrid");
+  P.PAYS.forEach(m => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = m; btn.className = m === payMethod ? "on" : "";
+    btn.onclick = () => { payMethod = m; Array.from(grid.children).forEach(x => x.classList.toggle("on", x.textContent === m)); refreshPay(total); };
+    grid.appendChild(btn);
+  });
+  const keys = $("keys");
+  ["1","2","3","4","5","6","7","8","9","00","0","消"].forEach(k => {
+    const btn = document.createElement("button"); btn.type = "button"; btn.textContent = k;
+    btn.onclick = () => {
+      if (k === "消") tender = tender.slice(0, -1);
+      else tender = (tender === "0" ? "" : tender) + k;
+      if (!tender) tender = "0";
+      refreshPay(total);
+    };
+    keys.appendChild(btn);
+  });
+  $("payClose").onclick = closeModal;
+  $("payOk").onclick = () => finishPay(split, total);
+  refreshPay(total);
+}
+
+function refreshPay(total){
+  const t = Number(tender || 0);
+  $("tenderView").textContent = P.yen(t) + "円";
+  const change = payMethod === "現金" ? Math.max(0, t - total) : 0;
+  $("changeView").textContent = P.yen(change) + "円";
+}
+
+async function finishPay(split, total){
+  const t = Number(tender || 0);
+  if (payMethod === "現金" && t < total) { alert("お預かりが会計金額より少ないです。"); return; }
+  const b = bill();
+  const lines = payTargetLines(split);
+  const rec = {
+    id: P.uid("co"),
+    receiptNo: day.receiptSeq++,
+    at: Date.now(),
+    seat: seatId,
+    seatLabel: P.seatById(seatId).label,
+    people: visit().people || 1,
+    lines: P.clone(lines),
+    subtotal: P.billSubtotal({ lines }),
+    discount: split ? 0 : P.discountValue(b),
+    tax: P.billTax({ lines }),
+    total: total,
+    pays: [{ method: payMethod, amount: total }],
+    tendered: payMethod === "現金" ? t : total,
+    change: payMethod === "現金" ? t - total : 0,
+    voided: false,
+    source: "pos"
+  };
+  lines.forEach(ln => { ln.paidCheckoutId = rec.id; });
+  day.checkouts.push(rec);
+  const remain = P.unpaidLines(b);
+  if (!remain.length) {
+    day.visits[seatId] = { status: "closed", token: "", visitId: "", people: 0, closedAt: Date.now() };
+  }
+  await persist();
+  closeModal();
+  printReceipt(rec, false);
+  splitIds = [];
+  render();
+  alert("会計しました。お釣り " + P.yen(rec.change) + "円");
+}
+
+function printReceipt(rec, ryoshu){
+  const area = $("printArea");
+  area.classList.remove("hidden");
+  area.innerHTML = "<div style='font-family:sans-serif;padding:12px'>"
+    + "<h2>大衆酒場エリア55</h2>"
+    + "<p>" + (ryoshu ? "領収書" : "レシート") + " No." + rec.receiptNo + "</p>"
+    + "<p>" + new Date(rec.at).toLocaleString("ja-JP") + "　" + rec.seatLabel + "</p>"
+    + (rec.lines || []).map(ln => "<div>" + ln.name + " ×" + ln.qty + "　" + P.yen(P.lineAmount(ln)) + "円</div>").join("")
+    + "<p>合計 " + P.yen(rec.total) + "円（税込）</p>"
+    + "<p>" + ((rec.pays||[]).map(p => p.method + " " + P.yen(p.amount) + "円").join(" / ")) + "</p>"
+    + (ryoshu ? "<p>上記正に領収いたしました。</p>" : "<p>お預かり " + P.yen(rec.tendered) + "円　お釣り " + P.yen(rec.change) + "円</p>")
+    + "<p class='note'>印刷はブラウザの印刷画面から行います。専用プリンターには接続していません。</p></div>";
+  window.print();
+  area.classList.add("hidden");
+}
+
+function renderQueue(){
+  const calls = (day.calls || []).filter(c => c.status === "open");
+  const pending = (day.queue || []).filter(q => q.status === "pending");
+  const cooking = (day.queue || []).filter(q => q.status === "accepted");
+  let html = "<h2>スタッフ呼び出し</h2>";
+  html += calls.length ? calls.map(c => "<div class='card row'><b>" + c.seat + "</b><button class='btn' data-call='" + c.id + "'>対応済み</button></div>").join("") : "<p class='muted'>呼び出しはありません</p>";
+  html += "<h2>QR注文（受付待ち）</h2><p class='note'>内容を見て受け付けるか、拒否してください。受け付けるとその席の伝票に入ります。</p>";
+  html += pending.length ? pending.map(q => "<div class='card'><div class='row'><b>" + q.seat + "</b><span>" + new Date(q.createdAt).toLocaleTimeString("ja-JP") + "</span></div><div>" + (q.items||[]).map(it => it.name + " ×" + it.qty).join("、") + "</div><div class='acts'><button class='btn ok' data-acc='" + q.id + "'>受け付ける</button><button class='btn danger' data-rej='" + q.id + "'>拒否</button></div></div>").join("") : "<p class='muted'>待ちのQR注文はありません</p>";
+  html += "<h2>厨房・提供待ち</h2>";
+  html += cooking.length ? cooking.map(q => "<div class='card row'><div><b>" + q.seat + "</b> " + (q.items||[]).map(it => it.name + " ×" + it.qty).join("、") + "</div><button class='btn' data-serve='" + q.id + "'>提供済み</button></div>").join("") : "<p class='muted'>提供待ちはありません</p>";
+  $("queuePanel").innerHTML = html;
+  $("queuePanel").querySelectorAll("[data-call]").forEach(b => b.onclick = async () => { await P.closeCall(b.dataset.call); const c = day.calls.find(x => x.id === b.dataset.call); if (c) c.status = "done"; await persist(); render(); });
+  $("queuePanel").querySelectorAll("[data-acc]").forEach(b => b.onclick = () => acceptQr(b.dataset.acc));
+  $("queuePanel").querySelectorAll("[data-rej]").forEach(b => b.onclick = () => rejectQr(b.dataset.rej));
+  $("queuePanel").querySelectorAll("[data-serve]").forEach(b => b.onclick = async () => { const q = day.queue.find(x => x.id === b.dataset.serve); if (q) q.status = "served"; await persist(); render(); });
+}
+
+async function acceptQr(id){
+  const q = day.queue.find(x => x.id === id);
+  if (!q) return;
+  const v = day.visits[q.seat];
+  if (!v || v.status !== "open" || v.visitId !== q.visitId || v.token !== q.token) {
+    q.status = "rejected";
+    await P.markInbox(P.jstToday(), id, "rejected");
+    await persist(); render();
+    alert("来店が終わっているか、トークンが違うので受け付けできません。");
+    return;
+  }
+  const b = day.bills[q.seat];
+  (q.items || []).forEach(it => {
+    b.lines.push({ id: P.uid("ln"), itemId: it.itemId || "", name: it.name, qty: it.qty, unitPrice: it.unitPrice, taxMode: "included", taxRate: 0.1, channel: "night", fromQr: true });
+  });
+  q.status = "accepted";
+  await P.markInbox(P.jstToday(), id, "accepted");
+  await persist();
+  render();
+}
+
+async function rejectQr(id){
+  const q = day.queue.find(x => x.id === id);
+  if (q) q.status = "rejected";
+  await P.markInbox(P.jstToday(), id, "rejected");
+  await persist();
+  render();
+}
+
+function renderHist(){
+  const rows = (day.checkouts || []).slice().reverse();
+  $("histPanel").innerHTML = "<h2>会計履歴</h2><p class='note'>返品／取消すると売上と現金予定から外れます。ランチアプリの会計はここでは取り消しません。</p>"
+    + (rows.map(c => "<div class='card'><div class='row'><b>No." + c.receiptNo + " " + c.seatLabel + "</b><span>" + P.yen(c.total) + "円</span></div>"
+      + "<div class='muted'>" + new Date(c.at).toLocaleString("ja-JP") + "　" + ((c.pays||[]).map(p => p.method).join(",")) + (c.voided ? "　取消済み" : "") + "</div>"
+      + "<div>" + (c.lines||[]).map(ln => ln.name + "×" + ln.qty).join("、") + "</div>"
+      + "<div class='acts'><button class='btn' data-pr='" + c.id + "'>レシート</button><button class='btn' data-ry='" + c.id + "'>領収書</button>"
+      + (c.voided ? "" : "<button class='btn danger' data-void='" + c.id + "'>返品/取消</button>") + "</div></div>").join("") || "<p class='muted'>まだ会計がありません</p>");
+  $("histPanel").querySelectorAll("[data-pr]").forEach(b => b.onclick = () => printReceipt(day.checkouts.find(c => c.id === b.dataset.pr), false));
+  $("histPanel").querySelectorAll("[data-ry]").forEach(b => b.onclick = () => printReceipt(day.checkouts.find(c => c.id === b.dataset.ry), true));
+  $("histPanel").querySelectorAll("[data-void]").forEach(b => b.onclick = async () => {
+    const c = day.checkouts.find(x => x.id === b.dataset.void);
+    if (!c || !confirm("この会計を返品／取消しますか？")) return;
+    c.voided = true; c.voidedAt = Date.now();
+    await persist(); render();
+  });
+}
+
+function renderCash(){
+  $("cashPanel").innerHTML = "<h2>入出金</h2><p>釣銭準備金 <input id='openCash' inputmode='numeric' value='" + (day.openingCash||0) + "'> 円 <button class='btn' id='saveOpen'>保存</button></p>"
+    + "<p><select id='mvType'><option value='in'>入金</option><option value='out'>出金</option></select> <input id='mvAmt' inputmode='numeric' placeholder='金額'> <input id='mvNote' placeholder='メモ'> <button class='btn primary' id='mvAdd'>記録</button></p>"
+    + "<p class='muted'>現金予定 " + P.yen(P.expectedCash(day)) + "円</p>"
+    + ((day.cashMoves||[]).slice().reverse().map(m => "<div class='card'>" + (m.type==="in"?"入金":"出金") + " " + P.yen(m.amount) + "円　" + (m.note||"") + "</div>").join("") || "<p class='muted'>入出金はまだありません</p>");
+  $("saveOpen").onclick = async () => { day.openingCash = Number($("openCash").value || 0); await persist(); render(); };
+  $("mvAdd").onclick = async () => {
+    const amount = Number($("mvAmt").value || 0);
+    if (!amount) return;
+    day.cashMoves.push({ id: P.uid("mv"), at: Date.now(), type: $("mvType").value, amount, note: $("mvNote").value || "" });
+    await persist(); render();
+  };
+}
+
+function renderClose(){
+  const expected = P.expectedCash(day);
+  const closed = day.close;
+  $("closePanel").innerHTML = "<h2>レジ締め</h2>"
+    + "<p class='warnbox'>現金の実数を数えて入力します。ドロアは自動では開きません。</p>"
+    + "<p>現金予定（準備金＋現金売上＋入金−出金） <b>" + P.yen(expected) + "円</b></p>"
+    + "<p>実際の現金 <input id='counted' inputmode='numeric' value='" + (closed ? closed.counted : "") + "'> 円</p>"
+    + "<p>過不足 <b id='diffView'>" + (closed ? P.yen(closed.diff) : "−") + "円</b></p>"
+    + "<button class='btn primary' id='doClose'>レジ締めする</button>"
+    + (closed ? "<p class='note'>締め済み " + new Date(closed.at).toLocaleString("ja-JP") + "</p>" : "");
+  $("doClose").onclick = async () => {
+    const counted = Number($("counted").value || 0);
+    day.close = { at: Date.now(), counted, expected, diff: counted - expected };
+    await persist(); render();
+  };
+}
+
+function hourJst(ms){
+  return Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tokyo", hour: "2-digit", hourCycle: "h23" }).format(new Date(ms)));
+}
+
+async function renderMonth(){
+  const dayKey = $("salesDay") ? $("salesDay").value : P.jstToday();
+  const ym = dayKey.slice(0, 7);
+  const [y, m] = ym.split("-").map(Number);
+  const last = new Date(y, m, 0).getDate();
+  let lunchTotal = 0, posTotal = 0, guests = 0;
+  const daily = [];
+  for (let d = 1; d <= last; d++) {
+    const key = ym + "-" + String(d).padStart(2, "0");
+    const lunchDay = await P.readLunchDay(key);
+    const posDay = key === day.day ? day : await P.loadDay(key);
+    const lt = P.lunchSalesRows(lunchDay).reduce((s, r) => s + r.amount, 0);
+    const pt = (posDay.checkouts || []).filter(c => !c.voided).reduce((s, c) => s + c.total, 0);
+    if (!lt && !pt) continue;
+    lunchTotal += lt; posTotal += pt;
+    const gLunch = {};
+    (lunchDay.orders || []).filter(o => o.paid).forEach(o => { gLunch[o.id] = o.partySize || o.people || 0; });
+    guests += Object.values(gLunch).reduce((s, n) => s + n, 0);
+    guests += (posDay.checkouts || []).filter(c => !c.voided).reduce((s, c) => s + (c.people || 0), 0);
+    daily.push([key, lt, pt, lt + pt]);
+  }
+  const box = $("monthBox");
+  if (box) box.innerHTML = ym + " 合計 " + P.yen(lunchTotal + posTotal) + "円（ランチ " + P.yen(lunchTotal) + "円 / 夜レジ " + P.yen(posTotal) + "円）客数 " + guests + "名"
+    + "<table><tr><th>日付</th><th>ランチ</th><th>夜レジ</th><th>合計</th></tr>"
+    + daily.map(r => "<tr><td>" + r[0] + "</td><td>" + P.yen(r[1]) + "</td><td>" + P.yen(r[2]) + "</td><td>" + P.yen(r[3]) + "</td></tr>").join("")
+    + "</table>";
+}
+
+async function renderSales(){
+  const dayKey = $("salesDay") ? $("salesDay").value : P.jstToday();
+  const lunchDay = await P.readLunchDay(dayKey);
+  const posDay = dayKey === day.day ? day : await P.loadDay(dayKey);
+  const rows = P.lunchSalesRows(lunchDay).concat(P.posSalesRows(posDay));
+  const lunchTotal = rows.filter(r => r.source === "lunch").reduce((s,r) => s + r.amount, 0);
+  const posTotal = (posDay.checkouts || []).filter(c => !c.voided).reduce((s,c) => s + c.total, 0);
+  const guestsLunch = {};
+  (lunchDay.orders || []).filter(o => o.paid).forEach(o => { guestsLunch[o.id] = o.partySize || o.people || 0; });
+  const guestLunchN = Object.values(guestsLunch).reduce((s,n) => s + n, 0);
+  const guestPosN = (posDay.checkouts || []).filter(c => !c.voided).reduce((s,c) => s + (c.people || 0), 0);
+  const guests = guestLunchN + guestPosN;
+  const sales = lunchTotal + posTotal;
+  const byItem = {};
+  rows.forEach(r => { byItem[r.name] = byItem[r.name] || { qty: 0, amount: 0 }; byItem[r.name].qty += r.qty; byItem[r.name].amount += r.amount; });
+  const byHour = {};
+  rows.forEach(r => { const h = hourJst(r.at || Date.now()); byHour[h] = (byHour[h] || 0) + r.amount; });
+  const byPay = { "現金": 0, "PayPay": 0, "d払い": 0, "クレジット": 0, "その他": 0 };
+  (lunchDay.orders || []).filter(o => o.paid).forEach(o => { byPay[o.pay] = (byPay[o.pay] || 0) + (o.total || 0); });
+  (posDay.checkouts || []).filter(c => !c.voided).forEach(c => (c.pays || []).forEach(p => { byPay[p.method] = (byPay[p.method] || 0) + p.amount; }));
+  $("salesPanel").innerHTML = "<h2>売上分析</h2>"
+    + "<p>日付 <input type='date' id='salesDay' value='" + dayKey + "'> <button class='btn' id='salesReload'>表示</button> <button class='btn' id='salesCsv'>CSV出力</button></p>"
+    + "<p class='note'>ランチは既存アプリの会計済み注文を自動で足します。同じ売上をレジで打ち直さないでください。16:00のランチ集計データはそのまま残します。</p>"
+    + "<div class='card'>売上合計 " + P.yen(sales) + "円　ランチ " + P.yen(lunchTotal) + "円　夜レジ " + P.yen(posTotal) + "円<br>客数 " + guests + "名　客単価 " + P.yen(guests ? Math.round(sales / guests) : 0) + "円</div>"
+    + "<h3>支払い方法別</h3>" + Object.keys(byPay).map(k => "<div class='row'><span>" + k + "</span><b>" + P.yen(byPay[k]) + "円</b></div>").join("")
+    + "<h3>商品別</h3><table><tr><th>商品</th><th>出数</th><th>売上</th></tr>" + Object.keys(byItem).sort().map(n => "<tr><td>" + n + "</td><td>" + byItem[n].qty + "</td><td>" + P.yen(byItem[n].amount) + "</td></tr>").join("") + "</table>"
+    + "<h3>時間帯別</h3>" + Object.keys(byHour).sort((a,b)=>a-b).map(h => "<div class='row'><span>" + h + "時</span><b>" + P.yen(byHour[h]) + "円</b></div>").join("")
+    + "<h3>月別</h3><p><button class='btn' id='salesMonth'>この月の合計を出す</button></p><div id='monthBox' class='muted'>日付の月を集計します。ランチと夜レジを合算し、二重には数えません。</div>";
+  $("salesReload").onclick = renderSales;
+  $("salesMonth").onclick = renderMonth;
+  $("salesCsv").onclick = () => {
+    const csv = [["日付","区分","商品","数量","金額","支払","席"]];
+    rows.forEach(r => csv.push([dayKey, r.channel, r.name, r.qty, r.amount, r.pay, r.seat]));
+    P.downloadCsv("area55-sales-" + dayKey + ".csv", csv);
+  };
+}
+
+function renderMenu(){
+  const conflicts = menu.conflicts || [];
+  $("menuPanel").innerHTML = "<h2>商品管理</h2>"
+    + "<p class='warnbox'>価格の食い違いは自動では決めていません。下の一覧を見て、必要なら価格を直してください。既存ランチアプリの品名と価格は、ランチ側では変えていません。</p>"
+    + "<div class='card'><b>確認が必要な価格</b>" + (conflicts.map(c => "<p>・" + c.name + "： " + c.detail + "</p>").join("") || "<p>なし</p>") + "</div>"
+    + "<p><button class='btn primary' id='addItem'>商品を追加</button> <button class='btn' id='addCat'>カテゴリを追加</button></p>"
+    + "<table><tr><th>商品</th><th>カテゴリ</th><th>価格</th><th>税</th><th>表示</th><th></th></tr>"
+    + (menu.items || []).map(it => {
+      const cat = (menu.categories || []).find(c => c.id === it.categoryId);
+      return "<tr><td>" + it.name + (it.needsReview ? " ※" : "") + "</td><td>" + (cat ? cat.name : "") + "</td><td>" + it.price + "</td><td>" + (it.taxMode === "excluded" ? "外税" : "内税") + "</td><td>" + (it.hidden ? "非表示" : "表示") + "</td><td><button class='btn' data-edit='" + it.id + "'>編集</button></td></tr>";
+    }).join("") + "</table>";
+  $("addItem").onclick = () => editItem(null);
+  $("addCat").onclick = async () => {
+    const name = prompt("カテゴリ名");
+    if (!name) return;
+    menu.categories.push({ id: P.uid("cat"), name, hidden: false, sort: menu.categories.length });
+    await P.saveMenu(menu); render();
+  };
+  $("menuPanel").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editItem(menu.items.find(x => x.id === b.dataset.edit)));
+}
+
+function editItem(it){
+  const cats = (menu.categories || []).map(c => "<option value='" + c.id + "'" + (it && it.categoryId === c.id ? " selected" : "") + ">" + c.name + "</option>").join("");
+  openModal("<h3>" + (it ? "商品を編集" : "商品を追加") + "</h3>"
+    + "<p>品名<br><input id='eName' style='width:100%' value='" + (it ? it.name : "") + "'></p>"
+    + "<p>カテゴリ<br><select id='eCat' style='width:100%'>" + cats + "</select></p>"
+    + "<p>価格（円）<br><input id='ePrice' inputmode='numeric' value='" + (it ? it.price : "") + "'></p>"
+    + "<p>税<br><select id='eTax'><option value='included'>内税</option><option value='excluded'>外税</option></select></p>"
+    + "<p><label><input type='checkbox' id='eHide'" + (it && it.hidden ? " checked" : "") + "> 隠す</label></p>"
+    + "<div class='acts'><button class='btn primary' id='eSave'>保存</button><button class='btn' id='eClose'>閉じる</button></div>");
+  if (it) $("eTax").value = it.taxMode || "included";
+  $("eClose").onclick = closeModal;
+  $("eSave").onclick = async () => {
+    const name = $("eName").value.trim();
+    const price = Number($("ePrice").value || 0);
+    if (!name) return;
+    if (it) {
+      it.name = name; it.categoryId = $("eCat").value; it.price = price; it.taxMode = $("eTax").value; it.hidden = $("eHide").checked; it.needsReview = false;
+    } else {
+      menu.items.push({ id: P.uid("itm"), name, categoryId: $("eCat").value, price, taxMode: $("eTax").value, taxRate: 0.1, hidden: $("eHide").checked, photo: "", desc: "", channel: "night", needsReview: false, note: "", sources: ["手入力"], sort: menu.items.length });
+    }
+    await P.saveMenu(menu);
+    closeModal(); render();
+  };
+}
+
+function render(){
+  if (view === "seats") renderSeats();
+  if (view === "reg") renderReg();
+  if (view === "queue") renderQueue();
+  if (view === "hist") renderHist();
+  if (view === "cash") renderCash();
+  if (view === "close") renderClose();
+  if (view === "sales") renderSales();
+  if (view === "menu") renderMenu();
+}
+
+function boot(){
+  if (P.DEMO) {
+    $("demoBadge").classList.remove("hidden");
+    $("lunchLink").href = "lunch.html?demo=1";
+    $("qrPrintLink").href = "qr-print.html?demo=1";
+    P.seedDemo();
+  }
+  $("pinScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  document.querySelectorAll("#nav button").forEach(b => b.onclick = () => showView(b.dataset.view));
+  $("voidLineBtn").onclick = cancelSelected;
+  $("discBtn").onclick = discountModal;
+  $("splitBtn").onclick = splitModal;
+  $("payBtn").onclick = () => payModal(false);
+  $("phoneBill").onclick = () => { $("regLayout").className = "reg phone-bill"; };
+  $("phoneGoods").onclick = () => { $("regLayout").className = "reg phone-goods"; };
+  $("modal").addEventListener("click", ev => { if (ev.target.id === "modal") closeModal(); });
+  reload().catch(err => setSync("読み込みできません"));
+  P.listen(() => {
+    if (!$("modal").classList.contains("hidden")) return;
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === "INPUT" || ae.tagName === "SELECT" || ae.tagName === "TEXTAREA")) return;
+    reload().catch(() => {});
+  });
+}
+
+$("pinBtn").onclick = () => {
+  if (($("pinInput").value || "").trim() === P.STAFF_PIN) {
+    sessionStorage.setItem("area55-pos-ok", "1");
+    boot();
+  } else $("pinErr").textContent = "PINが違います";
+};
+if (unlocked()) boot();
+if (P.DEMO) {
+  $("pinScreen").querySelector(".note").textContent = "デモモードです。PINなしで開きます。";
+}
+</script>
+</body>
+</html>
