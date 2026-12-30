@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>エリア55 席QR印刷</title>
+<link rel="stylesheet" href="css/pos.css">
+<style>
+.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:16px}
+.qr{border:2px solid #111;border-radius:12px;padding:12px;text-align:center;break-inside:avoid}
+.qr h2{margin:0 0 8px}
+.qr img,.qr canvas,.qr table{margin:0 auto}
+@media print{.noprint{display:none} .sheet{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:700px){.sheet{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="noprint panel">
+  <h1>席のQRコード</h1>
+  <p>印刷して各席に置いてください。注文はスタッフが来店にした席だけ受け付けます。</p>
+  <p><button class="btn primary" type="button" onclick="window.print()">印刷する</button>
+  <a class="btn" id="back" href="pos.html">レジへ戻る</a></p>
+  <p class="note" id="base"></p>
+</div>
+<div class="sheet" id="sheet"></div>
+<script src="js/qrcode.min.js"></script>
+<script src="js/pos-menu-data.js"></script>
+<script src="js/pos-core.js"></script>
+<script>
+const P = window.POS;
+const demo = P.DEMO ? "&demo=1" : "";
+if (P.DEMO) document.getElementById("back").href = "pos.html?demo=1";
+const origin = location.origin + location.pathname.replace(/qr-print\.html$/, "");
+document.getElementById("base").textContent = "読み取り先の例: " + origin + "order.html?seat=T1" + (P.DEMO ? "&demo=1" : "");
+const sheet = document.getElementById("sheet");
+P.SEATS.forEach(s => {
+  const url = origin + "order.html?seat=" + encodeURIComponent(s.id) + (P.DEMO ? "&demo=1" : "");
+  const box = document.createElement("div");
+  box.className = "qr";
+  box.innerHTML = "<h2>" + s.label + "</h2><div class='muted'>" + s.short + " ・ 最大" + s.max + "名</div><div class='hold'></div><p class='muted' style='word-break:break-all;font-size:11px'>" + url + "</p>";
+  sheet.appendChild(box);
+  const qr = qrcode(0, "M");
+  qr.addData(url);
+  qr.make();
+  box.querySelector(".hold").innerHTML = qr.createImgTag(5, 8);
+});
+</script>
+</body>
+</html>
